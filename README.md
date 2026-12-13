@@ -33,6 +33,7 @@
 | 🎨 Görünüm | Açık / koyu / sistem teması, yazı tipi, yazı boyutu, satır aralığı, açılır-kapanır kenar menüsü |
 | 🎯 Odak modu | F11 ile tam ekran, dikkat dağıtmayan yazma |
 | ⌨️ Daktilo modu | Yazarken görünüm akıcı bir şekilde satıra yaklaşır, menüler gizlenir; imleç ortada durur, kâğıt daktilo gibi kayar; yazmayı bırakınca normale döner (kapatılabilir) |
+| 🎬 Açılış animasyonu | Açılışta GünlükArşiv logotype'ı daktiloyla yazılır gibi belirir; Esc ile atlanır, ayarlardan kapatılabilir |
 | 📦 Depolama | Kayıt konumunu değiştirme (taşıma seçeneğiyle), klasörü açma, tümünü tek TXT olarak dışa aktarma, TXT içe aktarma, ZIP yedeği |
 | 🌐 Dil | Türkçe (varsayılan) ve İngilizce |
 | 🕛 Gece yarısı | Gün değişimi algılanır; metniniz yeni güne taşınmaz, bildirimle bugüne geçebilirsiniz |

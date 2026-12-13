@@ -77,6 +77,8 @@ $env:PATH = "C:\Program Files\dotnet;" + $env:PATH       # dotnet bu makinede PA
 dotnet build GunlukArsiv.sln -c Release
 dotnet test GunlukArsiv.sln -c Release
 powershell -ExecutionPolicy Bypass -File tests/ui-smoke.ps1 -Exe <GunlukArsiv.exe>      # gerçek arayüz testi
+powershell -ExecutionPolicy Bypass -File tests/typewriter-check.ps1 -Exe <GunlukArsiv.exe>   # daktilo modu (gerçek klavye)
+powershell -ExecutionPolicy Bypass -File tests/startup-check.ps1 -Exe <GunlukArsiv.exe>      # açılış animasyonu (kare kare)
 powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1                      # kurulum dosyası
 powershell -ExecutionPolicy Bypass -File tests/installer-test.ps1 -Setup <setup.exe>      # kurulum testi
 ```

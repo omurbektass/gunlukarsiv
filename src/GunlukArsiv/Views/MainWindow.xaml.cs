@@ -53,10 +53,96 @@ public partial class MainWindow : Window
         viewModel.LicenseRequested += (_, _) => ShowLicense();
 
         SourceInitialized += (_, _) => ThemeService.ApplyTitleBar(this);
+        HideUntilFirstFrame();
         Closing += OnClosing;
         Closed += (_, _) => _viewModel.Shutdown();
         KeyDown += OnWindowKeyDown;
         SetupTypewriter(viewModel);
+        SetupStartupAnimation(settings);
+    }
+
+    /// <summary>
+    /// Açılış animasyonu ana pencerenin içinde oynar: tema pencereden önce yüklendiği için ilk kare doğru temadadır,
+    /// bugünün günlüğü bu sırada arka planda açılır. Esc atlar; başka bir tuş animasyonu bitirip yazı alanına gider.
+    /// </summary>
+    private void SetupStartupAnimation(AppSettings settings)
+    {
+        if (!settings.StartupAnimation)
+        {
+            ((System.Windows.Controls.Panel)Intro.Parent).Children.Remove(Intro);
+            return;
+        }
+
+        Intro.Visibility = Visibility.Visible;
+        ContentRendered += OnFirstRender;
+        PreviewKeyDown += OnIntroKeyDown;
+        PreviewMouseDown += OnIntroMouseDown;
+        PreviewTextInput += OnIntroTextInput; // IME ve doğrudan karakter girişi tuş olayı üretmeyebilir
+        Intro.Finished += (_, _) =>
+        {
+            PreviewKeyDown -= OnIntroKeyDown;
+            PreviewMouseDown -= OnIntroMouseDown;
+            PreviewTextInput -= OnIntroTextInput;
+            if (IsActive && Keyboard.FocusedElement is null)
+            {
+                FocusEditor();
+            }
+        };
+
+        void OnFirstRender(object? sender, EventArgs e)
+        {
+            ContentRendered -= OnFirstRender;
+            Intro.Play(StartupOverlay.PrefersReducedMotion(), settings.StartupAnimationSound);
+        }
+    }
+
+    /// <summary>
+    /// WPF ilk karesini çizmeden önce pencere içi bir an beyaz görünür (koyu temada belirgin bir parlama). Pencere ilk kare
+    /// çizilene kadar gizli tutulur, sonra tek seferde, doğru temada belirir. Bir sorun olursa en geç 3 sn sonra gösterilir.
+    /// </summary>
+    private void HideUntilFirstFrame()
+    {
+        var handle = IntPtr.Zero;
+        DispatcherTimer? fallback = null;
+        void Reveal()
+        {
+            fallback?.Stop();
+            ContentRendered -= OnRendered;
+            NativeMethods.SetCloak(handle, false);
+        }
+
+        void OnRendered(object? sender, EventArgs e) => Reveal();
+
+        SourceInitialized += (_, _) =>
+        {
+            handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            NativeMethods.SetCloak(handle, true);
+            fallback = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            fallback.Tick += (_, _) => Reveal();
+            fallback.Start();
+        };
+        ContentRendered += OnRendered;
+    }
+
+    private void OnIntroKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            Intro.Skip();
+            e.Handled = true;
+        }
+        else if (e.Key is not (Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.System))
+        {
+            Intro.Skip(); // tuş yazı alanına geçer: kullanıcı beklemeden yazmaya başlayabilir
+        }
+    }
+
+    private void OnIntroTextInput(object sender, TextCompositionEventArgs e) => Intro.Skip();
+
+    private void OnIntroMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        Intro.Skip();
+        e.Handled = true; // görünmeyen arayüze yanlışlıkla tıklanmasın
     }
 
     private void SetupTypewriter(MainViewModel viewModel)

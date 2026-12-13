@@ -121,4 +121,7 @@
     <sys:String x:Key="Settings_TypewriterHint">When you start typing the view glides in to your line, menus hide and the cursor thickens. Like a typewriter, the cursor stays in the middle and the paper slides left as you type, returning at the end of the line; lines more than 5 away fade gently. When you stop typing or clear the page, the screen returns to normal.</sys:String>
     <sys:String x:Key="Settings_TypewriterDelay">Return to normal after</sys:String>
     <sys:String x:Key="Settings_TypewriterDelayValue">{0} s</sys:String>
+    <sys:String x:Key="Settings_StartupAnimation">Startup animation</sys:String>
+    <sys:String x:Key="Settings_StartupAnimationHint">When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, only a short fade is shown.</sys:String>
+    <sys:String x:Key="Settings_StartupSound">Startup animation sound</sys:String>
 </ResourceDictionary>

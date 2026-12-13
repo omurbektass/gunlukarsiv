@@ -125,12 +125,12 @@ public class StartupOverlayTests
                 }
             }
 
-            Assert.True(overlay.Cursor.Opacity > 0.99, "yazarken imleç görünür");
+            Assert.True(overlay.TypingCursor.Opacity > 0.99, "yazarken imleç görünür");
             Assert.True(overlay.Bookmark.Opacity < 0.01, "ayraç kitaptan önce gelmez");
 
             Pump(1300); // ~2000 ms: logotype tamam, solma başlamadı
             Assert.All(letters, l => Assert.True(l.Opacity > 0.99));
-            Assert.True(overlay.Cursor.Opacity < 0.01, "imleç kayboldu");
+            Assert.True(overlay.TypingCursor.Opacity < 0.01, "imleç kayboldu");
             Assert.True(overlay.Bookmark.Opacity > 0.99);
             Assert.Equal(0, ((TranslateTransform)overlay.Bookmark.RenderTransform).Y, 3);
             var clip = (RectangleGeometry)overlay.Book.Clip;
@@ -173,7 +173,7 @@ public class StartupOverlayTests
             overlay.Play(reducedMotion: true, sound: false);
             Pump(350);
             Assert.All(overlay.Letters, l => Assert.True(l.Opacity > 0.99));
-            Assert.True(overlay.Cursor.Opacity < 0.01, "hareket azaltmada imleç yok");
+            Assert.True(overlay.TypingCursor.Opacity < 0.01, "hareket azaltmada imleç yok");
             Assert.True(overlay.Book.Clip is null);
             Pump(1000);
             Assert.Equal(1, finished);

@@ -121,4 +121,7 @@
     <sys:String x:Key="Settings_TypewriterHint">Yazmaya başlayınca görünüm akıcı bir şekilde satıra yaklaşır, menüler gizlenir ve imleç kalınlaşır. Daktilodaki gibi imleç ortada durur, yazdıkça kâğıt sola kayar, satır bitince başa döner; 5 satırdan uzaktaki satırlar yavaşça silikleşir. Yazmayı bıraktığınızda veya sayfayı tamamen sildiğinizde ekran normale döner.</sys:String>
     <sys:String x:Key="Settings_TypewriterDelay">Normale dönme süresi</sys:String>
     <sys:String x:Key="Settings_TypewriterDelayValue">{0} sn</sys:String>
+    <sys:String x:Key="Settings_StartupAnimation">Açılış animasyonu</sys:String>
+    <sys:String x:Key="Settings_StartupAnimationHint">Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa yalnızca kısa bir solma gösterilir.</sys:String>
+    <sys:String x:Key="Settings_StartupSound">Açılış animasyonu sesi</sys:String>
 </ResourceDictionary>

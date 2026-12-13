@@ -101,6 +101,13 @@
                                     Value="{Binding Settings.TypewriterIdleSeconds}"
                                     AutomationProperties.Name="{DynamicResource Settings_TypewriterDelay}" />
                         </StackPanel>
+                        <!-- Açılış animasyonu -->
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_StartupAnimation}" Margin="0,20,0,0"
+                                  IsChecked="{Binding Settings.StartupAnimation}" AutomationProperties.AutomationId="StartupAnimationToggle" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_StartupAnimationHint}" Margin="0,8,0,0" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_StartupSound}" Margin="0,12,0,0"
+                                  IsEnabled="{Binding Settings.StartupAnimation}"
+                                  IsChecked="{Binding Settings.StartupAnimationSound}" AutomationProperties.AutomationId="StartupSoundToggle" />
                     </StackPanel>
                 </Border>
 

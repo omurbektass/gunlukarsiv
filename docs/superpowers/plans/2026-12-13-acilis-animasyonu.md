@@ -21,9 +21,17 @@ Bu dosya aynı zamanda ilerleme kaydıdır: oturum kesilirse buradan devam edili
 
 ## İlerleme
 
-- [ ] Ayarlar + zaman çizelgesi (testler)
-- [ ] Logotype bileşeni + geometri koruma testi
-- [ ] Açılış katmanı: daktilo, kitap, ayraç, geçiş, Esc
-- [ ] Ses, hareket azaltma, ayarlar ekranı, metinler
-- [ ] Derleme, testler, gerçek uygulama ekran görüntüleri (açık/koyu, kapalı, Esc)
-- [ ] Belgeler, test sürümü
+- [x] Ayarlar + zaman çizelgesi (testler)
+- [x] Logotype bileşeni + geometri koruma testi
+- [x] Açılış katmanı: daktilo, kitap, ayraç, geçiş, Esc
+- [x] Ses, hareket azaltma, ayarlar ekranı, metinler
+- [x] Derleme, testler, gerçek uygulama ekran görüntüleri (açık/koyu, kapalı, Esc)
+- [x] Belgeler, test sürümü
+
+## Sonuç (13 Aralık 2026)
+
+- Ek bulgu: WPF ilk karesini çizene kadar pencere içi beyaz görünüyordu (koyu temada parlama). Pencere ilk kare
+  çizilene kadar DWM ile gizleniyor (`NativeMethods.SetCloak`), en geç 3 sn sonra her durumda gösterilir.
+- Doğrudan karakter/IME girişi tuş olayı üretmediği için `PreviewTextInput` da animasyonu bitirir.
+- Testler: 200 birim testi, ui-smoke (animasyon açık), typewriter-check 18/18, startup-check 22/22, kurulum testi.
+- Elle denenmesi gerekenler: ses, DPI ölçekleri, düşük donanımda akıcılık.

@@ -51,6 +51,18 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
 | "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
+## Açılış animasyonu (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl | Durum |
+|---|---|---|
+| Logotype geometrisi `docs/brand/GunlukArsiv-Logotype-Final.svg` ile birebir aynı | `StartupOverlayTests.Geometry_IsIdenticalToBrandSvg` | ✅ |
+| Harfler G ü n l ü k A r ş i v sırasıyla, kitap → ayraç → solma, katman kendini kaldırır | `StartupOverlayTests` (gerçek WPF penceresi) | ✅ |
+| Açık ve koyu tema: ilk kareden itibaren tema renginde, beyaz/siyah parlama yok, logo soldan sağa | `tests/startup-check.ps1` (kare kare PrintWindow) | ✅ |
+| Animasyon kapalı, Esc ile atlama, yazmaya başlayınca bitme + otomatik kayıt, hareket azaltma | `tests/startup-check.ps1` | ✅ |
+| Bugünün günlüğünün yüklenmesi, mevcut ayarlar | `tests/startup-check.ps1`, `tests/ui-smoke.ps1` | ✅ |
+| Ses açık (duyulan ses) | Elle | ⬜ |
+| Farklı DPI ölçekleri (125/150/175 %), çok küçük ekran, düşük donanımda akıcılık (FPS) | Elle | ⬜ |
+
 ## Daktilo modu (eklenme tarihi: 13 Aralık 2026)
 
 | Senaryo | Nasıl doğrulandı | Durum |

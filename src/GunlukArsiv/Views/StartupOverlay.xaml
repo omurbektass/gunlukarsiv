@@ -56,7 +56,7 @@
                 <Path x:Name="Bookmark" Fill="{DynamicResource Brush.BrandBookmark}" Opacity="0"
                       Data="F0 M 1085.20 552.80 C 1082.83 550.43 1083.55 470.72 1085.96 468.54 C 1089.19 465.61 1109.58 461.14 1131.33 458.58 C 1140.68 457.49 1140.00 453.79 1140.00 505.84 C 1140.00 562.47 1141.03 560.01 1124.41 543.00 C 1118.50 536.95 1113.20 532.00 1112.63 532.00 C 1112.07 532.00 1106.59 536.95 1100.46 543.00 C 1089.40 553.91 1087.52 555.12 1085.20 552.80 Z" />
                 <!-- Geçici yazı imleci -->
-                <Rectangle x:Name="Cursor" Width="11" Height="226" Canvas.Top="196" RadiusX="3" RadiusY="3"
+                <Rectangle x:Name="TypingCursor" Width="11" Height="226" Canvas.Top="196" RadiusX="3" RadiusY="3"
                            Fill="{DynamicResource Brush.Fg}" Opacity="0" />
             </Canvas>
         </Canvas>

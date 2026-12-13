@@ -305,5 +305,8 @@
         <TextBlock x:Name="TypewriterHint" Grid.ColumnSpan="2" Text="{DynamicResource Typewriter_EscHint}" Opacity="0" IsHitTestVisible="False"
                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" FontSize="12"
                    Foreground="{DynamicResource Brush.FgTertiary}" />
+
+        <!-- Açılış animasyonu: her şeyin üstünde; bitince kendini kaldırır -->
+        <views:StartupOverlay x:Name="Intro" Grid.ColumnSpan="2" Panel.ZIndex="100" Visibility="Collapsed" />
     </Grid>
 </Window>

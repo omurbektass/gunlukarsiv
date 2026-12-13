@@ -137,7 +137,7 @@ $env:GUNLUKARSIV_SETTINGS = $settingsPath
 if ($ScreenshotDir) { New-Item -ItemType Directory -Force -Path $ScreenshotDir | Out-Null }
 $today = Get-Date
 $todayFile = Join-Path $journal ("{0:yyyy}\{0:MM}\{0:yyyy-MM-dd}.txt" -f $today)
-$base = @{ JournalFolder = $journal; Theme = "Light"; Language = "tr"; WindowWidth = 1180; WindowHeight = 760; TypewriterIdleSeconds = 5 }
+$base = @{ JournalFolder = $journal; Theme = "Light"; Language = "tr"; WindowWidth = 1180; WindowHeight = 760; TypewriterIdleSeconds = 5; StartupAnimation = $false }
 
 $line1 = "Bugün sabah erkenden kalktım ve uzun bir yürüyüşe çıktım, hava serin ama güneşliydi."
 $line2 = "Öğleden sonra kitap okudum."

@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+### Eklendi
+- Açılış animasyonu: uygulama açılırken orijinal GünlükArşiv logotype'ı daktiloyla yazılır gibi harf harf belirir,
+  kitap çizgisi soldan sağa çizilir, yeşil ayraç yerine oturur ve görünüm yumuşakça ana arayüze geçer (~2,3 sn).
+  Seçili temada çalışır; Esc ile atlanır, yazmaya başlayınca hemen biter. Windows'ta animasyon efektleri kapalıysa
+  yalnızca kısa bir solma gösterilir. İsteğe bağlı, çok hafif daktilo sesleri (varsayılan kapalı). Ayarlar → Görünüm.
+
+### Düzeltildi
+- Koyu temada açılışta pencere bir an beyaz görünüyordu; pencere artık ilk karesi çizilince, doğru temada belirir.
+
 ## [1.2.0] - 2026-12-13
 
 ### Eklendi

@@ -95,7 +95,7 @@ public partial class StartupOverlay : UserControl
         var letters = Letters;
         var times = StartupTimeline.LetterTimes;
         var bounds = letters.Select(l => l.Data.Bounds).ToList();
-        var width = Cursor.Width;
+        var width = TypingCursor.Width;
 
         // İmleç her harfin hemen önünde, harfler arasındaki boşluğun ortasında durur.
         double CursorX(int next) => next == 0
@@ -105,7 +105,7 @@ public partial class StartupOverlay : UserControl
                 : ((bounds[next - 1].Right + bounds[next].Left) / 2) - (width / 2);
 
         var cursorShift = new TranslateTransform(CursorX(0), 0);
-        Cursor.RenderTransform = cursorShift;
+        TypingCursor.RenderTransform = cursorShift;
         var move = new DoubleAnimationUsingKeyFrames();
         move.KeyFrames.Add(new DiscreteDoubleKeyFrame(CursorX(0), KeyTime.FromTimeSpan(TimeSpan.Zero)));
         var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -121,7 +121,7 @@ public partial class StartupOverlay : UserControl
             Add(story, strike, letters[i], "Opacity");
         }
 
-        Add(story, move, Cursor, "(UIElement.RenderTransform).(TranslateTransform.X)");
+        Add(story, move, TypingCursor, "(UIElement.RenderTransform).(TranslateTransform.X)");
 
         var typedEnd = times[^1] + StartupTimeline.CursorStep;
         var cursorOpacity = new DoubleAnimationUsingKeyFrames();
@@ -129,7 +129,7 @@ public partial class StartupOverlay : UserControl
         cursorOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(StartupTimeline.CursorAppear)));
         cursorOpacity.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(typedEnd)));
         cursorOpacity.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(typedEnd + StartupTimeline.CursorFade), new SineEase { EasingMode = EasingMode.EaseInOut }));
-        Add(story, cursorOpacity, Cursor, "Opacity");
+        Add(story, cursorOpacity, TypingCursor, "Opacity");
 
         // Kitap çizgisi: geometrisine dokunmadan, soldan sağa açılan bir dikdörtgen klip ile çizilir.
         var book = Book.Data.Bounds;
@@ -185,13 +185,13 @@ public partial class StartupOverlay : UserControl
             letter.Opacity = 1;
         }
 
-        Cursor.BeginAnimation(OpacityProperty, null);
+        TypingCursor.BeginAnimation(OpacityProperty, null);
         Bookmark.BeginAnimation(OpacityProperty, null);
         Book.Clip = null;
         Book.Opacity = 1;
         Bookmark.RenderTransform = new TranslateTransform();
         Bookmark.Opacity = 1;
-        Cursor.Opacity = 0;
+        TypingCursor.Opacity = 0;
     }
 
     private void StartSounds()
