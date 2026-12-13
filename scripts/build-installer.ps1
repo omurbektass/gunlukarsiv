@@ -1,7 +1,7 @@
 ﻿# GunlukArsiv'i self-contained olarak yayımlar ve Inno Setup ile kurulum dosyasını üretir.
-# Kullanım: powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 [-Version 1.3.0] [-SkipTests]
+# Kullanım: powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 [-Version 1.4.0] [-SkipTests]
 param(
-    [string]$Version = "1.3.0",
+    [string]$Version = "1.4.0",
     [switch]$SkipTests
 )
 $ErrorActionPreference = "Stop"

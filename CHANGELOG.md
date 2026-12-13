@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+## [1.4.0] - 2026-12-13
+
 ### Eklendi
 - İsteğe bağlı otomatik güncelleme (varsayılan kapalı): Ayarlar → Güncellemeler → "Yeni sürümü otomatik indir ve kur".
   Yeni sürüm bulununca kurulum dosyası yalnızca bu projenin GitHub Release'inden indirilir, SHA-256 özeti doğrulanır
@@ -20,6 +22,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - Windows'ta "Animasyon efektleri" kapalı olan bilgisayarlarda (birçoğunda performans için kapalı gelir) daktilo animasyonu
   hiç oynamıyor, yalnızca hazır logo görünüp ardından sesler geliyordu. Animasyon artık her bilgisayarda tam oynar;
   istemeyen Ayarlar'dan kapatır. Açılış sesleri önceden hazırlanır, ilk tık animasyonla birlikte çalar.
+- Otomatik güncellemede kurulum indirmesi sağlamlaştırıldı: 300 MB sınırı her durumda uygulanır, takılan indirme bir süre
+  sonra bırakılır (bildirim kalır), kilitli eski kurulum dosyaları temizliği engellemez.
 
 ## [1.3.0] - 2026-12-13
 
