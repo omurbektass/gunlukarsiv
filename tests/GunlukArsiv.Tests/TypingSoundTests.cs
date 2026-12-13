@@ -314,8 +314,13 @@ public class TypingSoundTests
             Assert.False(player.IsOpen);
         }
 
+        // Kapatılmadıysa açılır. Ses aygıtı olmayan makinede (CI) açılamaz; beklenen sonuç doğrudan açmayla aynıdır.
+        using var direct = new TypingSoundPlayer();
+        direct.Open();
+        var deviceAvailable = direct.IsOpen;
+        direct.Close();
         await player.OpenAsync();
-        Assert.True(player.IsOpen); // kapatılmadıysa açılır
+        Assert.Equal(deviceAvailable, player.IsOpen);
         player.Close();
     }
 
