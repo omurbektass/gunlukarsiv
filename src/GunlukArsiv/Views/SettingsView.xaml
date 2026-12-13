@@ -86,6 +86,21 @@
                                        FontFamily="{Binding Settings.EditorFontFamily}" FontSize="{Binding Settings.FontSize}"
                                        LineHeight="{Binding Settings.EditorLineHeight}" LineStackingStrategy="BlockLineHeight" />
                         </Border>
+                        <!-- Daktilo modu -->
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_Typewriter}" Margin="0,20,0,0"
+                                  IsChecked="{Binding Settings.TypewriterMode}" AutomationProperties.AutomationId="TypewriterToggle" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_TypewriterHint}" Margin="0,8,0,0" />
+                        <StackPanel Margin="0,12,0,0" Width="320" HorizontalAlignment="Left" IsEnabled="{Binding Settings.TypewriterMode}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.TypewriterIdleText}" FontSize="12"
+                                           Foreground="{DynamicResource Brush.FgSecondary}" VerticalAlignment="Bottom" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_TypewriterDelay}" Margin="0,0,0,6" />
+                            </DockPanel>
+                            <Slider Minimum="{Binding Settings.MinTypewriterIdleSeconds}" Maximum="{Binding Settings.MaxTypewriterIdleSeconds}"
+                                    SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding Settings.TypewriterIdleSeconds}"
+                                    AutomationProperties.Name="{DynamicResource Settings_TypewriterDelay}" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 

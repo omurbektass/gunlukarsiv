@@ -110,3 +110,7 @@ Update_AskOpen	Yeni sürüm var: {0} (kullandığınız sürüm: {1}).\n\nİndir
 Update_Failed	Güncelleme denetlenemedi:\n{0}\n\nİnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.	Could not check for updates:\n{0}\n\nCheck your internet connection and try again later.
 Update_LastChecked	Son denetim: {0}	Last checked: {0}
 Update_NeverChecked	Henüz denetlenmedi	Not checked yet
+Settings_Typewriter	Daktilo modu	Typewriter mode
+Settings_TypewriterHint	Yazmaya başlayınca görünüm satıra yaklaşır ve imleci izler; yukarıdaki satırlar silikleşir. Yazmayı bırakınca ekran normale döner.	When you start typing the view zooms in and follows the cursor; earlier lines fade. When you stop, the screen returns to normal.
+Settings_TypewriterDelay	Normale dönme süresi	Return to normal after
+Settings_TypewriterDelayValue	{0} sn	{0} s

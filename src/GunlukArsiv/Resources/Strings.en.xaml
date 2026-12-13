@@ -114,4 +114,8 @@
     <sys:String x:Key="Update_Failed">Could not check for updates:\n{0}\n\nCheck your internet connection and try again later.</sys:String>
     <sys:String x:Key="Update_LastChecked">Last checked: {0}</sys:String>
     <sys:String x:Key="Update_NeverChecked">Not checked yet</sys:String>
+    <sys:String x:Key="Settings_Typewriter">Typewriter mode</sys:String>
+    <sys:String x:Key="Settings_TypewriterHint">When you start typing the view zooms in and follows the cursor; earlier lines fade. When you stop, the screen returns to normal.</sys:String>
+    <sys:String x:Key="Settings_TypewriterDelay">Return to normal after</sys:String>
+    <sys:String x:Key="Settings_TypewriterDelayValue">{0} s</sys:String>
 </ResourceDictionary>

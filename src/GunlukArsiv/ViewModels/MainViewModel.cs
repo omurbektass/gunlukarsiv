@@ -776,6 +776,7 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(UpdateBannerText));
         Settings.RefreshUpdateInfo();
+        Settings.RefreshTypewriterText();
         OnPropertyChanged(nameof(WordCountText));
         OnPropertyChanged(nameof(CharCountText));
         OnPropertyChanged(nameof(SearchSummary));
