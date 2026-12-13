@@ -108,9 +108,12 @@
     <sys:String x:Key="AlreadyRunning">GunlukArsiv is already running.</sys:String>
     <sys:String x:Key="Settings_Updates">Updates</sys:String>
     <sys:String x:Key="Settings_CheckUpdates">Check for new versions automatically</sys:String>
-    <sys:String x:Key="Settings_CheckUpdatesHint">When on, the app contacts GitHub at most once a day to see whether a new version exists. Only the latest version number is requested; your entries and settings are never sent. GitHub can see your IP address for this request. The app never updates itself; you install new versions from the download page.</sys:String>
+    <sys:String x:Key="Settings_CheckUpdatesHint">When on, the app contacts GitHub each time it starts (and once a day if it stays open) to see whether a new version exists. Only the latest version information is requested; your entries and settings are never sent. GitHub can see your IP address for this request.</sys:String>
+    <sys:String x:Key="Settings_AutoInstallUpdates">Download and install new versions automatically</sys:String>
+    <sys:String x:Key="Settings_AutoInstallUpdatesHint">When on and a new version is found, the installer is downloaded only from this project's GitHub page and its SHA-256 checksum is verified; if it does not match, nothing is installed. Your text is then saved, Windows asks for administrator approval, and the app closes, updates and reopens by itself. Your entries and settings are kept.</sys:String>
     <sys:String x:Key="Settings_CheckNow">Check now</sys:String>
     <sys:String x:Key="Update_Available">A new version is available: {0} (you have {1})</sys:String>
+    <sys:String x:Key="Update_Installing">Downloading version {0}. GunlukArsiv will then close, update and reopen.</sys:String>
     <sys:String x:Key="Update_Download">Open download page</sys:String>
     <sys:String x:Key="Update_Skip">Skip this version</sys:String>
     <sys:String x:Key="Update_UpToDate">You are using the latest version ({0}).</sys:String>
@@ -123,7 +126,7 @@
     <sys:String x:Key="Settings_TypewriterDelay">Return to normal after</sys:String>
     <sys:String x:Key="Settings_TypewriterDelayValue">{0} s</sys:String>
     <sys:String x:Key="Settings_StartupAnimation">Startup animation</sys:String>
-    <sys:String x:Key="Settings_StartupAnimationHint">When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, the logo appears with a short fade; the startup sound still plays.</sys:String>
+    <sys:String x:Key="Settings_StartupAnimationHint">When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. Turn it off here if you prefer.</sys:String>
     <sys:String x:Key="Settings_StartupSound">Startup animation sound</sys:String>
     <sys:String x:Key="Settings_Sound">Sound</sys:String>
     <sys:String x:Key="Settings_TypewriterSound">Typing sounds</sys:String>

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -28,6 +28,8 @@ public sealed class MainViewModel : ObservableObject
     private readonly DispatcherTimer _dayTimer;
     private readonly DispatcherTimer _searchTimer;
     private readonly DispatcherTimer _settingsSaveTimer;
+    private readonly DispatcherTimer _updateTimer;
+    private bool _isInstallingUpdate;
     private readonly Dictionary<DateOnly, EntryItem> _entryIndex = [];
 
     private JournalStore _store = null!;
@@ -64,6 +66,14 @@ public sealed class MainViewModel : ObservableObject
         _dayTimer = CreateTimer(30_000, CheckDayChange, autoStop: false);
         _searchTimer = CreateTimer(250, async () => await RunSearchAsync());
         _settingsSaveTimer = CreateTimer(500, SaveSettingsNow);
+        // Uygulama uzun süre açık kalırsa saatte bir bakılır; denetim yine de 24 saatte bir yapılır.
+        _updateTimer = CreateTimer(3_600_000, () =>
+        {
+            if (UpdateService.ShouldAutoCheck(_settings, DateTime.UtcNow, atStartup: false))
+            {
+                _ = CheckForUpdatesAsync(userInitiated: false);
+            }
+        }, autoStop: false);
 
         SaveCommand = new AsyncRelayCommand(async () => await SaveNowAsync(userInitiated: true));
         TodayCommand = new AsyncRelayCommand(GoToTodayAsync);
@@ -124,6 +134,9 @@ public sealed class MainViewModel : ObservableObject
 
     public event EventHandler? SearchFocusRequested;
 
+    /// <summary>Kurulum başlatıldı: pencere kapanmalı ki kurulum dosyaları değiştirebilsin.</summary>
+    public event EventHandler? UpdateInstallStarted;
+
     public event EventHandler? LicenseRequested;
 
     public SettingsViewModel Settings { get; }
@@ -146,6 +159,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(IsUpdateBannerVisible));
                 OnPropertyChanged(nameof(UpdateBannerText));
+                OnPropertyChanged(nameof(AreUpdateActionsVisible));
             }
         }
     }
@@ -153,8 +167,21 @@ public sealed class MainViewModel : ObservableObject
     public bool IsUpdateBannerVisible => _availableUpdate is not null;
 
     public string UpdateBannerText => _availableUpdate is { } update
-        ? Loc.F("Update_Available", UpdateService.Display(update.Version), AppInfo.Version)
+        ? Loc.F(_isInstallingUpdate ? "Update_Installing" : "Update_Available", UpdateService.Display(update.Version), AppInfo.Version)
         : string.Empty;
+
+    /// <summary>Otomatik kurulum sürerken bildirimde düğme gösterilmez.</summary>
+    public bool AreUpdateActionsVisible => !_isInstallingUpdate;
+
+    private bool IsInstallingUpdate
+    {
+        set
+        {
+            _isInstallingUpdate = value;
+            OnPropertyChanged(nameof(UpdateBannerText));
+            OnPropertyChanged(nameof(AreUpdateActionsVisible));
+        }
+    }
 
     public ICommand SaveCommand { get; }
 
@@ -428,10 +455,12 @@ public sealed class MainViewModel : ObservableObject
         await ReloadEntriesAsync();
         await OpenEntryAsync(_dayWatcher.Today, force: true);
         _dayTimer.Start();
-        if (UpdateService.ShouldAutoCheck(_settings, DateTime.UtcNow))
+        if (UpdateService.ShouldAutoCheck(_settings, DateTime.UtcNow, atStartup: true))
         {
             _ = CheckForUpdatesAsync(userInitiated: false);
         }
+
+        _updateTimer.Start();
 
         return true;
     }
@@ -506,6 +535,7 @@ public sealed class MainViewModel : ObservableObject
     public void Shutdown()
     {
         _dayTimer.Stop();
+        _updateTimer.Stop();
         _searchCts?.Cancel();
         SystemEvents.TimeChanged -= OnSystemClockEvent;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
@@ -1168,6 +1198,15 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var current = AppInfo.Version;
+        if (result.Status == UpdateCheckStatus.UpdateAvailable
+            && _settings.AutoInstallUpdates
+            && result.Update!.InstallerUrl is not null
+            && (userInitiated || !string.Equals(_settings.SkippedUpdateVersion, UpdateService.Display(result.Update.Version), StringComparison.Ordinal)))
+        {
+            await InstallUpdateAsync(result.Update);
+            return;
+        }
+
         switch (result.Status)
         {
             case UpdateCheckStatus.UpdateAvailable when userInitiated:
@@ -1191,6 +1230,70 @@ public sealed class MainViewModel : ObservableObject
             case UpdateCheckStatus.Failed when userInitiated:
                 Dialogs.Error(Loc.F("Update_Failed", result.Error ?? string.Empty));
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Otomatik kurulum: kurulum dosyasını indirip SHA-256 özetini doğrular, günlüğü kaydeder, kurulumu sessiz başlatır
+    /// (Windows yönetici onayı ister) ve uygulamayı kapatır; kurulum bitince uygulamayı yeniden açar. Bir adım olmazsa
+    /// her zamanki bildirim kalır (indirme sayfası düğmesiyle), hiçbir şey kapanmaz.
+    /// </summary>
+    private async Task InstallUpdateAsync(UpdateInfo update)
+    {
+        if (_isInstallingUpdate)
+        {
+            return;
+        }
+
+        IsInstallingUpdate = true;
+        AvailableUpdate = update;
+        var started = false;
+        try
+        {
+            var folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+                AppEdition.Id,
+                "Guncelleme");
+            UpdateService.ClearOldInstallers(folder);
+            string? path = null;
+            try
+            {
+                using var service = new UpdateService();
+                path = await service.DownloadInstallerAsync(update, folder);
+            }
+            catch (Exception ex) // indirme hatası güncelleme akışından kaçmaz; bildirim kalır
+            {
+                Debug.WriteLine("Güncelleme indirilemedi: " + ex.Message);
+            }
+
+            if (path is null || !await FlushAsync())
+            {
+                return;
+            }
+
+            SaveSettingsNow();
+            try
+            {
+                // runas: onay penceresi burada çıkar; reddedilirse uygulama açık kalır.
+                Process.Start(new ProcessStartInfo(path, UpdateService.InstallerArguments) { UseShellExecute = true, Verb = "runas" });
+                started = true;
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                Debug.WriteLine("Kurulum başlatılamadı: " + ex.Message);
+            }
+        }
+        finally
+        {
+            if (!started)
+            {
+                IsInstallingUpdate = false;
+            }
+        }
+
+        if (started)
+        {
+            UpdateInstallStarted?.Invoke(this, EventArgs.Empty);
         }
     }
 

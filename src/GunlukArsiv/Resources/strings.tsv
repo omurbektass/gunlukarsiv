@@ -104,9 +104,12 @@ Backup_Done	{0} günlük yedeklendi:\n{1}	{0} entries backed up:\n{1}
 AlreadyRunning	GunlukArsiv zaten çalışıyor.	GunlukArsiv is already running.
 Settings_Updates	Güncellemeler	Updates
 Settings_CheckUpdates	Yeni sürümleri otomatik denetle	Check for new versions automatically
-Settings_CheckUpdatesHint	Açıkken uygulama günde en fazla bir kez GitHub'a bağlanıp yeni sürüm olup olmadığına bakar. Yalnızca son sürüm numarası istenir; günlükleriniz ve ayarlarınız asla gönderilmez. GitHub bu istekte IP adresinizi görebilir. Uygulama kendini güncellemez; yeni sürümü indirme sayfasından siz kurarsınız.	When on, the app contacts GitHub at most once a day to see whether a new version exists. Only the latest version number is requested; your entries and settings are never sent. GitHub can see your IP address for this request. The app never updates itself; you install new versions from the download page.
+Settings_CheckUpdatesHint	Açıkken uygulama her açılışta (uzun süre açık kalırsa günde bir kez de) GitHub'a bağlanıp yeni sürüm olup olmadığına bakar. Yalnızca son sürüm bilgisi istenir; günlükleriniz ve ayarlarınız asla gönderilmez. GitHub bu istekte IP adresinizi görebilir.	When on, the app contacts GitHub each time it starts (and once a day if it stays open) to see whether a new version exists. Only the latest version information is requested; your entries and settings are never sent. GitHub can see your IP address for this request.
+Settings_AutoInstallUpdates	Yeni sürümü otomatik indir ve kur	Download and install new versions automatically
+Settings_AutoInstallUpdatesHint	Açıkken yeni sürüm bulununca kurulum dosyası yalnızca bu projenin GitHub sayfasından indirilir ve SHA-256 özeti denetlenir; tutmazsa kurulmaz. Ardından yazınız kaydedilir, Windows yönetici onayı ister, uygulama kapanıp güncellenir ve kendiliğinden yeniden açılır. Günlükleriniz ve ayarlarınız korunur.	When on and a new version is found, the installer is downloaded only from this project's GitHub page and its SHA-256 checksum is verified; if it does not match, nothing is installed. Your text is then saved, Windows asks for administrator approval, and the app closes, updates and reopens by itself. Your entries and settings are kept.
 Settings_CheckNow	Şimdi denetle	Check now
 Update_Available	Yeni sürüm var: {0} (kullandığınız sürüm: {1})	A new version is available: {0} (you have {1})
+Update_Installing	Yeni sürüm {0} indiriliyor. Ardından GunlukArsiv kapanıp güncellenecek ve yeniden açılacak.	Downloading version {0}. GunlukArsiv will then close, update and reopen.
 Update_Download	İndirme sayfasını aç	Open download page
 Update_Skip	Bu sürümü atla	Skip this version
 Update_UpToDate	En güncel sürümü kullanıyorsunuz ({0}).	You are using the latest version ({0}).
@@ -119,7 +122,7 @@ Settings_TypewriterHint	Yazmaya başlayınca görünüm akıcı bir şekilde sat
 Settings_TypewriterDelay	Normale dönme süresi	Return to normal after
 Settings_TypewriterDelayValue	{0} sn	{0} s
 Settings_StartupAnimation	Açılış animasyonu	Startup animation
-Settings_StartupAnimationHint	Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa logo kısa bir solmayla belirir; açılış sesi yine çalar.	When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, the logo appears with a short fade; the startup sound still plays.
+Settings_StartupAnimationHint	Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. İstemiyorsanız buradan kapatın.	When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. Turn it off here if you prefer.
 Settings_StartupSound	Açılış animasyonu sesi	Startup animation sound
 Settings_Sound	Ses	Sound
 Settings_TypewriterSound	Yazma sesleri	Typing sounds

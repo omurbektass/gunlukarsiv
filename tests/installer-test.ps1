@@ -50,6 +50,23 @@ Check "Günlükler korundu" (Test-Path "$entryDir\2026-12-13.txt")
 Check "Kullanıcı ayarları korundu" (((Get-Content $settings -Raw | ConvertFrom-Json).JournalFolder) -eq $journal)
 $ini = Get-Content "$appDir\defaults.ini" -Raw
 Check "Önceki günlük klasörü seçimi hatırlandı" ($ini.Contains($journal))
+$log = Get-Content "$work\setup.log" -Raw
+Check "Elle kurulumda uygulama kendiliğinden açılmaz" (-not ($log -match "explorer\.exe"))
+
+Write-Host "3b) Otomatik güncelleme (/AUTOUPDATE=1): kurulum bitince uygulama yeniden açılır"
+Remove-Item "$work\setup.log" -ErrorAction SilentlyContinue
+$p = Start-Process $Setup -ArgumentList (@($setupArgs | Where-Object { $_ -notlike "/JOURNALDIR*" }) + "/AUTOUPDATE=1") -Wait -PassThru
+Check "Otomatik güncelleme kurulumu başarılı" ($p.ExitCode -eq 0)
+$log = Get-Content "$work\setup.log" -Raw
+Check "Kurulum uygulamayı explorer ile (yönetici olmadan) yeniden açtı" ($log -match "explorer\.exe" -and $log.Contains("$appDir\GunlukArsiv.exe"))
+# Açılan uygulama gerçek ayarları kullanır (explorer ortam değişkenlerini almaz): hemen kapat.
+for ($i = 0; $i -lt 20; $i++) {
+    $started = Get-Process GunlukArsiv -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$appDir*" }
+    if ($started) { $started | Stop-Process -Force; break }
+    Start-Sleep -Milliseconds 250
+}
+Start-Sleep -Seconds 1
+Check "Günlükler otomatik güncellemede korundu" (Test-Path "$entryDir\2026-12-13.txt")
 
 Write-Host "4) Kaldırma"
 $p = Start-Process "$appDir\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru

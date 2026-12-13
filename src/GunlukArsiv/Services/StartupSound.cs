@@ -25,6 +25,14 @@ internal static class StartupSound
 
     private static readonly double SweepSeconds = Seconds(StartupSoundCue.Sweep);
 
+    /// <summary>Ses dalgalarını önceden üretir; böylece ilk tık animasyonla aynı anda çalar.</summary>
+    public static void Prepare()
+    {
+        _ = Key.Value;
+        _ = Sweep.Value;
+        _ = Settle.Value;
+    }
+
     public static void PlayKey() => Play(Key);
 
     public static void PlaySweep() => Play(Sweep);

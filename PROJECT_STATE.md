@@ -2,9 +2,18 @@
 
 Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her önemli aşamadan sonra güncellenir.
 
-- **Aktif branch:** `feature/satisfying-typing-audio` (yerel; `feature/typewriter-experience` → `experiment/startup-animation`
-  üzerine açıldı; ikisi de henüz `develop`'ta değil → bu branch onlara bağımlı)
-- **Mevcut görev:** Yazma sesi deneyimi: CC0 kayıtlardan beş ses profili, doğal varyasyon, basılı tutma, ses deneme alanı.
+- **Aktif branch:** `feature/auto-update` (develop'tan; yerel, push edilmedi)
+- **Son yayın:** v1.3.0 (2026-12-13). Etiket `v1.3.0` → `fbd1235`.
+- **Mevcut görev:** Otomatik güncelleme: her açılışta denetim (24 saat kilidi düzeltmesi) + isteğe bağlı "indir ve hemen kur"
+  (SHA-256 doğrulama, runas sessiz kurulum, /AUTOUPDATE=1 ile explorer üzerinden yeniden açılma). Kod + testler bitti;
+  kullanıcı onayı bekleniyor. Elle denenmedi: UAC onayıyla uygulamanın kendi başlattığı kurulum (yalnızca 1.4.0 yayımlanınca
+  gerçekten denenebilir).
+- **Ayrıca:** `fix/startup-fade` (develop'tan): açılış animasyonunda logo hayaleti / takılan solma düzeltmesi;
+  `feature/auto-update` içine de alındı. Ek: Windows animasyon efektleri kapalıyken de tam animasyon (057c18d).
+  Test: 295/295, gerçek arayüz denetimleri geçti.
+- **Açık PR #9** (develop → main) gereksiz; kullanıcı kapatabilir.
+- **Not:** `main` korumasında açık inceleme yorumları merge'ü engeller ("Resolve conversation" gerekir).
+  PowerShell'den `git push` çalışmaz (kimlik istemi yok); push'u bash ile yap.
 - **Ses üretimi:** kaynak kayıtlar `scripts/sounds/sources.tsv` (Freesound CC0, ön izleme mp3 → wav), işleme
   `python scripts/sounds/build_sounds.py <wav-klasörü>`, ön izleme `python scripts/sounds/render_previews.py artifacts/ses-onizleme`.
 
@@ -20,8 +29,8 @@ Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her ön
 
 - Son güvenli commit: yazma sesleri commit'i (git log -1)
 - Son build: 0 uyarı, 0 hata
-- Son test: 275/275, sound-check 19/19 (açılış sesi dahil), ui-smoke açık/koyu geçti, typewriter-check geçti, startup-check geçti
+- Son test: 279/279 (v1.3.0), sound-check 19/19 (açılış sesi dahil), ui-smoke açık/koyu geçti, typewriter-check geçti, startup-check geçti
 - Bilinen hatalar: yok. Elle denenmedi: seslerin kulağa gelişi (kullanıcı dinleyecek), gerçek ses gecikmesi
-- Sonraki adım: kullanıcı onayı → push izni; PR sırası experiment/startup-animation, feature/typewriter-experience, bu branch
+- Sonraki adım: yok (v1.3.0 yayımlandı)
 
 ## Önceki görev (daktilo deneyimi, feature/typewriter-experience) tamamlandı

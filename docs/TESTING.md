@@ -51,6 +51,17 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
 | "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
+## Otomatik güncelleme (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl doğrulandı | Durum |
+|---|---|---|
+| Açılışta yakın tarihli denetim olsa da yeniden denetlenir; açıkken 24 saatte bir | UpdateServiceTests | ✅ |
+| Kurulum/özet yalnızca projenin Release indirme adresinden; güvenilmeyen adres yok sayılır | UpdateServiceTests | ✅ |
+| Özet tutmazsa / okunamazsa dosya silinir, kurulum yapılmaz | UpdateServiceTests (sahte HTTP) | ✅ |
+| Gerçek GitHub v1.3.0'dan indirme ve özet doğrulama | Geçici test, 1.2.0 gibi: 46,5 MB indirildi, özet tuttu | ✅ |
+| `/AUTOUPDATE=1` ile sessiz kurulum uygulamayı explorer ile yeniden açar; elle kurulumda açmaz | installer-test.ps1 3b | ✅ |
+| Uygulamanın kurulumu yönetici onayıyla başlatıp kapanması | Windows onay penceresi (UAC) gerektirdiği için otomatik denenemedi | ⚠️ |
+
 ## Yazma sesi profilleri (eklenme tarihi: 13 Aralık 2026)
 
 | Senaryo | Nasıl | Durum |

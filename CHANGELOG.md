@@ -4,6 +4,23 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+### Eklendi
+- İsteğe bağlı otomatik güncelleme (varsayılan kapalı): Ayarlar → Güncellemeler → "Yeni sürümü otomatik indir ve kur".
+  Yeni sürüm bulununca kurulum dosyası yalnızca bu projenin GitHub Release'inden indirilir, SHA-256 özeti doğrulanır
+  (tutmazsa kurulmaz), yazı kaydedilir, Windows yönetici onayı istenir, uygulama kapanıp sessizce güncellenir ve kendiliğinden
+  yeniden açılır. Onay reddedilir veya indirme olmazsa her zamanki bildirim kalır. Kurulum dosyası dijital olarak imzalı değildir.
+
+### Düzeltildi
+- Güncelleme denetimi açıkken yeni sürüm bildirimi gecikebiliyordu: başarılı bir denetimden sonra 24 saat yeniden
+  bakılmıyordu (yayından hemen önceki denetim bir gün boyunca "güncel" sayılıyordu). Artık her açılışta denetlenir; uygulama
+  uzun süre açık kalırsa günde bir kez daha.
+- Açılış animasyonu kapanırken logo birkaç kare arayüzün üstünde hayalet gibi kalıyordu (arka plan ve logo birlikte
+  soluyordu). Artık önce logo, ardından arka plan solar. Windows'ta animasyon efektleri kapalıyken logo yarım bir
+  solmayla takılarak beliriyordu; artık ilk karede tam görünür.
+- Windows'ta "Animasyon efektleri" kapalı olan bilgisayarlarda (birçoğunda performans için kapalı gelir) daktilo animasyonu
+  hiç oynamıyor, yalnızca hazır logo görünüp ardından sesler geliyordu. Animasyon artık her bilgisayarda tam oynar;
+  istemeyen Ayarlar'dan kapatır. Açılış sesleri önceden hazırlanır, ilk tık animasyonla birlikte çalar.
+
 ## [1.3.0] - 2026-12-13
 
 ### Eklendi

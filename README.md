@@ -16,7 +16,8 @@
 ## Neden GunlukArsiv?
 
 - **Hesap yok, abonelik yok, reklam yok.** Telemetri veya analitik içermez. Varsayılan olarak internete hiç bağlanmaz.
-- **İsteğe bağlı güncelleme bildirimi.** Ayarlardan açarsanız yeni sürüm çıktığında haber verir (varsayılan kapalı).
+- **İsteğe bağlı güncelleme bildirimi ve otomatik güncelleme.** Ayarlardan açarsanız yeni sürüm çıktığında haber verir;
+  isterseniz yeni sürümü kendisi indirip kurar (ikisi de varsayılan kapalı).
 - **Açar açmaz yazın.** Uygulama bugünün günlüğüyle açılır; hiçbir düğmeye basmanız gerekmez.
 - **Veri kaybına karşı tasarlandı.** Yazmayı bıraktıktan 750 ms sonra otomatik, atomik kayıt.
 - **Kilitlenme yok.** Günlükler standart, şifrelenmemiş UTF-8 TXT dosyalarıdır; uygulamayı kaldırsanız da dosyalarınız kalır.
@@ -94,9 +95,13 @@ GunlukArsiv varsayılan olarak hiçbir ağ bağlantısı kurmaz. Reklam, telemet
 Ayarlardaki GitHub bağlantısı yalnızca siz tıklarsanız tarayıcınızda açılır.
 
 **Güncelleme denetimi (isteğe bağlı, varsayılan kapalı).** Ayarlar → Genel → Güncellemeler bölümünden açarsanız uygulama
-günde en fazla bir kez `api.github.com` adresinden yalnızca son sürüm numarasını ister. Günlükleriniz, ayarlarınız veya
-herhangi bir kimlik bilgisi gönderilmez; ancak her internet isteğinde olduğu gibi GitHub IP adresinizi görebilir.
-Yeni sürüm varsa üstte bir bildirim çıkar; uygulama kendini güncellemez, indirme sayfasını tarayıcıda açar.
+her açılışta (uzun süre açık kalırsa günde bir kez de) `api.github.com` adresinden yalnızca son sürüm bilgisini ister.
+Günlükleriniz, ayarlarınız veya herhangi bir kimlik bilgisi gönderilmez; ancak her internet isteğinde olduğu gibi GitHub IP
+adresinizi görebilir. Yeni sürüm varsa üstte bir bildirim çıkar ve indirme sayfasını tarayıcıda açabilirsiniz.
+"Yeni sürümü otomatik indir ve kur" seçeneğini de açarsanız kurulum dosyası yalnızca bu projenin GitHub Release'inden
+indirilir, SHA-256 özeti doğrulanır, yazınız kaydedilir, Windows yönetici onayı ister, uygulama kapanıp güncellenir ve
+yeniden açılır. Kurulum dosyası dijital olarak imzalı değildir: özet bozuk indirmeyi yakalar, ancak GitHub hesabının ele
+geçirilmesine karşı koruma sağlamaz.
 Yeni sürümü kurduğunuzda günlükleriniz ve ayarlarınız korunur. "Şimdi denetle" düğmesi ayar kapalıyken de tek seferlik denetim yapar.
 
 > ⚠️ **Önemli:** Günlükler **şifrelenmemiş** TXT dosyalarıdır. Bilgisayarınızda bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. Gerekirse Windows hesabınızı parola ile koruyun, BitLocker gibi disk şifrelemesi kullanın veya günlük klasörünü korumalı bir konuma taşıyın. Günlük klasörünü OneDrive gibi bir senkronizasyon klasörüne koyarsanız dosyalar o hizmete yüklenir.

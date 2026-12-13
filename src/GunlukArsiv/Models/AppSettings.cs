@@ -48,6 +48,9 @@ public sealed class AppSettings
 
     public DateTime? LastUpdateCheckUtc { get; set; }
 
+    /// <summary>Yeni sürüm bulununca indirip hemen kur (yalnızca denetim açıkken; varsayılan kapalı).</summary>
+    public bool AutoInstallUpdates { get; set; }
+
     /// <summary>Kullanıcının "Bu sürümü atla" dediği sürüm (ör. "1.1.0").</summary>
     public string? SkippedUpdateVersion { get; set; }
 
