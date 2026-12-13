@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+### Düzeltildi
+- Açılış animasyonu kapanırken logo birkaç kare arayüzün üstünde hayalet gibi kalıyordu (arka plan ve logo birlikte
+  soluyordu). Artık önce logo, ardından arka plan solar. Windows'ta animasyon efektleri kapalıyken logo yarım bir
+  solmayla takılarak beliriyordu; artık ilk karede tam görünür.
+
 ## [1.3.0] - 2026-12-13
 
 ### Eklendi

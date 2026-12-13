@@ -275,4 +275,68 @@ public class StartupOverlayTests
                 $"{cues[i - 1].Cue} @{cues[i - 1].At.TotalMilliseconds} ms, {cues[i].Cue} @{cues[i].At.TotalMilliseconds} ms ile kesiliyor");
         }
     }
+
+    /// <summary>Kare kare (CompositionTarget.Rendering) örnek alır.</summary>
+    private static void SampleFrames(System.Diagnostics.Stopwatch clock, int milliseconds, Action<long> onFrame)
+    {
+        var frame = new DispatcherFrame();
+        void OnFrame(object? sender, EventArgs e)
+        {
+            onFrame(clock.ElapsedMilliseconds);
+            if (clock.ElapsedMilliseconds >= milliseconds)
+            {
+                CompositionTarget.Rendering -= OnFrame;
+                frame.Continue = false;
+            }
+        }
+
+        CompositionTarget.Rendering += OnFrame;
+        Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>
+    /// Hareket azaltmada logo yarım bir solmayla belirmez: açılışta uygulama yüklenirken bu solma takılıyor, logo birkaç kare
+    /// yarı saydam kalıp birden beliriyordu. Pencere göründüğü ilk karede logo tamdır.
+    /// </summary>
+    [Fact]
+    public void ReducedMotion_LogoIsWholeFromTheFirstFrame()
+    {
+        RunSta((root, overlay) =>
+        {
+            overlay.Play(reducedMotion: true, sound: false);
+            Assert.True(overlay.LogoBox.Opacity > 0.99, $"logo ilk karede tam görünmeli (opaklık {overlay.LogoBox.Opacity:0.00})");
+            Pump(30);
+            Assert.True(overlay.LogoBox.Opacity > 0.99, $"logo solarak belirmemeli (opaklık {overlay.LogoBox.Opacity:0.00})");
+        });
+    }
+
+    /// <summary>
+    /// Kapanışta logo arayüzün üstünde hayalet gibi kalmaz: arka plan arayüzü göstermeye başladığında logo çoktan
+    /// solmuş olur (eskiden ikisi birlikte soluyordu; arka plan arayüzle aynı renkte olduğundan arayüz hemen görünürken
+    /// logo birkaç kare yazıların üstünde kalıyordu).
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FadeOut_LogoIsGoneBeforeTheInterfaceShows(bool reducedMotion)
+    {
+        RunSta((root, overlay) =>
+        {
+            var worst = 0.0;
+            var finished = false;
+            overlay.Finished += (_, _) => finished = true;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            overlay.Play(reducedMotion, sound: false);
+            var total = (int)(reducedMotion ? StartupTimeline.ReducedTotal : StartupTimeline.Total).TotalMilliseconds;
+            SampleFrames(clock, total + 300, _ =>
+            {
+                if (!finished && overlay.Opacity < 0.75)
+                {
+                    worst = Math.Max(worst, overlay.Opacity * overlay.LogoBox.Opacity); // ekranda görünen logo
+                }
+            });
+            Assert.True(finished, "animasyon bitmeli");
+            Assert.True(worst < 0.1, $"arayüz görünürken logo hâlâ görünüyordu (en fazla {worst:0.00})");
+        });
+    }
 }
