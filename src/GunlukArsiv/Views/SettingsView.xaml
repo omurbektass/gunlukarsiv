@@ -112,9 +112,48 @@
                         <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_StartupAnimation}" Margin="0,20,0,0"
                                   IsChecked="{Binding Settings.StartupAnimation}" AutomationProperties.AutomationId="StartupAnimationToggle" />
                         <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_StartupAnimationHint}" Margin="0,8,0,0" />
-                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_StartupSound}" Margin="0,12,0,0"
+                    </StackPanel>
+                </Border>
+
+                <!-- Ses -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Sound}" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_StartupSound}"
                                   IsEnabled="{Binding Settings.StartupAnimation}"
                                   IsChecked="{Binding Settings.StartupAnimationSound}" AutomationProperties.AutomationId="StartupSoundToggle" />
+
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_TypewriterSound}" Margin="0,20,0,0"
+                                  IsChecked="{Binding Settings.TypewriterSound}" AutomationProperties.AutomationId="TypewriterSoundToggle" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_TypewriterSoundHint}" Margin="0,8,0,0" />
+
+                        <StackPanel IsEnabled="{Binding Settings.TypewriterSound}" Margin="0,16,0,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.TypewriterSoundVolumeText}" FontSize="12"
+                                           Foreground="{DynamicResource Brush.FgSecondary}" VerticalAlignment="Bottom" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_SoundVolume}" Margin="0,0,0,6" />
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding Settings.TypewriterSoundVolume}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{DynamicResource Settings_SoundVolume}"
+                                        AutomationProperties.AutomationId="TypewriterSoundVolume" />
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_PreviewSound}"
+                                        Margin="16,0,0,0" Command="{Binding Settings.PreviewSoundCommand}"
+                                        AutomationProperties.AutomationId="PreviewSoundButton" />
+                            </Grid>
+
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_ReturnSound}" Margin="0,16,0,0"
+                                      IsChecked="{Binding Settings.TypewriterSoundReturn}" AutomationProperties.AutomationId="ReturnSoundToggle" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_SpaceSound}" Margin="0,12,0,0"
+                                      IsChecked="{Binding Settings.TypewriterSoundSpace}" AutomationProperties.AutomationId="SpaceSoundToggle" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_DeleteSound}" Margin="0,12,0,0"
+                                      IsChecked="{Binding Settings.TypewriterSoundDelete}" AutomationProperties.AutomationId="DeleteSoundToggle" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 

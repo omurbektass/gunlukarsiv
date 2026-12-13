@@ -19,3 +19,9 @@ Kaynak: Google Fonts deposu, <https://github.com/google/fonts> (yalnızca Regula
 
 "Tam": Ç ç Ğ ğ İ ı Ö ö Ş ş Ü ü Â â Î î Û û karakterlerinin hepsi fontta var (`JournalFontsTests` her derlemede denetler).
 Emoji ve fontta olmayan karakterler için Segoe UI / Segoe UI Emoji kullanılır.
+
+## Sesler
+
+Daktilo sesleri ve açılış animasyonu sesleri kayıt değildir; `TypewriterSoundBank.cs` ve `StartupSound.cs` içindeki kodla
+özgün olarak üretilir (sönümlü sinüsler ve süzülmüş gürültü). Projenin kendi MIT lisansı geçerlidir; üçüncü taraf ses
+dosyası veya kütüphanesi yoktur, internet gerekmez. Çalma için Windows'un yerleşik `winmm` (waveOut/PlaySound) API'si kullanılır.

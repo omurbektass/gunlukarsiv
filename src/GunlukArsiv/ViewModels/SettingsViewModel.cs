@@ -18,7 +18,14 @@ public sealed class SettingsViewModel : ObservableObject
         _settings = settings;
         _scheduleSave = scheduleSave;
         RestoreDefaultFontCommand = new RelayCommand(() => FontFamilyName = JournalFonts.Default);
+        PreviewSoundCommand = new RelayCommand(() => PlaySound?.Invoke(TypingSoundKind.Key), () => TypewriterSound);
     }
+
+    /// <summary>Ses çalma işlevi (pencere bağlar; testler değiştirir).</summary>
+    internal Action<TypingSoundKind>? PlaySound { get; set; }
+
+    /// <summary>Ayarlanan düzeyde kısa bir daktilo sesi çalar. Kaydırıcı oynarken ses çalınmaz.</summary>
+    public ICommand PreviewSoundCommand { get; }
 
     public ICommand RestoreDefaultFontCommand { get; }
 
@@ -122,6 +129,90 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    public bool TypewriterSound
+    {
+        get => _settings.TypewriterSound;
+        set
+        {
+            if (_settings.TypewriterSound == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSound = value;
+            OnPropertyChanged();
+            CommandManager.InvalidateRequerySuggested();
+            _scheduleSave();
+        }
+    }
+
+    /// <summary>Daktilo seslerinin düzeyi (%0–100); sonraki tuştan itibaren geçerlidir.</summary>
+    public double TypewriterSoundVolume
+    {
+        get => _settings.TypewriterSoundVolume;
+        set
+        {
+            var volume = (int)Math.Round(Math.Clamp(value, 0, 100));
+            if (_settings.TypewriterSoundVolume == volume)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundVolume = volume;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(TypewriterSoundVolumeText));
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundReturn
+    {
+        get => _settings.TypewriterSoundReturn;
+        set
+        {
+            if (_settings.TypewriterSoundReturn == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundReturn = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundSpace
+    {
+        get => _settings.TypewriterSoundSpace;
+        set
+        {
+            if (_settings.TypewriterSoundSpace == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundSpace = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundDelete
+    {
+        get => _settings.TypewriterSoundDelete;
+        set
+        {
+            if (_settings.TypewriterSoundDelete == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundDelete = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
     /// <summary>Normale dönme süresi (saniye, tam sayı, 5–30).</summary>
     public double TypewriterIdleSeconds
     {
@@ -149,7 +240,14 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string TypewriterIdleText => Loc.F("Settings_TypewriterDelayValue", _settings.TypewriterIdleSeconds.ToString("0", Loc.Culture));
 
-    internal void RefreshTypewriterText() => OnPropertyChanged(nameof(TypewriterIdleText));
+    /// <summary>Dile göre yüzde: Türkçede "%20", İngilizcede "20%".</summary>
+    public string TypewriterSoundVolumeText => (_settings.TypewriterSoundVolume / 100.0).ToString("P0", Loc.Culture);
+
+    internal void RefreshTypewriterText()
+    {
+        OnPropertyChanged(nameof(TypewriterIdleText));
+        OnPropertyChanged(nameof(TypewriterSoundVolumeText));
+    }
 
     public AppTheme Theme
     {

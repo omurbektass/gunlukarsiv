@@ -125,4 +125,12 @@
     <sys:String x:Key="Settings_StartupAnimation">Açılış animasyonu</sys:String>
     <sys:String x:Key="Settings_StartupAnimationHint">Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa yalnızca kısa bir solma gösterilir.</sys:String>
     <sys:String x:Key="Settings_StartupSound">Açılış animasyonu sesi</sys:String>
+    <sys:String x:Key="Settings_Sound">Ses</sys:String>
+    <sys:String x:Key="Settings_TypewriterSound">Daktilo sesi</sys:String>
+    <sys:String x:Key="Settings_TypewriterSoundHint">Günlük yazarken yumuşak mekanik daktilo sesleri çalar. Yön tuşları, kısayollar ve yapıştırma sessizdir.</sys:String>
+    <sys:String x:Key="Settings_SoundVolume">Ses seviyesi</sys:String>
+    <sys:String x:Key="Settings_PreviewSound">Sesi ön izle</sys:String>
+    <sys:String x:Key="Settings_ReturnSound">Satır geçişi sesi</sys:String>
+    <sys:String x:Key="Settings_SpaceSound">Boşluk tuşu sesi</sys:String>
+    <sys:String x:Key="Settings_DeleteSound">Silme tuşu sesi</sys:String>
 </ResourceDictionary>

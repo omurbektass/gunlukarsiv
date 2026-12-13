@@ -125,4 +125,12 @@
     <sys:String x:Key="Settings_StartupAnimation">Startup animation</sys:String>
     <sys:String x:Key="Settings_StartupAnimationHint">When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, only a short fade is shown.</sys:String>
     <sys:String x:Key="Settings_StartupSound">Startup animation sound</sys:String>
+    <sys:String x:Key="Settings_Sound">Sound</sys:String>
+    <sys:String x:Key="Settings_TypewriterSound">Typewriter sounds</sys:String>
+    <sys:String x:Key="Settings_TypewriterSoundHint">Plays soft mechanical typewriter sounds while you write. Arrow keys, shortcuts and pasting stay silent.</sys:String>
+    <sys:String x:Key="Settings_SoundVolume">Sound volume</sys:String>
+    <sys:String x:Key="Settings_PreviewSound">Preview sound</sys:String>
+    <sys:String x:Key="Settings_ReturnSound">Carriage return sound</sys:String>
+    <sys:String x:Key="Settings_SpaceSound">Spacebar sound</sys:String>
+    <sys:String x:Key="Settings_DeleteSound">Deletion sound</sys:String>
 </ResourceDictionary>

@@ -60,6 +60,18 @@ public sealed class AppSettings
     /// <summary>Açılış animasyonunda hafif daktilo sesleri (varsayılan kapalı).</summary>
     public bool StartupAnimationSound { get; set; } = true;
 
+    /// <summary>Günlük yazarken mekanik daktilo sesleri (ana anahtar; alt seçenekler kapatılınca silinmez).</summary>
+    public bool TypewriterSound { get; set; } = true;
+
+    /// <summary>Daktilo seslerinin düzeyi, %0–100.</summary>
+    public int TypewriterSoundVolume { get; set; } = 20;
+
+    public bool TypewriterSoundReturn { get; set; } = true;
+
+    public bool TypewriterSoundSpace { get; set; } = true;
+
+    public bool TypewriterSoundDelete { get; set; } = true;
+
     /// <summary>Yazma bırakıldıktan kaç saniye sonra görünüm normale döner.</summary>
     public double TypewriterIdleSeconds { get; set; } = 20;
 
@@ -75,6 +87,7 @@ public sealed class AppSettings
         FontSize = Clamp(FontSize, MinFontSize, MaxFontSize, 17);
         LineSpacing = Clamp(LineSpacing, MinLineSpacing, MaxLineSpacing, 1.6);
         TypewriterIdleSeconds = Clamp(TypewriterIdleSeconds, MinTypewriterIdleSeconds, MaxTypewriterIdleSeconds, 20);
+        TypewriterSoundVolume = Math.Clamp(TypewriterSoundVolume, 0, 100);
         Language = Language is "en" ? "en" : "tr";
         WindowWidth = Clamp(WindowWidth, 520, 10000, 1120);
         WindowHeight = Clamp(WindowHeight, 400, 10000, 740);

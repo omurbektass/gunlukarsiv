@@ -59,12 +59,76 @@ public partial class MainWindow : Window
         KeyDown += OnWindowKeyDown;
         SetupTypewriter(viewModel);
         SetupStartupAnimation(settings);
+        SetupTypingSounds(viewModel.Settings, settings);
     }
 
     /// <summary>
     /// Açılış animasyonu ana pencerenin içinde oynar: tema pencereden önce yüklendiği için ilk kare doğru temadadır,
     /// bugünün günlüğü bu sırada arka planda açılır. Esc atlar; başka bir tuş animasyonu bitirip yazı alanına gider.
     /// </summary>
+    /// <summary>
+    /// Günlük yazarken mekanik daktilo sesleri. Yalnızca yazı alanına gelen gerçek klavye girişi ses çıkarır (yapıştırma,
+    /// kısayollar, program değişiklikleri sessiz). Ses düzeyi her tuşta ayarlardan okunur; kaydırıcı anında etkilidir.
+    /// </summary>
+    private void SetupTypingSounds(SettingsViewModel settingsView, AppSettings settings)
+    {
+        var player = TypingSoundPlayer.Shared;
+        var trace = Environment.GetEnvironmentVariable("GUNLUKARSIV_SOUND_TRACE"); // yalnızca gerçek klavye testleri için
+        settingsView.PlaySound = kind => player.Play(kind, settings.TypewriterSoundVolume);
+
+        void Play(TypingSoundKind kind)
+        {
+            kind = TypingSoundRules.Allowed(kind, settings);
+            if (kind != TypingSoundKind.None)
+            {
+                player.Play(kind, settings.TypewriterSoundVolume);
+                if (trace is not null)
+                {
+                    System.IO.File.AppendAllText(trace, kind + Environment.NewLine);
+                }
+            }
+        }
+
+        Editor.PreviewTextInput += (_, e) =>
+        {
+            if (!e.Handled)
+            {
+                Play(TypingSoundRules.ForText(e.Text, Editor.IsReadOnly));
+            }
+        };
+        Editor.PreviewKeyDown += (_, e) =>
+        {
+            if (!e.Handled)
+            {
+                var key = e.Key == Key.System ? e.SystemKey : e.Key;
+                Play(TypingSoundRules.ForKey(key, Keyboard.Modifiers, Editor.IsReadOnly, Editor.CaretIndex, Editor.SelectionLength, Editor.Text.Length));
+            }
+        };
+
+        // Açıkken ilk tuşta gecikme olmasın: aygıt arka planda hazırlanır; kapatılınca bırakılır.
+        void Prepare()
+        {
+            if (settings.TypewriterSound)
+            {
+                Task.Run(player.Open);
+            }
+            else
+            {
+                player.Close();
+            }
+        }
+
+        settingsView.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SettingsViewModel.TypewriterSound))
+            {
+                Prepare();
+            }
+        };
+        Loaded += (_, _) => Prepare();
+        Closed += (_, _) => player.Close();
+    }
+
     private void SetupStartupAnimation(AppSettings settings)
     {
         if (!settings.StartupAnimation)
