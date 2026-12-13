@@ -3,7 +3,7 @@ name: Derleme ve test
 # Kararlı (main), geliştirme (develop) ve bütün çalışma branch'lerinde, ayrıca main/develop'a açılan PR'larda çalışır.
 on:
   push:
-    branches: [main, develop, "feature/**", "fix/**", "hotfix/**", "experiment/**"]
+    branches: [main, develop, "feature/**", "fix/**", "hotfix/**", "experiment/**", "release/**"]
   pull_request:
     branches: [main, develop]
 

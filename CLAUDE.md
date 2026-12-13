@@ -12,6 +12,7 @@ Bu kurallar bu depodaki bütün geliştirme işleri için geçerlidir.
 | `experiment/<kısa-ad>` | Deneysel tasarım ve özellikler |
 | `fix/<kısa-ad>` | Hata düzeltmeleri (`develop`'tan) |
 | `hotfix/<kısa-ad>` | Kararlı sürümdeki acil hatalar (`main`'den açılır, sonra `develop`'a da alınır) |
+| `release/vX.Y.Z` | Yalnızca sürüm numarası ve CHANGELOG değişikliği; `scripts/release.ps1` açar, PR ile `main`'e girer |
 
 ## Zorunlu kurallar
 
@@ -58,9 +59,14 @@ Bu kurallar bu depodaki bütün geliştirme işleri için geçerlidir.
 
 - Semantic Versioning: MAJOR uyumsuz değişiklik, MINOR geriye uyumlu özellik, PATCH geriye uyumlu düzeltme.
 - Her kararlı sürüm için `CHANGELOG.md` içindeki `## [Yayımlanmamış]` bölümünü doldur.
-- Yayın yalnızca kullanıcının açık onayından sonra ve `main` üzerinde:
-  `scripts/release.ps1 -Version X.Y.Z -DryRun`, sonra `-DryRun` olmadan. Betik sürümü her yerde günceller, testleri çalıştırır,
-  commit atar, `vX.Y.Z` etiketini oluşturur ve gönderir. Kullanıcı yayını istediyse bu adımları ona komut vermeden Claude yapar.
+- GitHub'da `main` korumalıdır: doğrudan push reddedilir, değişiklikler yalnızca Pull Request ile girer.
+  `gh` olmadığı için PR'ı kullanıcı açar ve merge eder; Claude "compare" bağlantısını verir.
+- Yayın yalnızca kullanıcının açık onayından sonra, iki aşamada (`scripts/release.ps1`):
+  1. `-Stage Prepare -Version X.Y.Z -DryRun`, sonra `-DryRun` olmadan: `origin/develop`'tan `release/vX.Y.Z` açar, sürümü her
+     yerde günceller, testleri çalıştırır, commit atar, branch'i gönderir ve `main`'e PR bağlantısını yazar.
+  2. Kullanıcı PR'ı CI geçtikten sonra merge eder.
+  3. `-Stage Publish -Version X.Y.Z`: `origin/main`'deki sürümü doğrular, `vX.Y.Z` etiketini atıp gönderir, `main`'i `develop`'a alır.
+  Kullanıcı yayını istediyse bu adımları ona komut vermeden Claude yapar; yalnızca PR merge'ü kullanıcıdadır.
 - Etiket gidince `release.yml` kurulumu üretir, test eder ve Release'i yayımlar. İş akışının bittiğini ve Release dosyasının
   SHA-256 özetini kontrol et. Testler başarılı olmadan kararlı sürüm oluşturma.
 
