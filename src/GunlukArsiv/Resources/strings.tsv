@@ -20,6 +20,9 @@ Tip_ToggleSidebar	Kenar menüsünü aç/kapat (Ctrl+B)	Toggle sidebar (Ctrl+B)
 Tip_Export	Günlüğü dışa aktar (Ctrl+E)	Export entry (Ctrl+E)
 Tip_Delete	Günlüğü sil	Delete entry
 Tip_Focus	Odak modu (F11)	Focus mode (F11)
+Tip_TypewriterToggle	Daktilo modu (aç/kapat)	Typewriter mode (on/off)
+Tip_ThemeToggle	Koyu / açık tema	Dark / light theme
+Typewriter_EscHint	Daktilo modundan çıkmak için Esc tuşuna basın	Press Esc to leave typewriter mode
 Tip_ExitFocus	Odak modundan çık (Esc)	Exit focus mode (Esc)
 Tip_Close	Kapat	Close
 Banner_NewDay	Yeni bir gün başladı. Önceki günlüğünüz kaydedildi.	A new day has started. Your previous entry has been saved.

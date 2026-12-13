@@ -67,6 +67,8 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | Animasyonun akıcılığı (kare hızı, takılma) | Ölçülemedi; test sürümünde elle denenmeli | ⚠️ |
 | Bütün yazı silinince normale dönüş; boş sayfada Backspace başlatmaz | `tests/typewriter-check.ps1` | ✅ |
 | Mod açıkken ok tuşlarıyla gezinmek süreyi sıfırlar, modu başlatmaz | TypewriterModeTrackerTests ve betik (8 sn gezinme, 5 sn bekleme süresi) | ✅ |
+| Ortadaki daktilo/tema düğmeleri, ayarların kaydı, altta Esc ipucu | TypewriterSettingsTests, TypewriterPresenterTests ve betik (UI Automation ile) | ✅ |
+| Düğme animasyonlarının akıcılığı | Elle | ⬜ |
 | 5 satır net / sonrası silikleşir, kenar güvenli bölgesi, kalın imleç (normal pencere ve odak modu) | TypewriterCameraTests, TypewriterPresenterTests ve betiğin ekran görüntüleri | ✅ |
 | IME ile yazma (ör. Japonca/Çince aday penceresi) | Elle denenmedi | ⚠️ |
 

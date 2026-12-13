@@ -16,6 +16,10 @@
 >
 > **Revizyon 4:** Bekleme süresi varsayılan 20 sn, ayarlanabilir 5–60 sn. Mod açıkken ok tuşları, Home/End ve PageUp/PageDown
 > bekleme süresini sıfırlar (modu kendileri başlatmaz).
+>
+> **Revizyon 5:** Üst çubuğun ortasında iki animasyonlu düğme: daktilo modu aç/kapat (ayarı değiştirir) ve koyu ↔ açık tema.
+> Durum değişince simge dönerek değişir, arkada renkli zemin belirir; tıklamadan sonra imleç yazı alanına döner. Daktilo
+> modunda pencerenin altında ortada soluk "Daktilo modundan çıkmak için Esc tuşuna basın" ipucu belirir.
 
 Tarih: 13 Aralık 2026 · Branch: `experiment/daktilo-modu` · Durum: onay bekliyor
 

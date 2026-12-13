@@ -24,6 +24,9 @@
     <sys:String x:Key="Tip_Export">Export entry (Ctrl+E)</sys:String>
     <sys:String x:Key="Tip_Delete">Delete entry</sys:String>
     <sys:String x:Key="Tip_Focus">Focus mode (F11)</sys:String>
+    <sys:String x:Key="Tip_TypewriterToggle">Typewriter mode (on/off)</sys:String>
+    <sys:String x:Key="Tip_ThemeToggle">Dark / light theme</sys:String>
+    <sys:String x:Key="Typewriter_EscHint">Press Esc to leave typewriter mode</sys:String>
     <sys:String x:Key="Tip_ExitFocus">Exit focus mode (Esc)</sys:String>
     <sys:String x:Key="Tip_Close">Close</sys:String>
     <sys:String x:Key="Banner_NewDay">A new day has started. Your previous entry has been saved.</sys:String>

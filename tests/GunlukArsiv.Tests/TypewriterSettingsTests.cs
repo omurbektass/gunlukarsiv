@@ -47,4 +47,23 @@ public class TypewriterSettingsTests
         Assert.Equal(0, saves());
         Assert.Equal(0, changes());
     }
+
+    [Fact]
+    public void IsDarkTheme_SwitchesBetweenDarkAndLight_AndSaves()
+    {
+        var (vm, settings, saves, _) = Create();
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        vm.IsDarkTheme = true;
+        Assert.Equal(AppTheme.Dark, settings.Theme);
+        Assert.True(vm.IsDarkTheme);
+
+        vm.IsDarkTheme = false;
+        Assert.Equal(AppTheme.Light, settings.Theme);
+        Assert.False(vm.IsDarkTheme);
+
+        Assert.Equal(2, saves());
+        Assert.Contains(nameof(SettingsViewModel.IsDarkTheme), raised);
+    }
 }

@@ -184,6 +184,25 @@ public class TypewriterPresenterTests
         });
     }
 
+    [Fact]
+    public void Enter_ShowsEscHint_AndExitHidesIt()
+    {
+        RunSta((window, editor, _, presenter) =>
+        {
+            var hint = new TextBlock { Text = "Esc", Opacity = 0 };
+            ((Grid)window.Content).Children.Add(hint);
+            presenter.Hint = hint;
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(3);
+
+            presenter.Enter();
+            Pump(2500);
+            Assert.True(hint.Opacity > 0.4, $"ipucu görünmeli, saydamlık {hint.Opacity}");
+
+            presenter.Exit(immediate: true);
+            Assert.Equal(0, hint.Opacity);
+        });
+    }
+
     private static double CaretScreenX(TextBox editor, FrameworkElement area)
     {
         var caret = editor.GetRectFromCharacterIndex(editor.CaretIndex);

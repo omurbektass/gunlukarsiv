@@ -53,6 +53,9 @@ internal sealed class TypewriterPresenter
     /// <summary>Daktilo modundaki kalın imleç (testler için).</summary>
     internal Rectangle? CaretVisual => _caret;
 
+    /// <summary>Mod açıkken altta beliren "Esc ile çık" ipucu (isteğe bağlı).</summary>
+    internal UIElement? Hint { get; set; }
+
     private UIElement? EditorParent => VisualTreeHelper.GetParent(_editor) as UIElement;
 
     private static IEasingFunction SmoothInOut => new SineEase { EasingMode = EasingMode.EaseInOut };
@@ -97,6 +100,12 @@ internal sealed class TypewriterPresenter
             element.IsHitTestVisible = false;
             element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, duration * 0.7) { EasingFunction = SmoothInOut });
         }
+
+        Hint?.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.75, TimeSpan.FromMilliseconds(800))
+        {
+            BeginTime = TimeSpan.FromMilliseconds(900),
+            EasingFunction = SmoothInOut,
+        });
 
         _entering = true;
         Follow();
@@ -205,6 +214,8 @@ internal sealed class TypewriterPresenter
             element.IsHitTestVisible = true;
             element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, duration) { EasingFunction = SmoothInOut });
         }
+
+        Hint?.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, duration * 0.5) { EasingFunction = SmoothInOut });
     }
 
     /// <summary>Bütün görsel etkileri kaldırır; görünüm moddan önceki hâline döner.</summary>
@@ -226,6 +237,12 @@ internal sealed class TypewriterPresenter
         }
 
         _lineFade = null;
+        if (Hint is not null)
+        {
+            Hint.BeginAnimation(UIElement.OpacityProperty, null);
+            Hint.Opacity = 0;
+        }
+
         foreach (var element in _hidden)
         {
             element.BeginAnimation(UIElement.OpacityProperty, null);

@@ -63,7 +63,13 @@ public partial class MainWindow : Window
     {
         // Odak modunda olunmasa bile yazarken menüler gizlenir; büyütülmüş yazı pencerenin tamamını kullanır.
         _typewriterPresenter = new TypewriterPresenter(
-            Editor, (FrameworkElement)Content, [SidebarHost, TopBar, BannerArea, EditorHeader, StatusBar]);
+            Editor, (FrameworkElement)Content, [SidebarHost, TopBar, BannerArea, EditorHeader, StatusBar])
+        {
+            Hint = TypewriterHint,
+        };
+        ThemeService.Changed += (_, _) => viewModel.Settings.RefreshThemeState();
+        TypewriterQuickToggle.Click += (_, _) => Editor.Focus(); // tıkladıktan sonra yazmaya devam edilebilsin
+        ThemeQuickToggle.Click += (_, _) => Editor.Focus();
         ApplyTypewriterSettings();
         viewModel.Settings.TypewriterSettingsChanged += (_, _) => ApplyTypewriterSettings();
 

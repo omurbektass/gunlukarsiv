@@ -126,9 +126,20 @@ public sealed class SettingsViewModel : ObservableObject
             _settings.Theme = value;
             ThemeService.Apply(value);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsDarkTheme));
             _scheduleSave();
         }
     }
+
+    /// <summary>Yazı alanındaki hızlı tema düğmesi: koyu ↔ açık.</summary>
+    public bool IsDarkTheme
+    {
+        get => _settings.Theme == AppTheme.Dark || (_settings.Theme == AppTheme.System && ThemeService.IsDark);
+        set => Theme = value ? AppTheme.Dark : AppTheme.Light;
+    }
+
+    /// <summary>Sistem teması değişince hızlı tema düğmesini günceller.</summary>
+    internal void RefreshThemeState() => OnPropertyChanged(nameof(IsDarkTheme));
 
     public string Language
     {

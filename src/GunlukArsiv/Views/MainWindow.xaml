@@ -146,6 +146,17 @@
                 <Button Style="{StaticResource IconButton}" Content="&#xE700;" Command="{Binding ToggleSidebarCommand}"
                         ToolTip="{DynamicResource Tip_ToggleSidebar}" AutomationProperties.Name="{DynamicResource Tip_ToggleSidebar}"
                         Visibility="{Binding IsFocusMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                <!-- Hızlı düğmeler: yazı alanının tam ortası -->
+                <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <ToggleButton x:Name="TypewriterQuickToggle" Style="{StaticResource AnimatedToggle}" Content="&#xE765;" Tag="&#xE765;"
+                                  IsChecked="{Binding Settings.TypewriterMode}"
+                                  ToolTip="{DynamicResource Tip_TypewriterToggle}" AutomationProperties.Name="{DynamicResource Tip_TypewriterToggle}"
+                                  AutomationProperties.AutomationId="TypewriterQuickToggle" />
+                    <ToggleButton x:Name="ThemeQuickToggle" Style="{StaticResource AnimatedToggle}" Content="&#xE706;" Tag="&#xE708;" Margin="4,0,0,0"
+                                  IsChecked="{Binding Settings.IsDarkTheme}"
+                                  ToolTip="{DynamicResource Tip_ThemeToggle}" AutomationProperties.Name="{DynamicResource Tip_ThemeToggle}"
+                                  AutomationProperties.AutomationId="ThemeQuickToggle" />
+                </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <StackPanel Orientation="Horizontal" Visibility="{Binding IsFocusMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                         <Button Style="{StaticResource IconButton}" Content="&#xEDE1;" Command="{Binding ExportCommand}"
@@ -289,5 +300,10 @@
         <!-- ============ Ayarlar ============ -->
         <views:SettingsView x:Name="SettingsPanel" Grid.Column="0" Grid.ColumnSpan="2"
                             Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVisibility}}" />
+
+        <!-- Daktilo modunda altta beliren ipucu (pencerenin ortasında) -->
+        <TextBlock x:Name="TypewriterHint" Grid.ColumnSpan="2" Text="{DynamicResource Typewriter_EscHint}" Opacity="0" IsHitTestVisible="False"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" FontSize="12"
+                   Foreground="{DynamicResource Brush.FgTertiary}" />
     </Grid>
 </Window>

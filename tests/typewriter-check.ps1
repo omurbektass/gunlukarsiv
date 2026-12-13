@@ -259,6 +259,47 @@ try {
     Save-Shot $h "daktilo-8-odak.png"
     Check "Odak modunda yazarken yazı net" ((Get-Darkest $h 0.3 0.3 0.7 0.7) -lt 100)
     Stop-App $p
+
+    Write-Host "5) Ortadaki hızlı düğmeler ve Esc ipucu"
+    $settings = $base.Clone(); $settings.TypewriterMode = $true
+    $p = Start-App $settings
+    $h = $p.MainWindowHandle
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($h)
+    function Find-Id($id) {
+        $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+        $e = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
+        if ($null -eq $e) { throw "$id bulunamadı." }
+        return $e
+    }
+    function Toggle-Id($id) {
+        (Find-Id $id).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+        Start-Sleep -Milliseconds 700
+        (Find-Id "Editor").SetFocus()
+        Start-Sleep -Milliseconds 300
+    }
+    Save-Shot $h "daktilo-9-dugmeler.png"
+    Toggle-Id "TypewriterQuickToggle"          # kapat
+    Assert-Foreground $h
+    [Kb]::Chord(0x11, 0x23)                    # Ctrl+End
+    [Kb]::Text(" kapalı", 30)
+    Start-Sleep -Milliseconds 1300
+    Check "Ortadaki düğmeyle kapatınca yazarken menüler görünür" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Toggle-Id "TypewriterQuickToggle"          # aç
+    Assert-Foreground $h
+    [Kb]::Text(" açık", 30)
+    Start-Sleep -Milliseconds 2600
+    Save-Shot $h "daktilo-9-esc-ipucu.png"
+    Check "Ortadaki düğmeyle açınca yazarken menüler gizli" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    Check "Daktilo modunda altta Esc ipucu görünür" ((Get-Darkest $h 0.4 0.9 0.6 0.99) -lt 215)
+    [Kb]::Key(0x1B)                            # Esc
+    Start-Sleep -Milliseconds 1500
+    Toggle-Id "ThemeQuickToggle"               # koyu temaya geç
+    Start-Sleep -Milliseconds 800
+    Save-Shot $h "daktilo-9-koyu.png"
+    Check "Ortadaki düğmeyle koyu temaya geçildi" ((Get-Darkest $h 0.94 0.6 0.99 0.8) -lt 80)
+    Stop-App $p
+    $saved = Get-Content -Raw $settingsPath | ConvertFrom-Json
+    Check "Tema ve daktilo modu ayarları kaydedildi" (($saved.Theme -eq "Dark" -or $saved.Theme -eq 2) -and $saved.TypewriterMode)
 }
 finally {
     if ($p -and -not $p.HasExited) { $p.Kill() }

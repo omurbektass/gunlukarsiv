@@ -24,6 +24,9 @@
     <sys:String x:Key="Tip_Export">Günlüğü dışa aktar (Ctrl+E)</sys:String>
     <sys:String x:Key="Tip_Delete">Günlüğü sil</sys:String>
     <sys:String x:Key="Tip_Focus">Odak modu (F11)</sys:String>
+    <sys:String x:Key="Tip_TypewriterToggle">Daktilo modu (aç/kapat)</sys:String>
+    <sys:String x:Key="Tip_ThemeToggle">Koyu / açık tema</sys:String>
+    <sys:String x:Key="Typewriter_EscHint">Daktilo modundan çıkmak için Esc tuşuna basın</sys:String>
     <sys:String x:Key="Tip_ExitFocus">Odak modundan çık (Esc)</sys:String>
     <sys:String x:Key="Tip_Close">Kapat</sys:String>
     <sys:String x:Key="Banner_NewDay">Yeni bir gün başladı. Önceki günlüğünüz kaydedildi.</sys:String>
