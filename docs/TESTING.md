@@ -51,6 +51,23 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
 | "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
+## Daktilo deneyimi: imleç, yazı tipleri, sesler (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl | Durum |
+|---|---|---|
+| İmleç söndüğü anda yazmaya başlama, yazarken hep görünür, durunca yeniden yanıp söner | `TypewriterPresenterTests.Typing_WhileCaretBlinkedOff_*` | ✅ |
+| Konumu değiştirmeyen silme (Delete) imleci gösterir; odak kaybında gizlenir, dönünce görünür | `TypewriterPresenterTests` | ✅ |
+| Altı gömülü font uygulama kaynağından yüklenir, Türkçe karakterlerin hepsi var, emoji yedeği | `JournalFontsTests` | ✅ |
+| Yeni kurulumda Courier Prime, kayıtlı seçim korunur, "Varsayılana dön", lisanslar kurulumda | `JournalFontsTests`, `SettingsServiceTests` | ✅ |
+| Daktilo modu kamera/satır takibi Courier Prime ile | `tests/typewriter-check.ps1` (18 kontrol) | ✅ |
+| Hangi tuş hangi sesi çalar; değiştirici, yön, işlev tuşu, seçim, Ctrl+A, sonda Delete sessiz | `TypingSoundTests`, `tests/sound-check.ps1` (gerçek klavye) | ✅ |
+| Satır geçişi/boşluk/silme ayrı kapatma; ana anahtar kapalıyken hiç ses, alt tercihler silinmez | `TypingSoundTests`, `tests/sound-check.ps1` | ✅ |
+| Ses seviyesi %0 sessiz, %100'de tepe ~-7 dBFS (bozulma yok), ayarlar yeniden açılışta korunur | `TypingSoundTests` | ✅ |
+| Hızlı yazmada tuş başına bekleme < 2 ms, en fazla 3 ses, kapatınca aygıt bırakılır | `TypingSoundTests.Player_FastTyping_*` | ✅ |
+| Kopyala/yapıştır sessiz | `TypingSoundTests` (kural); gerçek uygulamada pano değişeceği için denenmedi | ⬜ |
+| Seslerin kulağa nasıl geldiği (yumuşaklık, rahatsız etmeme) | Elle — yalnızca frekans ölçümü yapıldı | ⬜ |
+| Farklı DPI ölçekleri, uzun günlüklerde font akıcılığı | Elle | ⬜ |
+
 ## Açılış animasyonu (eklenme tarihi: 13 Aralık 2026)
 
 | Senaryo | Nasıl | Durum |

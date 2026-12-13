@@ -30,7 +30,8 @@
 | 🗂️ Arşiv | Yıl/aya göre gruplu, yeniden eskiye sıralı liste; yalnızca yazılmış günler listelenir |
 | 🔎 Arama | Tarihe (`13 aralık`, `2026-12`, `13.12.2026`), içeriğe ve kelimeye göre; tam kelime için `"tırnak"` |
 | ✏️ Düzenleme | Geçmiş günlükleri düzenleme, onaylı silme (Geri Dönüşüm Kutusu'na), tek günlüğü dışa aktarma |
-| 🎨 Görünüm | Açık / koyu / sistem teması, yazı tipi, yazı boyutu, satır aralığı, açılır-kapanır kenar menüsü |
+| 🎨 Görünüm | Açık / koyu / sistem teması, daktilo karakterli gömülü yazı tipleri (varsayılan Courier Prime), yazı boyutu, satır aralığı, açılır-kapanır kenar menüsü |
+| 🔊 Daktilo sesleri | Yazarken yumuşak mekanik daktilo sesleri; ses seviyesi ve satır geçişi/boşluk/silme sesleri ayrı ayrı ayarlanabilir, kapatılabilir |
 | 🎯 Odak modu | F11 ile tam ekran, dikkat dağıtmayan yazma |
 | ⌨️ Daktilo modu | Yazarken görünüm akıcı bir şekilde satıra yaklaşır, menüler gizlenir; imleç ortada durur, kâğıt daktilo gibi kayar; yazmayı bırakınca normale döner (kapatılabilir) |
 | 🎬 Açılış animasyonu | Açılışta GünlükArşiv logotype'ı daktiloyla yazılır gibi belirir; Esc ile atlanır, ayarlardan kapatılabilir |

@@ -33,5 +33,5 @@ Bu dosya aynı zamanda ilerleme kaydıdır: oturum kesilirse buradan devam edili
 - Ek bulgu: WPF ilk karesini çizene kadar pencere içi beyaz görünüyordu (koyu temada parlama). Pencere ilk kare
   çizilene kadar DWM ile gizleniyor (`NativeMethods.SetCloak`), en geç 3 sn sonra her durumda gösterilir.
 - Doğrudan karakter/IME girişi tuş olayı üretmediği için `PreviewTextInput` da animasyonu bitirir.
-- Testler: 200 birim testi, ui-smoke (animasyon açık), typewriter-check 18/18, startup-check 22/22, kurulum testi.
+- Testler: 200 birim testi, ui-smoke (animasyon açık), typewriter-check 18/18, startup-check 20/20, kurulum testi.
 - Elle denenmesi gerekenler: ses, DPI ölçekleri, düşük donanımda akıcılık.

@@ -33,6 +33,14 @@ Bu kurallar bu depodaki bütün geliştirme işleri için geçerlidir.
 15. Kullanıcının gerçek günlük dosyalarını hiçbir koşulda depoya ekleme. Commit öncesi `git diff --cached --name-only`
     çıktısında `YYYY-MM-DD.txt`, `settings.json`, `artifacts/` olmadığını kontrol et (`.gitignore` bunları zaten engeller).
 
+## Kesinti protokolü (kullanım limiti)
+
+- Büyük işi küçük, bağımsız aşamalara böl. Her aşama sonunda: derle, ilgili testleri çalıştır, yerel commit at ve
+  `PROJECT_STATE.md` dosyasını güncelle (aktif branch, görev, tamamlanan/yarım aşamalar, önemli dosyalar, son güvenli
+  commit, son build/test sonucu, bilinen hatalar, sonraki adım). Durumu kaydetmeyi sona bırakma.
+- Limit yaklaşıyorsa yeni büyük işe başlama; mevcut işi güvenli bir noktaya getir. Kalan kullanımı göremiyorsan tahmin etme.
+- Kullanıcı "devam et" derse önce `PROJECT_STATE.md`, `git status` ve `git log`'a bak; tamamlanmış aşamaları tekrarlama.
+
 ## Geliştirme süreci
 
 1. Projeyi ve branch durumunu incele, yapılacakları belirle.
@@ -79,6 +87,7 @@ dotnet test GunlukArsiv.sln -c Release
 powershell -ExecutionPolicy Bypass -File tests/ui-smoke.ps1 -Exe <GunlukArsiv.exe>      # gerçek arayüz testi
 powershell -ExecutionPolicy Bypass -File tests/typewriter-check.ps1 -Exe <GunlukArsiv.exe>   # daktilo modu (gerçek klavye)
 powershell -ExecutionPolicy Bypass -File tests/startup-check.ps1 -Exe <GunlukArsiv.exe>      # açılış animasyonu (kare kare)
+powershell -ExecutionPolicy Bypass -File tests/sound-check.ps1 -Exe <GunlukArsiv.exe>        # daktilo sesleri (gerçek klavye)
 powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1                      # kurulum dosyası
 powershell -ExecutionPolicy Bypass -File tests/installer-test.ps1 -Setup <setup.exe>      # kurulum testi
 ```

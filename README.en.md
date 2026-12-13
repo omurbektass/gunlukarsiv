@@ -28,7 +28,8 @@
 - Archive grouped by year and month, newest first; only days with an entry are listed.
 - Search by date (`december 13`, `2026-12`, `13.12.2026`), content or words; use `"quotes"` for whole words.
 - Edit past entries, delete with confirmation (to the Recycle Bin), export a single entry.
-- Light / dark / system theme, font, font size, line spacing, collapsible sidebar, focus mode (F11).
+- Light / dark / system theme, bundled typewriter-style journal fonts (Courier Prime by default), font size, line spacing, collapsible sidebar, focus mode (F11).
+- Soft mechanical typewriter sounds while you write, with volume and separate carriage return / spacebar / deletion switches.
 - Typewriter mode: while you type the view glides in to your line, menus hide, and like a typewriter the cursor stays centred while the paper slides; it returns to normal when you stop (can be turned off).
 - Startup animation: the GünlükArşiv wordmark is typed out letter by letter in your theme (Esc skips it; can be turned off).
 - Change the journal folder (with an option to move entries), open the folder, export everything as one TXT, import TXT entries, ZIP backup.
