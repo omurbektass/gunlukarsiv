@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+## [1.2.0] - 2026-12-13
+
 ### Eklendi
 - Daktilo modu: yazmaya başlayınca görünüm akıcı bir şekilde yazılan satıra yaklaşır ve (odak modunda olmasanız da)
   menüler gizlenir. Gerçek daktilodaki gibi imleç ekranın ortasında durur, yazdıkça kâğıt yumuşakça sola kayar ve

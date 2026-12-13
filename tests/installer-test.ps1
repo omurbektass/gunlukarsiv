@@ -1,6 +1,6 @@
 ﻿# Kurulum dosyasını yönetici izni gerektirmeyen "yalnızca bu kullanıcı" modunda, geçici klasörlerde sınar:
 # kurulum, ilk açılışta kurulumda seçilen klasörün kullanılması, yükseltme (yeniden kurulum) ve kaldırma.
-# Kullanım: powershell -ExecutionPolicy Bypass -File tests/installer-test.ps1 -Setup artifacts\installer\GunlukArsiv-Setup-v1.1.0.exe
+# Kullanım: powershell -ExecutionPolicy Bypass -File tests/installer-test.ps1 -Setup artifacts\installer\GunlukArsiv-Setup-v1.2.0.exe
 param([Parameter(Mandatory = $true)][string]$Setup)
 $ErrorActionPreference = "Stop"
 $failures = @()
