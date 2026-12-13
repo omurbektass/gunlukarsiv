@@ -1,3 +1,4 @@
+﻿using System.Windows.Input;
 using System.Windows.Media;
 using GunlukArsiv.Helpers;
 using GunlukArsiv.Models;
@@ -16,7 +17,19 @@ public sealed class SettingsViewModel : ObservableObject
     {
         _settings = settings;
         _scheduleSave = scheduleSave;
+        RestoreDefaultFontCommand = new RelayCommand(() => FontFamilyName = JournalFonts.Default);
+        PreviewSoundCommand = new RelayCommand(() => PlaySound?.Invoke(TypingSoundKind.Key), () => TypewriterSound);
     }
+
+    /// <summary>Ses çalma işlevi (pencere bağlar; testler değiştirir).</summary>
+    internal Action<TypingSoundKind>? PlaySound { get; set; }
+
+    /// <summary>Ayarlanan düzeyde kısa bir daktilo sesi çalar. Kaydırıcı oynarken ses çalınmaz.</summary>
+    public ICommand PreviewSoundCommand { get; }
+
+    public ICommand RestoreDefaultFontCommand { get; }
+
+    public bool CanRestoreDefaultFont => !string.Equals(_settings.FontFamily, JournalFonts.Default, StringComparison.OrdinalIgnoreCase);
 
     public double MinFontSize => AppSettings.MinFontSize;
 
@@ -84,6 +97,156 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    public bool StartupAnimation
+    {
+        get => _settings.StartupAnimation;
+        set
+        {
+            if (_settings.StartupAnimation == value)
+            {
+                return;
+            }
+
+            _settings.StartupAnimation = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool StartupAnimationSound
+    {
+        get => _settings.StartupAnimationSound;
+        set
+        {
+            if (_settings.StartupAnimationSound == value)
+            {
+                return;
+            }
+
+            _settings.StartupAnimationSound = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSound
+    {
+        get => _settings.TypewriterSound;
+        set
+        {
+            if (_settings.TypewriterSound == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSound = value;
+            OnPropertyChanged();
+            CommandManager.InvalidateRequerySuggested();
+            _scheduleSave();
+        }
+    }
+
+    /// <summary>Daktilo seslerinin düzeyi (%0–100); sonraki tuştan itibaren geçerlidir.</summary>
+    public double TypewriterSoundVolume
+    {
+        get => _settings.TypewriterSoundVolume;
+        set
+        {
+            var volume = (int)Math.Round(Math.Clamp(value, 0, 100));
+            if (_settings.TypewriterSoundVolume == volume)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundVolume = volume;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(TypewriterSoundVolumeText));
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundReturn
+    {
+        get => _settings.TypewriterSoundReturn;
+        set
+        {
+            if (_settings.TypewriterSoundReturn == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundReturn = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundSpace
+    {
+        get => _settings.TypewriterSoundSpace;
+        set
+        {
+            if (_settings.TypewriterSoundSpace == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundSpace = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundDelete
+    {
+        get => _settings.TypewriterSoundDelete;
+        set
+        {
+            if (_settings.TypewriterSoundDelete == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundDelete = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    /// <summary>Yazma sesi profili; sonraki tuştan itibaren duyulur (yeniden başlatma gerekmez).</summary>
+    public string TypewriterSoundProfile
+    {
+        get => _settings.TypewriterSoundProfile;
+        set
+        {
+            var profile = TypingSoundProfiles.Normalize(value);
+            if (_settings.TypewriterSoundProfile == profile)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundProfile = profile;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundVariation
+    {
+        get => _settings.TypewriterSoundVariation;
+        set
+        {
+            if (_settings.TypewriterSoundVariation == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundVariation = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
     /// <summary>Normale dönme süresi (saniye, tam sayı, 5–30).</summary>
     public double TypewriterIdleSeconds
     {
@@ -111,7 +274,14 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string TypewriterIdleText => Loc.F("Settings_TypewriterDelayValue", _settings.TypewriterIdleSeconds.ToString("0", Loc.Culture));
 
-    internal void RefreshTypewriterText() => OnPropertyChanged(nameof(TypewriterIdleText));
+    /// <summary>Dile göre yüzde: Türkçede "%20", İngilizcede "20%".</summary>
+    public string TypewriterSoundVolumeText => (_settings.TypewriterSoundVolume / 100.0).ToString("P0", Loc.Culture);
+
+    internal void RefreshTypewriterText()
+    {
+        OnPropertyChanged(nameof(TypewriterIdleText));
+        OnPropertyChanged(nameof(TypewriterSoundVolumeText));
+    }
 
     public AppTheme Theme
     {
@@ -159,7 +329,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
-    /// <summary>Sistemde yüklü yazı tipleri (ayarlar ilk açıldığında yüklenir).</summary>
+    /// <summary>Gömülü daktilo fontları, ardından sistemde yüklü yazı tipleri (ayarlar ilk açıldığında yüklenir).</summary>
     public IReadOnlyList<string> FontFamilies => _fontFamilies ??= LoadFontFamilies();
 
     public string FontFamilyName
@@ -175,11 +345,12 @@ public sealed class SettingsViewModel : ObservableObject
             _settings.FontFamily = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(EditorFontFamily));
+            OnPropertyChanged(nameof(CanRestoreDefaultFont));
             _scheduleSave();
         }
     }
 
-    public FontFamily EditorFontFamily => new(_settings.FontFamily + ", Segoe UI, Segoe UI Emoji");
+    public FontFamily EditorFontFamily => JournalFonts.Create(_settings.FontFamily);
 
     public double FontSize
     {
@@ -221,15 +392,15 @@ public sealed class SettingsViewModel : ObservableObject
 
     private IReadOnlyList<string> LoadFontFamilies()
     {
-        var names = Fonts.SystemFontFamilies
+        var system = Fonts.SystemFontFamilies
             .Select(f => f.Source)
-            .Where(n => !string.IsNullOrWhiteSpace(n) && !n.StartsWith('@'))
+            .Where(n => !string.IsNullOrWhiteSpace(n) && !n.StartsWith('@') && !JournalFonts.IsBundled(n))
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(n => n, StringComparer.Create(Loc.Culture, ignoreCase: true))
-            .ToList();
+            .OrderBy(n => n, StringComparer.Create(Loc.Culture, ignoreCase: true));
+        var names = JournalFonts.Bundled.Concat(system).ToList();
         if (!names.Contains(_settings.FontFamily, StringComparer.OrdinalIgnoreCase))
         {
-            names.Insert(0, _settings.FontFamily);
+            names.Insert(JournalFonts.Bundled.Count, _settings.FontFamily);
         }
 
         return names;

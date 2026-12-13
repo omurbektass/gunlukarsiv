@@ -18,6 +18,8 @@ param(
     [switch]$SkipTests
 )
 $ErrorActionPreference = "Stop"
+# git çıktısı UTF-8; konsolun kod sayfası (Türkçe Windows'ta 857) Türkçe harfleri bozup CHANGELOG başlığını bulunamaz yapar.
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $repoUrl = "https://github.com/omurbektass/gunlukarsiv"

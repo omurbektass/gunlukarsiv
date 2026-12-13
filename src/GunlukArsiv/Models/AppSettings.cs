@@ -1,3 +1,5 @@
+﻿using GunlukArsiv.Helpers;
+
 namespace GunlukArsiv.Models;
 
 public enum AppTheme
@@ -21,7 +23,7 @@ public sealed class AppSettings
 
     public AppTheme Theme { get; set; } = AppTheme.System;
 
-    public string FontFamily { get; set; } = "Segoe UI";
+    public string FontFamily { get; set; } = JournalFonts.Default;
 
     public double FontSize { get; set; } = 17;
 
@@ -52,6 +54,30 @@ public sealed class AppSettings
     /// <summary>Daktilo modu: yazarken görünüm yakınlaşır ve imleci izler, üst satırlar silikleşir.</summary>
     public bool TypewriterMode { get; set; } = true;
 
+    /// <summary>Açılışta logotype animasyonu (varsayılan açık).</summary>
+    public bool StartupAnimation { get; set; } = true;
+
+    /// <summary>Açılış animasyonunda hafif daktilo sesleri (varsayılan açık; kullanıcının kapattığı seçim korunur).</summary>
+    public bool StartupAnimationSound { get; set; } = true;
+
+    /// <summary>Günlük yazarken mekanik daktilo sesleri (ana anahtar; alt seçenekler kapatılınca silinmez).</summary>
+    public bool TypewriterSound { get; set; } = true;
+
+    /// <summary>Daktilo seslerinin düzeyi, %0–100.</summary>
+    public int TypewriterSoundVolume { get; set; } = 20;
+
+    public bool TypewriterSoundReturn { get; set; } = true;
+
+    public bool TypewriterSoundSpace { get; set; } = true;
+
+    public bool TypewriterSoundDelete { get; set; } = true;
+
+    /// <summary>Yazma sesi profili (<see cref="Services.TypingSoundProfiles"/>); eski ayar dosyalarında yoksa varsayılan.</summary>
+    public string TypewriterSoundProfile { get; set; } = Services.TypingSoundProfiles.Default;
+
+    /// <summary>Doğal ses varyasyonları: her tuşta başka kayıt, çok hafif düzey ve perde farkı.</summary>
+    public bool TypewriterSoundVariation { get; set; } = true;
+
     /// <summary>Yazma bırakıldıktan kaç saniye sonra görünüm normale döner.</summary>
     public double TypewriterIdleSeconds { get; set; } = 20;
 
@@ -63,10 +89,12 @@ public sealed class AppSettings
             Theme = AppTheme.System;
         }
 
-        FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? "Segoe UI" : FontFamily.Trim();
+        FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? JournalFonts.Default : FontFamily.Trim();
         FontSize = Clamp(FontSize, MinFontSize, MaxFontSize, 17);
         LineSpacing = Clamp(LineSpacing, MinLineSpacing, MaxLineSpacing, 1.6);
         TypewriterIdleSeconds = Clamp(TypewriterIdleSeconds, MinTypewriterIdleSeconds, MaxTypewriterIdleSeconds, 20);
+        TypewriterSoundVolume = Math.Clamp(TypewriterSoundVolume, 0, 100);
+        TypewriterSoundProfile = Services.TypingSoundProfiles.Normalize(TypewriterSoundProfile);
         Language = Language is "en" ? "en" : "tr";
         WindowWidth = Clamp(WindowWidth, 520, 10000, 1120);
         WindowHeight = Clamp(WindowHeight, 400, 10000, 740);

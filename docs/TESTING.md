@@ -51,6 +51,50 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
 | "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
+## Yazma sesi profilleri (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl | Durum |
+|---|---|---|
+| Beş profil gömülü kaynaktan bir kez okunur; her profilde 10 tuş, 3 boşluk, 3–4 silme, 2 Enter sesi | `TypingSoundTests.SoundBank_EachProfile_*` | ✅ |
+| Her ses kısa (tuş ≤ 170 ms, Enter ≤ 400 ms), tepe -1 dBFS altı, başı ve sonu tıksız, başta sessizlik < 15 ms | `TypingSoundTests.SoundBank_EachProfile_*` | ✅ |
+| Profiller arası algılanan düzey farkı < 3 dB; parlaklık sırası Derin ve Tok < Kremsi < Yumuşak Daktilo < Klasik | `TypingSoundTests.SoundBank_ProfilesSoundDifferent_*` | ✅ |
+| Varyasyon açık: art arda aynı ses yok, düzey ±%7, perde ±%1,5; kapalı: hep aynı ses ve düzey | `TypingSoundTests` | ✅ |
+| Basılı tutulan Backspace: ilk silme normal, tekrarlar işaretli (%80 düzey); silinecek şey yokken sessiz | `tests/sound-check.ps1` (gerçek klavye) | ✅ |
+| Profil değişimi yeniden başlatmadan duyulur; profil ve varyasyon kalıcı; eski ayar dosyasında Yumuşak Daktilo | `TypingSoundTests`, `tests/sound-check.ps1` | ✅ |
+| Ses deneme alanı: karakter/boşluk/Enter/silme sesleri, yazılan günlüğe kaydedilmez | `tests/sound-check.ps1` | ✅ |
+| Hızlı yazmada profil değiştirirken tuş başına bekleme < 2 ms, en fazla 3 ses | `TypingSoundTests.Player_FastTyping_*` | ✅ |
+| Seslerin rahatlatıcı/tatmin edici olup olmadığı | Elle — `artifacts/ses-onizleme/*.wav` dinlenerek | ⬜ |
+| Tuşa basma ile duyulan ses arasındaki gerçek gecikme (aygıta bağlı) | Elle — ölçüm aracı yok | ⬜ |
+
+## Daktilo deneyimi: imleç, yazı tipleri, sesler (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl | Durum |
+|---|---|---|
+| İmleç söndüğü anda yazmaya başlama, yazarken hep görünür, durunca yeniden yanıp söner | `TypewriterPresenterTests.Typing_WhileCaretBlinkedOff_*` | ✅ |
+| Konumu değiştirmeyen silme (Delete) imleci gösterir; odak kaybında gizlenir, dönünce görünür | `TypewriterPresenterTests` | ✅ |
+| Altı gömülü font uygulama kaynağından yüklenir, Türkçe karakterlerin hepsi var, emoji yedeği | `JournalFontsTests` | ✅ |
+| Yeni kurulumda Courier Prime, kayıtlı seçim korunur, "Varsayılana dön", lisanslar kurulumda | `JournalFontsTests`, `SettingsServiceTests` | ✅ |
+| Daktilo modu kamera/satır takibi Courier Prime ile | `tests/typewriter-check.ps1` (18 kontrol) | ✅ |
+| Hangi tuş hangi sesi çalar; değiştirici, yön, işlev tuşu, seçim, Ctrl+A, sonda Delete sessiz | `TypingSoundTests`, `tests/sound-check.ps1` (gerçek klavye) | ✅ |
+| Satır geçişi/boşluk/silme ayrı kapatma; ana anahtar kapalıyken hiç ses, alt tercihler silinmez | `TypingSoundTests`, `tests/sound-check.ps1` | ✅ |
+| Ses seviyesi %0 sessiz, %100'de tepe ~-7 dBFS (bozulma yok), ayarlar yeniden açılışta korunur | `TypingSoundTests` | ✅ |
+| Hızlı yazmada tuş başına bekleme < 2 ms, en fazla 3 ses, kapatınca aygıt bırakılır | `TypingSoundTests.Player_FastTyping_*` | ✅ |
+| Kopyala/yapıştır sessiz | `TypingSoundTests` (kural); gerçek uygulamada pano değişeceği için denenmedi | ⬜ |
+| Seslerin kulağa nasıl geldiği (yumuşaklık, rahatsız etmeme) | Elle — yalnızca frekans ölçümü yapıldı | ⬜ |
+| Farklı DPI ölçekleri, uzun günlüklerde font akıcılığı | Elle | ⬜ |
+
+## Açılış animasyonu (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl | Durum |
+|---|---|---|
+| Logotype geometrisi `docs/brand/GunlukArsiv-Logotype-Final.svg` ile birebir aynı | `StartupOverlayTests.Geometry_IsIdenticalToBrandSvg` | ✅ |
+| Harfler G ü n l ü k A r ş i v sırasıyla, kitap → ayraç → solma, katman kendini kaldırır | `StartupOverlayTests` (gerçek WPF penceresi) | ✅ |
+| Açık ve koyu tema: ilk kareden itibaren tema renginde, beyaz/siyah parlama yok, logo soldan sağa | `tests/startup-check.ps1` (kare kare PrintWindow) | ✅ |
+| Animasyon kapalı, Esc ile atlama, yazmaya başlayınca bitme + otomatik kayıt, hareket azaltma | `tests/startup-check.ps1` | ✅ |
+| Bugünün günlüğünün yüklenmesi, mevcut ayarlar | `tests/startup-check.ps1`, `tests/ui-smoke.ps1` | ✅ |
+| Ses açık (duyulan ses) | Elle | ⬜ |
+| Farklı DPI ölçekleri (125/150/175 %), çok küçük ekran, düşük donanımda akıcılık (FPS) | Elle | ⬜ |
+
 ## Daktilo modu (eklenme tarihi: 13 Aralık 2026)
 
 | Senaryo | Nasıl doğrulandı | Durum |

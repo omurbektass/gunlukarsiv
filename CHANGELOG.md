@@ -4,6 +4,34 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+## [1.3.0] - 2026-12-13
+
+### Eklendi
+- Açılış animasyonu: uygulama açılırken orijinal GünlükArşiv logotype'ı daktiloyla yazılır gibi harf harf belirir,
+  kitap çizgisi soldan sağa çizilir, yeşil ayraç yerine oturur ve görünüm yumuşakça ana arayüze geçer (~2,3 sn).
+  Seçili temada çalışır; Esc ile atlanır, yazmaya başlayınca hemen biter. Windows'ta animasyon efektleri kapalıysa
+  yalnızca kısa bir solma gösterilir. Çok hafif daktilo sesleriyle (varsayılan açık, ayarlardan kapatılabilir). Ayarlar → Görünüm.
+- Yazma sesleri: günlük yazarken yumuşak, dokunsal tuş sesleri; beş ses profili: Yumuşak Daktilo (varsayılan), Kremsi
+  (Creamy), Derin ve Tok (Deep Thock), Yumuşak ASMR ve Klasik Daktilo. Her profilde 10 tuş sesi, daha dolgun boşluk,
+  zilsiz kısa Enter ve ayrı Backspace/Delete sesi. Doğal varyasyon (art arda aynı ses yok, çok hafif düzey ve perde farkı;
+  kapatılabilir); basılı tutulan tuşun tekrarları daha kısık. Yön tuşları, kısayollar, yapıştırma, seçim ve silinecek bir
+  şey yokken Backspace sessizdir. Ayarlar → Ses: açık/kapalı (varsayılan açık), profil, ses seviyesi (%0–100, varsayılan
+  %20), doğal varyasyon, Enter/Space/Backspace ve Delete seslerini ayrı kapatma, "Sesi ön izle" ve kaydedilmeyen bir
+  ses deneme alanı. Sesler CC0 kayıtlardan işlendi, uygulamaya gömülüdür ve internetsiz çalışır (THIRD-PARTY-NOTICES.md).
+- Günlük yazı tipleri: Courier Prime, Special Elite, Cutive Mono, IBM Plex Mono, Space Mono ve Cutive uygulamayla birlikte
+  gelir (kurulu olmaları gerekmez). "Varsayılana dön" düğmesi ve seçili fontla ön izleme. Lisanslar: THIRD-PARTY-NOTICES.md.
+
+### Değişti
+- Yeni kurulumlarda günlük yazı tipi Courier Prime. Daha önce kaydedilmiş yazı tipi seçimi değişmez; menüler ve ayarlar
+  eski yazı tipinde kalır.
+
+### Düzeltildi
+- Windows'ta animasyon efektleri kapalıyken açılış animasyonu sesi, ayarlarda açık olduğu halde hiç çalmıyordu. Ses artık
+  kısa solma sırasında da çalar; hareket azaltma yalnızca görüntüyü sadeleştirir.
+- Koyu temada açılışta pencere bir an beyaz görünüyordu; pencere artık ilk karesi çizilince, doğru temada belirir.
+- Daktilo modunda imleç tam söndüğü anda yazmaya başlanınca yazma boyunca görünmez kalıyordu. İmleç artık yazarken hep
+  görünür, durunca yanıp sönmeye görünür durumdan başlar; yazı alanı odakta değilken gizlenir.
+
 ## [1.2.0] - 2026-12-13
 
 ### Eklendi

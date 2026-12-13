@@ -68,7 +68,7 @@ public class SettingsServiceTests : IDisposable
         Assert.Equal(AppSettings.MaxFontSize, loaded.FontSize);
         Assert.Equal(AppSettings.MinLineSpacing, loaded.LineSpacing);
         Assert.Equal("tr", loaded.Language);
-        Assert.Equal("Segoe UI", loaded.FontFamily);
+        Assert.Equal("Courier Prime", loaded.FontFamily);
         Assert.Null(loaded.JournalFolder);
     }
 

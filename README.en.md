@@ -28,8 +28,11 @@
 - Archive grouped by year and month, newest first; only days with an entry are listed.
 - Search by date (`december 13`, `2026-12`, `13.12.2026`), content or words; use `"quotes"` for whole words.
 - Edit past entries, delete with confirmation (to the Recycle Bin), export a single entry.
-- Light / dark / system theme, font, font size, line spacing, collapsible sidebar, focus mode (F11).
+- Light / dark / system theme, bundled typewriter-style journal fonts (Courier Prime by default), font size, line spacing, collapsible sidebar, focus mode (F11).
+- Soft, tactile typing sounds while you write: five sound profiles (Soft Typewriter, Creamy, Deep Thock, Soft ASMR,
+  Classic Typewriter), volume, natural variation, separate Enter / Space / deletion switches and a sound test area in settings.
 - Typewriter mode: while you type the view glides in to your line, menus hide, and like a typewriter the cursor stays centred while the paper slides; it returns to normal when you stop (can be turned off).
+- Startup animation: the GünlükArşiv wordmark is typed out letter by letter in your theme (Esc skips it; can be turned off).
 - Change the journal folder (with an option to move entries), open the folder, export everything as one TXT, import TXT entries, ZIP backup.
 - Turkish (default) and English UI.
 - Midnight detection: your text is never moved to the new day; a notice lets you switch to today.
@@ -38,14 +41,14 @@ Shortcuts: Ctrl+S save · Ctrl+F search · Ctrl+B sidebar · Ctrl+T today · Ctr
 
 ## Installation
 
-1. Download `GunlukArsiv-Setup-v1.2.0.exe` from [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases).
+1. Download `GunlukArsiv-Setup-v1.3.0.exe` from [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases).
 2. Run it. The wizard asks for the license, the app location (default `C:\Program Files\GunlukArsiv`) and the **journal location**.
 3. Optionally create a desktop shortcut. A Start menu shortcut is always added.
 
 - No separate .NET installation is needed (self-contained build). Requires 64-bit Windows 10 or 11.
 - The installer is not code-signed, so SmartScreen may warn you ("More info → Run anyway"). A `.sha256` checksum is published with each release.
 - Uninstall from Settings → Apps. **Your entries and settings are never deleted.** Upgrades keep them too.
-- Silent install: `GunlukArsiv-Setup-v1.2.0.exe /VERYSILENT /JOURNALDIR="D:\Journal"`
+- Silent install: `GunlukArsiv-Setup-v1.3.0.exe /VERYSILENT /JOURNALDIR="D:\Journal"`
 
 ## Where are entries stored?
 
@@ -72,7 +75,7 @@ Requirements: Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download
 dotnet build GunlukArsiv.sln -c Release
 dotnet test GunlukArsiv.sln -c Release
 dotnet run --project src/GunlukArsiv
-powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.2.0
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.3.0
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/TESTING.md](docs/TESTING.md) (Turkish).

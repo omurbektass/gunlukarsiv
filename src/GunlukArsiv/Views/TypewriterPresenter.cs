@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -37,6 +37,8 @@ internal sealed class TypewriterPresenter
     private Rectangle? _caret;
     private object? _savedCaretBrush;
     private int _lastCaretIndex = -1;
+    private bool _caretActivity;
+    private static readonly AnimationTimeline s_blink = CreateBlink();
 
     /// <param name="editor">Yazı alanı.</param>
     /// <param name="area">Büyütülmüş görüntünün sığması gereken alan (pencerenin içeriği).</param>
@@ -46,12 +48,16 @@ internal sealed class TypewriterPresenter
         _editor = editor;
         _area = area;
         _hidden = hidden;
+        HasKeyboardFocus = () => _editor.IsKeyboardFocused;
     }
 
     public bool IsActive { get; private set; }
 
     /// <summary>Daktilo modundaki kalın imleç (testler için).</summary>
     internal Rectangle? CaretVisual => _caret;
+
+    /// <summary>İmleç yalnızca yazı alanı klavye odağındayken görünür (testler değiştirebilir).</summary>
+    internal Func<bool> HasKeyboardFocus { get; set; }
 
     /// <summary>Mod açıkken altta beliren "Esc ile çık" ipucu (isteğe bağlı).</summary>
     internal UIElement? Hint { get; set; }
@@ -336,6 +342,8 @@ internal sealed class TypewriterPresenter
         _caretLayer.RenderTransform = _editor.RenderTransform;
         _caret.Visibility = Visibility.Visible;
         _lastCaretIndex = -1;
+        _editor.TextChanged += OnCaretActivity;
+        _editor.SelectionChanged += OnCaretActivity;
         CompositionTarget.Rendering += OnRendering;
         UpdateThickCaret();
     }
@@ -343,6 +351,8 @@ internal sealed class TypewriterPresenter
     private void HideThickCaret()
     {
         CompositionTarget.Rendering -= OnRendering;
+        _editor.TextChanged -= OnCaretActivity;
+        _editor.SelectionChanged -= OnCaretActivity;
         if (_caret is null)
         {
             return;
@@ -370,10 +380,13 @@ internal sealed class TypewriterPresenter
             return;
         }
 
-        var rect = _editor.SelectionLength > 0 ? Rect.Empty : _editor.GetRectFromCharacterIndex(_editor.CaretIndex);
+        var rect = _editor.SelectionLength > 0 || !HasKeyboardFocus()
+            ? Rect.Empty
+            : _editor.GetRectFromCharacterIndex(_editor.CaretIndex);
         if (rect.IsEmpty || !double.IsFinite(rect.Top) || !double.IsFinite(rect.Left))
         {
             _caret.Visibility = Visibility.Hidden;
+            _lastCaretIndex = -1; // yeniden göründüğünde yanıp sönme görünür durumdan başlasın
             return;
         }
 
@@ -382,17 +395,37 @@ internal sealed class TypewriterPresenter
         Canvas.SetLeft(_caret, rect.Left);
         Canvas.SetTop(_caret, rect.Top);
 
-        if (_editor.CaretIndex != _lastCaretIndex)
+        if (_caretActivity || _editor.CaretIndex != _lastCaretIndex)
         {
             // Yazarken imleç sabit görünür; durunca yanıp söner.
+            _caretActivity = false;
             _lastCaretIndex = _editor.CaretIndex;
-            var blink = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(500), RepeatBehavior = RepeatBehavior.Forever };
-            blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-            blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(530))));
-            blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1060))));
-            _caret.Opacity = 1;
-            _caret.BeginAnimation(UIElement.OpacityProperty, blink);
+            RestartBlink();
         }
+    }
+
+    private void OnCaretActivity(object sender, RoutedEventArgs e) => _caretActivity = true;
+
+    /// <summary>
+    /// Eski yanıp sönme saati önce bırakılmalı: WPF'in varsayılan devri (SnapshotAndReplace) imlecin o anki değerini
+    /// yakalar ve yeni animasyonun bekleme süresi boyunca onu gösterir. İmleç söndüğü anda yazmaya başlanınca bu değer
+    /// 0'dı ve her tuşta yeniden yakalandığı için yazma boyunca imleç görünmez kalıyordu.
+    /// </summary>
+    private void RestartBlink()
+    {
+        _caret!.BeginAnimation(UIElement.OpacityProperty, null);
+        _caret.Opacity = 1;
+        _caret.BeginAnimation(UIElement.OpacityProperty, s_blink);
+    }
+
+    private static AnimationTimeline CreateBlink()
+    {
+        var blink = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(600), RepeatBehavior = RepeatBehavior.Forever };
+        blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(530))));
+        blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1060))));
+        blink.Freeze();
+        return blink;
     }
 
     private void ReleaseScroll()

@@ -53,10 +53,179 @@ public partial class MainWindow : Window
         viewModel.LicenseRequested += (_, _) => ShowLicense();
 
         SourceInitialized += (_, _) => ThemeService.ApplyTitleBar(this);
+        HideUntilFirstFrame();
         Closing += OnClosing;
         Closed += (_, _) => _viewModel.Shutdown();
         KeyDown += OnWindowKeyDown;
         SetupTypewriter(viewModel);
+        SetupStartupAnimation(settings);
+        SetupTypingSounds(viewModel.Settings, settings);
+    }
+
+    /// <summary>
+    /// Günlük yazarken yazma sesleri. Yalnızca yazı alanına (ve ayarlardaki deneme alanına) gelen gerçek klavye girişi ses
+    /// çıkarır (yapıştırma, kısayollar, program değişiklikleri sessiz). Profil, varyasyon ve düzey her tuşta ayarlardan
+    /// okunur: değişiklikler anında duyulur. Basılı tutulan tuşun tekrarları biraz daha kısık çalar.
+    /// </summary>
+    private void SetupTypingSounds(SettingsViewModel settingsView, AppSettings settings)
+    {
+        var player = TypingSoundPlayer.Shared;
+        var trace = Environment.GetEnvironmentVariable("GUNLUKARSIV_SOUND_TRACE"); // yalnızca gerçek klavye testleri için
+        settingsView.PlaySound = kind => player.Play(kind, settings.TypewriterSoundVolume, settings.TypewriterSoundProfile, settings.TypewriterSoundVariation);
+
+        void Play(TypingSoundKind kind, bool repeat)
+        {
+            kind = TypingSoundRules.Allowed(kind, settings);
+            if (kind != TypingSoundKind.None)
+            {
+                player.Play(kind, settings.TypewriterSoundVolume, settings.TypewriterSoundProfile, settings.TypewriterSoundVariation, repeat);
+                if (trace is not null)
+                {
+                    System.IO.File.AppendAllText(trace, $"{kind}{(repeat ? "+" : "")}\t{settings.TypewriterSoundProfile}{Environment.NewLine}");
+                }
+            }
+        }
+
+        void Attach(System.Windows.Controls.TextBox box)
+        {
+            var repeat = false;
+            box.PreviewKeyDown += (_, e) =>
+            {
+                repeat = e.IsRepeat; // ardından gelen yazı girişi de aynı tuşa aittir
+                if (!e.Handled)
+                {
+                    var key = e.Key == Key.System ? e.SystemKey : e.Key;
+                    Play(TypingSoundRules.ForKey(key, Keyboard.Modifiers, box.IsReadOnly, box.CaretIndex, box.SelectionLength, box.Text.Length), repeat);
+                }
+            };
+            box.PreviewTextInput += (_, e) =>
+            {
+                if (!e.Handled)
+                {
+                    Play(TypingSoundRules.ForText(e.Text, box.IsReadOnly), repeat);
+                }
+            };
+        }
+
+        Attach(Editor);
+        Attach(SettingsPanel.SoundTestBox);
+
+        // Açıkken ilk tuşta gecikme olmasın: aygıt arka planda hazırlanır; kapatılınca bırakılır.
+        void Prepare()
+        {
+            if (settings.TypewriterSound)
+            {
+                _ = player.OpenAsync();
+            }
+            else
+            {
+                player.Close();
+            }
+        }
+
+        settingsView.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SettingsViewModel.TypewriterSound))
+            {
+                Prepare();
+            }
+        };
+        Loaded += (_, _) => Prepare();
+        Closed += (_, _) => player.Close();
+    }
+
+    /// <summary>
+    /// Açılış animasyonu ana pencerenin içinde oynar: tema pencereden önce yüklendiği için ilk kare doğru temadadır,
+    /// bugünün günlüğü bu sırada arka planda açılır. Esc atlar; başka bir tuş animasyonu bitirip yazı alanına gider.
+    /// </summary>
+    private void SetupStartupAnimation(AppSettings settings)
+    {
+        if (!settings.StartupAnimation)
+        {
+            ((System.Windows.Controls.Panel)Intro.Parent).Children.Remove(Intro);
+            return;
+        }
+
+        Intro.Visibility = Visibility.Visible;
+        ContentRendered += OnFirstRender;
+        PreviewKeyDown += OnIntroKeyDown;
+        PreviewMouseDown += OnIntroMouseDown;
+        PreviewTextInput += OnIntroTextInput; // IME ve doğrudan karakter girişi tuş olayı üretmeyebilir
+        Intro.Finished += (_, _) =>
+        {
+            PreviewKeyDown -= OnIntroKeyDown;
+            PreviewMouseDown -= OnIntroMouseDown;
+            PreviewTextInput -= OnIntroTextInput;
+            if (IsActive && Keyboard.FocusedElement is null)
+            {
+                FocusEditor();
+            }
+        };
+
+        void OnFirstRender(object? sender, EventArgs e)
+        {
+            ContentRendered -= OnFirstRender;
+            if (Environment.GetEnvironmentVariable("GUNLUKARSIV_SOUND_TRACE") is { } trace) // yalnızca testler
+            {
+                var play = Intro.PlayCue;
+                Intro.PlayCue = cue =>
+                {
+                    play(cue);
+                    System.IO.File.AppendAllText(trace, $"Startup{cue}\t-{Environment.NewLine}");
+                };
+            }
+
+            Intro.Play(StartupOverlay.PrefersReducedMotion(), settings.StartupAnimationSound);
+        }
+    }
+
+    /// <summary>
+    /// WPF ilk karesini çizmeden önce pencere içi bir an beyaz görünür (koyu temada belirgin bir parlama). Pencere ilk kare
+    /// çizilene kadar gizli tutulur, sonra tek seferde, doğru temada belirir. Bir sorun olursa en geç 3 sn sonra gösterilir.
+    /// </summary>
+    private void HideUntilFirstFrame()
+    {
+        var handle = IntPtr.Zero;
+        DispatcherTimer? fallback = null;
+        void Reveal()
+        {
+            fallback?.Stop();
+            ContentRendered -= OnRendered;
+            NativeMethods.SetCloak(handle, false);
+        }
+
+        void OnRendered(object? sender, EventArgs e) => Reveal();
+
+        SourceInitialized += (_, _) =>
+        {
+            handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            NativeMethods.SetCloak(handle, true);
+            fallback = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            fallback.Tick += (_, _) => Reveal();
+            fallback.Start();
+        };
+        ContentRendered += OnRendered;
+    }
+
+    private void OnIntroKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            Intro.Skip();
+            e.Handled = true;
+        }
+        else if (e.Key is not (Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.System))
+        {
+            Intro.Skip(); // tuş yazı alanına geçer: kullanıcı beklemeden yazmaya başlayabilir
+        }
+    }
+
+    private void OnIntroTextInput(object sender, TextCompositionEventArgs e) => Intro.Skip();
+
+    private void OnIntroMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        Intro.Skip();
+        e.Handled = true; // görünmeyen arayüze yanlışlıkla tıklanmasın
     }
 
     private void SetupTypewriter(MainViewModel viewModel)

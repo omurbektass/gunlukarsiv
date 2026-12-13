@@ -137,7 +137,7 @@ $env:GUNLUKARSIV_SETTINGS = $settingsPath
 if ($ScreenshotDir) { New-Item -ItemType Directory -Force -Path $ScreenshotDir | Out-Null }
 $today = Get-Date
 $todayFile = Join-Path $journal ("{0:yyyy}\{0:MM}\{0:yyyy-MM-dd}.txt" -f $today)
-$base = @{ JournalFolder = $journal; Theme = "Light"; Language = "tr"; WindowWidth = 1180; WindowHeight = 760; TypewriterIdleSeconds = 5 }
+$base = @{ JournalFolder = $journal; Theme = "Light"; Language = "tr"; WindowWidth = 1180; WindowHeight = 760; TypewriterIdleSeconds = 5; StartupAnimation = $false; TypewriterSound = $false }
 
 $line1 = "Bugün sabah erkenden kalktım ve uzun bir yürüyüşe çıktım, hava serin ama güneşliydi."
 $line2 = "Öğleden sonra kitap okudum."
@@ -145,6 +145,8 @@ $line3 = "ğüşıöçİ ĞÜŞIÖÇ 🙂"
 $expected = "$line1`n$line2`n$line3"
 
 try {
+    # Kenar çubuğunun üstü (logo, başlık, arama). Daktilo metni (geniş fontlarda bile) buraya ulaşmaz.
+    $menuArea = @(0.01, 0.05, 0.22, 0.2)
     Write-Host "1) Daktilo modu açık"
     $settings = $base.Clone(); $settings.TypewriterMode = $true
     $p = Start-App $settings
@@ -167,14 +169,14 @@ try {
     Start-Sleep -Milliseconds 700
     Save-Shot $h "daktilo-2-yaziyor.png"
     $editorDark = Get-Darkest $h 0.28 0.25 0.97 0.9
-    $sidebarDark = Get-Darkest $h 0.01 0.1 0.22 0.35
+    $sidebarDark = Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]
     Write-Host "  Yazarken en koyu piksel: yazı alanı $editorDark, kenar menüsü $sidebarDark"
     Check "Yazarken etkin satır tam net (sisin dışında)" ($editorDark -lt 100)
     Check "Yazarken kenar menüsü gizli" ($sidebarDark -gt 200)
 
     Start-Sleep -Milliseconds 7000
     Save-Shot $h "daktilo-3-normale-dondu.png"
-    Check "Bekleme süresinden sonra kenar menüsü yeniden net" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Check "Bekleme süresinden sonra kenar menüsü yeniden net" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -lt 80)
 
     Assert-Foreground $h
     [Kb]::Text(" ", 30)
@@ -193,7 +195,7 @@ try {
     Assert-Foreground $h
     [Kb]::Chord(0x11, 0x46)    # Ctrl+F: aramaya geç
     Start-Sleep -Milliseconds 1200
-    Check "Ctrl+F ile aramaya geçince görünüm normale döndü" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Check "Ctrl+F ile aramaya geçince görünüm normale döndü" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -lt 80)
     Stop-App $p
 
     Check "Uygulama hatasız kapandı" ($p.ExitCode -eq 0)
@@ -218,15 +220,16 @@ try {
     Assert-Foreground $h
     [Kb]::Text("Silinecek satır", 25)
     Start-Sleep -Milliseconds 1300
-    Check "Yazarken menüler gizli" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    Save-Shot $h "daktilo-6b-silinecek.png"
+    Check "Yazarken menüler gizli" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -gt 200)
     for ($i = 0; $i -lt 4; $i++) {    # 8 sn ok tuşlarıyla gezin (bekleme süresi 5 sn)
         Assert-Foreground $h
         [Kb]::Key(0x25)            # Sol ok
         Start-Sleep -Milliseconds 2000
     }
-    Check "Ok tuşlarıyla gezinirken mod kapanmadı" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    Check "Ok tuşlarıyla gezinirken mod kapanmadı" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -gt 200)
     Start-Sleep -Milliseconds 6500
-    Check "Gezinme bitince bekleme süresinden sonra normale döndü" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Check "Gezinme bitince bekleme süresinden sonra normale döndü" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -lt 80)
     Assert-Foreground $h
     [Kb]::Key(0x23)            # End
     [Kb]::Text("!", 30)        # yeniden başlat
@@ -236,11 +239,11 @@ try {
     [Kb]::Key(0x08)            # Backspace: hepsini sil
     Start-Sleep -Milliseconds 1300
     Save-Shot $h "daktilo-7-bos-sayfa.png"
-    Check "Bütün yazı silinince görünüm normale döndü" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Check "Bütün yazı silinince görünüm normale döndü" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -lt 80)
     Assert-Foreground $h
     [Kb]::Key(0x08)            # boş sayfada Backspace modu başlatmamalı
     Start-Sleep -Milliseconds 1300
-    Check "Boş sayfada Backspace modu başlatmadı" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Check "Boş sayfada Backspace modu başlatmadı" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -lt 80)
     Stop-App $p
 
     Write-Host "4) Odak modunda uzun satır ve çok satır"
@@ -283,13 +286,13 @@ try {
     [Kb]::Chord(0x11, 0x23)                    # Ctrl+End
     [Kb]::Text(" kapalı", 30)
     Start-Sleep -Milliseconds 1300
-    Check "Ortadaki düğmeyle kapatınca yazarken menüler görünür" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Check "Ortadaki düğmeyle kapatınca yazarken menüler görünür" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -lt 80)
     Toggle-Id "TypewriterQuickToggle"          # aç
     Assert-Foreground $h
     [Kb]::Text(" açık", 30)
     Start-Sleep -Milliseconds 2600
     Save-Shot $h "daktilo-9-esc-ipucu.png"
-    Check "Ortadaki düğmeyle açınca yazarken menüler gizli" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    Check "Ortadaki düğmeyle açınca yazarken menüler gizli" ((Get-Darkest $h $menuArea[0] $menuArea[1] $menuArea[2] $menuArea[3]) -gt 200)
     Check "Daktilo modunda altta Esc ipucu görünür" ((Get-Darkest $h 0.4 0.9 0.6 0.99) -lt 215)
     [Kb]::Key(0x1B)                            # Esc
     Start-Sleep -Milliseconds 1500
