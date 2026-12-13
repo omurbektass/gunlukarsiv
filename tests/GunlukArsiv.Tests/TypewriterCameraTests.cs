@@ -62,4 +62,62 @@ public class TypewriterCameraTests
     [InlineData(300, true)]
     public void IsCarriageReturn_OnlyForBigMovesToTheRight(double delta, bool expected) =>
         Assert.Equal(expected, TypewriterCamera.IsCarriageReturn(delta));
+
+    [Fact]
+    public void Zoom_IsCloserThanBefore() => Assert.True(TypewriterCamera.Zoom >= 1.4);
+
+    [Fact]
+    public void LineFade_KeepsFiveLinesAroundCaretSharp_ThenFades()
+    {
+        // Çapa 200 px, büyütülmüş satır 40 px: etkin satır 200..240.
+        var stops = TypewriterCamera.LineFadeStops(anchorY: 200, lineHeight: 40);
+
+        double AlphaAt(double y)
+        {
+            if (y <= stops[0].Position)
+            {
+                return stops[0].Alpha; // fırça ilk durağın değerini sürdürür (Pad)
+            }
+
+            for (var i = 1; i < stops.Count; i++)
+            {
+                if (y <= stops[i].Position)
+                {
+                    var (p0, a0) = stops[i - 1];
+                    var (p1, a1) = stops[i];
+                    return p1 == p0 ? a1 : a0 + (a1 - a0) * (y - p0) / (p1 - p0);
+                }
+            }
+
+            return stops[^1].Alpha;
+        }
+
+        Assert.Equal(1, AlphaAt(220), 6);          // etkin satır
+        Assert.Equal(1, AlphaAt(200 - 5 * 40), 6); // 5 satır yukarısı hâlâ net
+        Assert.Equal(1, AlphaAt(240 + 5 * 40), 6); // 5 satır aşağısı hâlâ net
+        Assert.InRange(AlphaAt(200 - 6.5 * 40), 0.05, 0.95); // sonrası yavaşça silikleşir
+        Assert.Equal(0, AlphaAt(200 - 9 * 40), 6);
+        Assert.Equal(0, AlphaAt(240 + 9 * 40), 6);
+        for (var i = 1; i < stops.Count; i++)
+        {
+            Assert.True(stops[i].Position >= stops[i - 1].Position);
+        }
+    }
+
+    [Fact]
+    public void EdgeFade_StartsInsideTheWindow_NotAtTheEdge()
+    {
+        var stops = TypewriterCamera.EdgeFadeStops(1000);
+        Assert.Equal(0, stops[0].Alpha);
+        Assert.Equal(0, stops[^1].Alpha);
+        var sharpStart = stops.First(s => s.Alpha == 1).Position;
+        var sharpEnd = stops.Last(s => s.Alpha == 1).Position;
+        Assert.InRange(sharpStart, 80, 250);          // sol kenardan güvenli uzaklıkta tam net
+        Assert.InRange(1000 - sharpEnd, 80, 250);
+        Assert.True(stops.Where(s => s.Alpha == 0).Max(s => s.Position < 500 ? s.Position : 0) >= 20,
+            "yazı pencerenin tam kenarına kadar görünmemeli");
+    }
+
+    [Fact]
+    public void CaretWidth_IsThickerThanSystemCaret() => Assert.InRange(TypewriterCamera.CaretWidth, 2.5, 5);
 }

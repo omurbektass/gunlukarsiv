@@ -9,6 +9,10 @@
 > **Revizyon 2:** Kullanıcı yatay hareket için A seçeneğine geçti: imleç pencerenin yatay ortasında sabit durur, yazdıkça
 > kâğıt sola kayar (harf başına ~0,22 sn), satır bitince/Enter'da kâğıt ~0,55 sn'de yumuşakça başa döner. Uzun satırların
 > başı bu sırada pencerenin solundan dışarı çıkabilir (gerçek daktilodaki gibi).
+>
+> **Revizyon 3:** Yakınlaşma 1,45 kat. Kâğıt kayarken yazı pencerenin tam kenarında değil, kenardan ~%4 içeride ve ~%10'luk
+> yumuşak bir geçişle kaybolur. Etkin satırın 5 satır yukarısı ve aşağısı net, sonraki 3 satırda yavaşça silikleşir.
+> Daktilo modunda sistem imleci gizlenir, yerine 3 px kalın, yanıp sönen bir imleç çizilir (normal modda imleç değişmez).
 
 Tarih: 13 Aralık 2026 · Branch: `experiment/daktilo-modu` · Durum: onay bekliyor
 

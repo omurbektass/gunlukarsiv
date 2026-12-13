@@ -230,6 +230,23 @@ try {
     Start-Sleep -Milliseconds 1300
     Check "Boş sayfada Backspace modu başlatmadı" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
     Stop-App $p
+
+    Write-Host "4) Odak modunda uzun satır ve çok satır"
+    $p = Start-App $settings
+    $h = $p.MainWindowHandle
+    Assert-Foreground $h
+    [Kb]::Key(0x7A)            # F11: odak modu
+    Start-Sleep -Milliseconds 800
+    Assert-Foreground $h
+    [Kb]::Text("Bu çok uzun bir satır, kâğıt sola kaydıkça önceki kelimeler pencerenin kenarına gelmeden yumuşakça kaybolmalı", 20)
+    Start-Sleep -Milliseconds 900
+    Save-Shot $h "daktilo-8-odak-uzun.png"
+    Assert-Foreground $h
+    [Kb]::Text("`n" + ((1..12 | ForEach-Object { "Satır $_" }) -join "`n"), 20)
+    Start-Sleep -Milliseconds 900
+    Save-Shot $h "daktilo-8-odak.png"
+    Check "Odak modunda yazarken yazı net" ((Get-Darkest $h 0.3 0.3 0.7 0.7) -lt 100)
+    Stop-App $p
 }
 finally {
     if ($p -and -not $p.HasExited) { $p.Kill() }

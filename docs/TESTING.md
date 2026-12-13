@@ -66,6 +66,7 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | Mod kapalıyken davranış değişmez | Aynı betik (kapalı ayarla yazma + kayıt denetimi) ve `ui-smoke.ps1` | ✅ |
 | Animasyonun akıcılığı (kare hızı, takılma) | Ölçülemedi; test sürümünde elle denenmeli | ⚠️ |
 | Bütün yazı silinince normale dönüş; boş sayfada Backspace başlatmaz | `tests/typewriter-check.ps1` | ✅ |
+| 5 satır net / sonrası silikleşir, kenar güvenli bölgesi, kalın imleç (normal pencere ve odak modu) | TypewriterCameraTests, TypewriterPresenterTests ve betiğin ekran görüntüleri | ✅ |
 | IME ile yazma (ör. Japonca/Çince aday penceresi) | Elle denenmedi | ⚠️ |
 
 

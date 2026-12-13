@@ -140,16 +140,47 @@ public class TypewriterPresenterTests
     }
 
     [Fact]
-    public void Enter_DoesNotFadeText()
+    public void Enter_FadesFarLines_AndExitRemovesFade()
     {
         RunSta((_, editor, _, presenter) =>
         {
             editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(60);
             presenter.Enter();
             Pump(1300);
-            var parent = (UIElement)editor.Parent;
-            Assert.Null(parent.OpacityMask);
-            Assert.Null(editor.OpacityMask);
+            var mask = Assert.IsType<LinearGradientBrush>(((UIElement)editor.Parent).OpacityMask);
+
+            // WPF geçiş noktalarını 0..1 aralığında bekler; dışındakiler kırpılır ve yazı tamamen kaybolur.
+            Assert.All(mask.GradientStops, stop => Assert.InRange(stop.Offset, 0, 1));
+            Assert.Contains(mask.GradientStops, stop => stop.Color.A == 255);
+            var span = mask.EndPoint.Y - mask.StartPoint.Y;
+            var caretTop = editor.ActualHeight * GunlukArsiv.Helpers.TypewriterCamera.AnchorRatio;
+            var sharp = mask.GradientStops.Where(s => s.Color.A == 255).Select(s => mask.StartPoint.Y + s.Offset * span).ToList();
+            Assert.InRange(caretTop, sharp.Min(), sharp.Max()); // etkin satır net bölgenin içinde
+
+            presenter.Exit(immediate: true);
+            Assert.Null(((UIElement)editor.Parent).OpacityMask);
+        });
+    }
+
+    [Fact]
+    public void Enter_ShowsThickCaret_AndExitRestoresNativeCaret()
+    {
+        RunSta((_, editor, _, presenter) =>
+        {
+            var nativeBrush = editor.CaretBrush;
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(10);
+            presenter.Enter();
+            Pump(1300);
+
+            Assert.Equal(Brushes.Transparent, editor.CaretBrush);
+            var caret = presenter.CaretVisual;
+            Assert.NotNull(caret);
+            Assert.Equal(Visibility.Visible, caret!.Visibility);
+            Assert.True(caret.Width >= 2.5, "imleç kalın olmalı");
+
+            presenter.Exit(immediate: true);
+            Assert.Equal(nativeBrush, editor.CaretBrush);
+            Assert.Equal(Visibility.Collapsed, caret.Visibility);
         });
     }
 

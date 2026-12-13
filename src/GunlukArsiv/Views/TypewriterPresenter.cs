@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using GunlukArsiv.Helpers;
 
 namespace GunlukArsiv.Views;
@@ -30,6 +32,11 @@ internal sealed class TypewriterPresenter
     private double _targetScroll = double.NaN;
     private bool _entering;
     private int _generation;
+    private LinearGradientBrush? _lineFade;
+    private Canvas? _caretLayer;
+    private Rectangle? _caret;
+    private object? _savedCaretBrush;
+    private int _lastCaretIndex = -1;
 
     /// <param name="editor">Yazı alanı.</param>
     /// <param name="area">Büyütülmüş görüntünün sığması gereken alan (pencerenin içeriği).</param>
@@ -42,6 +49,11 @@ internal sealed class TypewriterPresenter
     }
 
     public bool IsActive { get; private set; }
+
+    /// <summary>Daktilo modundaki kalın imleç (testler için).</summary>
+    internal Rectangle? CaretVisual => _caret;
+
+    private UIElement? EditorParent => VisualTreeHelper.GetParent(_editor) as UIElement;
 
     private static IEasingFunction SmoothInOut => new SineEase { EasingMode = EasingMode.EaseInOut };
 
@@ -68,6 +80,9 @@ internal sealed class TypewriterPresenter
             _translate.X = _translate.Y = 0;
             _editor.RenderTransform = group;
         }
+
+        ApplyFades();
+        ShowThickCaret();
 
         _scale.CenterX = _editor.ActualWidth / 2;
         _scale.CenterY = _editor.ActualHeight * TypewriterCamera.AnchorRatio;
@@ -117,6 +132,7 @@ internal sealed class TypewriterPresenter
 
         _scale.CenterX = width / 2;
         _scale.CenterY = height * TypewriterCamera.AnchorRatio;
+        UpdateFadeStops(caret.Height * TypewriterCamera.Zoom);
 
         var duration = _entering ? TypewriterCamera.EnterDuration : TypewriterCamera.FollowDuration;
         var ease = _entering ? SmoothInOut : SmoothOut;
@@ -160,6 +176,7 @@ internal sealed class TypewriterPresenter
         IsActive = false;
         var generation = ++_generation;
         ReleaseScroll();
+        HideThickCaret();
         _targetX = _targetY = _targetScroll = double.NaN;
         if (immediate)
         {
@@ -198,10 +215,166 @@ internal sealed class TypewriterPresenter
         _translate.BeginAnimation(TranslateTransform.XProperty, null);
         _translate.BeginAnimation(TranslateTransform.YProperty, null);
         _editor.RenderTransform = Transform.Identity;
+        if (EditorParent is { } parent)
+        {
+            parent.OpacityMask = null;
+        }
+
+        if (_area != EditorParent)
+        {
+            _area.OpacityMask = null;
+        }
+
+        _lineFade = null;
         foreach (var element in _hidden)
         {
             element.BeginAnimation(UIElement.OpacityProperty, null);
             element.IsHitTestVisible = true;
+        }
+    }
+
+    /// <summary>
+    /// Silikleşmeler: etkin satırın 5 satır ötesi yavaşça kaybolur (yazı alanının kapsayıcısında); yazı pencerenin
+    /// tam kenarında değil, kenardan biraz içeride yumuşakça kaybolur (pencere içeriğinde).
+    /// </summary>
+    private void ApplyFades()
+    {
+        if (EditorParent is { } parent)
+        {
+            _lineFade = CreateMask(vertical: true, TypewriterCamera.LineFadeStops(0, 1));
+            parent.OpacityMask = _lineFade;
+        }
+
+        if (_area != EditorParent && _area.ActualWidth > 0)
+        {
+            _area.OpacityMask = CreateMask(vertical: false, TypewriterCamera.EdgeFadeStops(_area.ActualWidth));
+        }
+    }
+
+    private void UpdateFadeStops(double lineHeight)
+    {
+        if (_lineFade is null)
+        {
+            return;
+        }
+
+        Place(_lineFade, vertical: true, TypewriterCamera.LineFadeStops(_editor.ActualHeight * TypewriterCamera.AnchorRatio, lineHeight));
+        if (_area != EditorParent && _area.OpacityMask is LinearGradientBrush edge)
+        {
+            Place(edge, vertical: false, TypewriterCamera.EdgeFadeStops(_area.ActualWidth));
+        }
+    }
+
+    /// <summary>
+    /// Piksel konumlarını fırçaya yerleştirir: başlangıç/bitiş noktaları ilk ve son durağa konur, duraklar bu aralıkta
+    /// 0..1'e çevrilir (WPF aralık dışındaki durakları kırpar). Aralığın dışı ilk/son durağın değerini sürdürür.
+    /// </summary>
+    private static void Place(LinearGradientBrush brush, bool vertical, IReadOnlyList<(double Position, double Alpha)> stops)
+    {
+        var first = stops[0].Position;
+        var last = stops[^1].Position;
+        var span = Math.Max(1e-6, last - first);
+        brush.StartPoint = vertical ? new Point(0, first) : new Point(first, 0);
+        brush.EndPoint = vertical ? new Point(0, first + span) : new Point(first + span, 0);
+        for (var i = 0; i < stops.Count && i < brush.GradientStops.Count; i++)
+        {
+            brush.GradientStops[i].Offset = Math.Clamp((stops[i].Position - first) / span, 0, 1);
+        }
+    }
+
+    /// <summary>Kesin (piksel) koordinatlı saydamlık geçişi; durakların konumu doğrudan piksel olarak kullanılır.</summary>
+    private static LinearGradientBrush CreateMask(bool vertical, IReadOnlyList<(double Position, double Alpha)> stops)
+    {
+        var brush = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, SpreadMethod = GradientSpreadMethod.Pad };
+        foreach (var (_, alpha) in stops)
+        {
+            brush.GradientStops.Add(new GradientStop(Color.FromArgb((byte)Math.Round(alpha * 255), 0, 0, 0), 0));
+        }
+
+        Place(brush, vertical, stops);
+        return brush;
+    }
+
+    /// <summary>Daktilo hissi için kalın, yanıp sönen imleç; sistem imleci bu sırada gizlenir.</summary>
+    private void ShowThickCaret()
+    {
+        if (_caretLayer is null && EditorParent is Panel panel)
+        {
+            _caret = new Rectangle { Width = TypewriterCamera.CaretWidth, Visibility = Visibility.Collapsed };
+            _caretLayer = new Canvas { IsHitTestVisible = false, ClipToBounds = false };
+            _caretLayer.Children.Add(_caret);
+            Grid.SetRow(_caretLayer, Grid.GetRow(_editor));
+            Grid.SetColumn(_caretLayer, Grid.GetColumn(_editor));
+            panel.Children.Add(_caretLayer);
+        }
+
+        if (_caret is null || _caretLayer is null)
+        {
+            return;
+        }
+
+        _savedCaretBrush = _editor.ReadLocalValue(TextBoxBase.CaretBrushProperty);
+        _editor.CaretBrush = Brushes.Transparent;
+        _caret.Fill = _editor.Foreground;
+        _caretLayer.RenderTransform = _editor.RenderTransform;
+        _caret.Visibility = Visibility.Visible;
+        _lastCaretIndex = -1;
+        CompositionTarget.Rendering += OnRendering;
+        UpdateThickCaret();
+    }
+
+    private void HideThickCaret()
+    {
+        CompositionTarget.Rendering -= OnRendering;
+        if (_caret is null)
+        {
+            return;
+        }
+
+        _caret.BeginAnimation(UIElement.OpacityProperty, null);
+        _caret.Visibility = Visibility.Collapsed;
+        if (_savedCaretBrush is null || _savedCaretBrush == DependencyProperty.UnsetValue)
+        {
+            _editor.ClearValue(TextBoxBase.CaretBrushProperty);
+        }
+        else
+        {
+            _editor.SetValue(TextBoxBase.CaretBrushProperty, _savedCaretBrush);
+        }
+    }
+
+    private void OnRendering(object? sender, EventArgs e) => UpdateThickCaret();
+
+    /// <summary>Kalın imleci her karede imlecin yerine taşır (kaydırma animasyonu sırasında da doğru kalır).</summary>
+    private void UpdateThickCaret()
+    {
+        if (_caret is null)
+        {
+            return;
+        }
+
+        var rect = _editor.SelectionLength > 0 ? Rect.Empty : _editor.GetRectFromCharacterIndex(_editor.CaretIndex);
+        if (rect.IsEmpty || !double.IsFinite(rect.Top) || !double.IsFinite(rect.Left))
+        {
+            _caret.Visibility = Visibility.Hidden;
+            return;
+        }
+
+        _caret.Visibility = Visibility.Visible;
+        _caret.Height = rect.Height;
+        Canvas.SetLeft(_caret, rect.Left);
+        Canvas.SetTop(_caret, rect.Top);
+
+        if (_editor.CaretIndex != _lastCaretIndex)
+        {
+            // Yazarken imleç sabit görünür; durunca yanıp söner.
+            _lastCaretIndex = _editor.CaretIndex;
+            var blink = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(500), RepeatBehavior = RepeatBehavior.Forever };
+            blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(530))));
+            blink.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1060))));
+            _caret.Opacity = 1;
+            _caret.BeginAnimation(UIElement.OpacityProperty, blink);
         }
     }
 

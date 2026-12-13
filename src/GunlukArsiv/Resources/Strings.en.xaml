@@ -115,7 +115,7 @@
     <sys:String x:Key="Update_LastChecked">Last checked: {0}</sys:String>
     <sys:String x:Key="Update_NeverChecked">Not checked yet</sys:String>
     <sys:String x:Key="Settings_Typewriter">Typewriter mode</sys:String>
-    <sys:String x:Key="Settings_TypewriterHint">When you start typing the view glides in to your line and menus hide. Like a typewriter, the cursor stays in the middle and the paper slides left as you type, returning at the end of the line. When you stop typing or clear the page, the screen returns to normal.</sys:String>
+    <sys:String x:Key="Settings_TypewriterHint">When you start typing the view glides in to your line, menus hide and the cursor thickens. Like a typewriter, the cursor stays in the middle and the paper slides left as you type, returning at the end of the line; lines more than 5 away fade gently. When you stop typing or clear the page, the screen returns to normal.</sys:String>
     <sys:String x:Key="Settings_TypewriterDelay">Return to normal after</sys:String>
     <sys:String x:Key="Settings_TypewriterDelayValue">{0} s</sys:String>
 </ResourceDictionary>
