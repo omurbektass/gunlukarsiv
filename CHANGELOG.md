@@ -1,0 +1,22 @@
+# Değişiklik Günlüğü
+
+Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır; sürümleme [SemVer](https://semver.org/lang/tr/) kurallarına uyar.
+
+## [Yayımlanmamış]
+
+## [1.0.0] - 2026-12-13
+
+### Eklendi
+- Açılışta bugünün günlüğü; aynı günün günlüğüne kaldığı yerden devam.
+- 750 ms gecikmeli otomatik kayıt, Ctrl+S, kapanırken / gün değiştirirken kayıt, atomik yazma.
+- Kayıt hatasında metnin düzenleyicide korunması, kapanışta kurtarma kopyası.
+- Yıl/aya göre gruplu günlük arşivi, açılır-kapanır kenar menüsü.
+- Tarih, içerik ve kelimeye göre yerel arama.
+- Geçmiş günlükleri düzenleme, Geri Dönüşüm Kutusu'na silme, tek günlüğü dışa aktarma.
+- Açık/koyu/sistem teması, yazı tipi, yazı boyutu, satır aralığı ayarları.
+- Kayıt konumunu değiştirme (çakışmalarda üzerine yazmadan taşıma), toplu TXT dışa aktarma, TXT içe aktarma, ZIP yedeği.
+- Türkçe ve İngilizce arayüz.
+- Odak modu (F11) ve klavye kısayolları.
+- Gece yarısı gün değişimi bildirimi.
+- Inno Setup kurulum sihirbazı (günlük konumu seçimi, kısayollar, verileri koruyan kaldırma).
+- GitHub Actions ile derleme/test ve etiketle sürüm yayımlama.

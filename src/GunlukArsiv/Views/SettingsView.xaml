@@ -1,0 +1,192 @@
+<UserControl x:Class="GunlukArsiv.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:GunlukArsiv.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+             Background="{DynamicResource Brush.WindowBg}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Başlık -->
+        <Grid Margin="12,12,12,0" MaxWidth="760">
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource IconButton}" Content="&#xE72B;" Command="{Binding CloseSettingsCommand}"
+                        ToolTip="{DynamicResource Settings_Back}" AutomationProperties.Name="{DynamicResource Settings_Back}" />
+                <TextBlock Text="{DynamicResource Settings_Title}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="760" Margin="24,16,24,24">
+
+                <!-- Görünüm -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Appearance}" />
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Theme}" Margin="0,0,0,6" />
+                        <Border Style="{StaticResource SegmentHost}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Theme" Content="{DynamicResource Theme_Light}"
+                                             IsChecked="{Binding Settings.Theme, Converter={StaticResource EqualsConverter}, ConverterParameter=Light}" />
+                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Theme" Content="{DynamicResource Theme_Dark}"
+                                             IsChecked="{Binding Settings.Theme, Converter={StaticResource EqualsConverter}, ConverterParameter=Dark}" />
+                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Theme" Content="{DynamicResource Theme_System}"
+                                             IsChecked="{Binding Settings.Theme, Converter={StaticResource EqualsConverter}, ConverterParameter=System}" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Font}" Margin="0,16,0,6" />
+                        <ComboBox ItemsSource="{Binding Settings.FontFamilies}" SelectedItem="{Binding Settings.FontFamilyName}" MaxWidth="360"
+                                  HorizontalAlignment="Left" Width="360" AutomationProperties.Name="{DynamicResource Settings_Font}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.FontSize, StringFormat={}{0:0} pt}" FontSize="12"
+                                               Foreground="{DynamicResource Brush.FgSecondary}" VerticalAlignment="Bottom" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_FontSize}" Margin="0,0,0,6" />
+                                </DockPanel>
+                                <Slider Minimum="{Binding Settings.MinFontSize}" Maximum="{Binding Settings.MaxFontSize}" SmallChange="1" LargeChange="2"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.FontSize}"
+                                        AutomationProperties.Name="{DynamicResource Settings_FontSize}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.LineSpacing, StringFormat={}{0:0.0}×}" FontSize="12"
+                                               Foreground="{DynamicResource Brush.FgSecondary}" VerticalAlignment="Bottom" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_LineSpacing}" Margin="0,0,0,6" />
+                                </DockPanel>
+                                <Slider Minimum="{Binding Settings.MinLineSpacing}" Maximum="{Binding Settings.MaxLineSpacing}" SmallChange="0.1" LargeChange="0.2"
+                                        TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding Settings.LineSpacing}"
+                                        AutomationProperties.Name="{DynamicResource Settings_LineSpacing}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource Brush.WindowBg}" CornerRadius="{StaticResource Radius}" Padding="14,10" Margin="0,16,0,0">
+                            <TextBlock Text="{DynamicResource Settings_Preview}" TextWrapping="Wrap"
+                                       FontFamily="{Binding Settings.EditorFontFamily}" FontSize="{Binding Settings.FontSize}"
+                                       LineHeight="{Binding Settings.EditorLineHeight}" LineStackingStrategy="BlockLineHeight" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Depolama -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Storage}" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Location}" Margin="0,0,0,6" />
+                        <TextBox Style="{StaticResource ReadOnlyField}" Text="{Binding JournalFolder, Mode=OneWay}"
+                                 AutomationProperties.Name="{DynamicResource Settings_Location}" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_ChangeLocation}" Command="{Binding ChangeFolderCommand}" Margin="0,0,8,8" />
+                            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_OpenFolder}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" />
+                        </WrapPanel>
+
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8,0,4" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_ExportAllHint}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_ExportAll}" Command="{Binding ExportAllCommand}" MinWidth="210" />
+                        </Grid>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_ImportHint}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_Import}" Command="{Binding ImportCommand}" MinWidth="210" />
+                        </Grid>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_BackupHint}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_Backup}" Command="{Binding BackupCommand}" MinWidth="210" />
+                        </Grid>
+
+                        <Border Background="{DynamicResource Brush.BannerBg}" CornerRadius="{StaticResource Radius}" Padding="14,12" Margin="0,18,0,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                           Foreground="{DynamicResource Brush.AccentText}" Margin="0,1,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Settings_Privacy}" FontWeight="SemiBold" FontSize="13" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_PrivacyText}" Foreground="{DynamicResource Brush.Fg}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Genel -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_General}" />
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Language}" Margin="0,0,0,6" />
+                        <Border Style="{StaticResource SegmentHost}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Language" Content="Türkçe"
+                                             IsChecked="{Binding Settings.Language, Converter={StaticResource EqualsConverter}, ConverterParameter=tr}" />
+                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Language" Content="English"
+                                             IsChecked="{Binding Settings.Language, Converter={StaticResource EqualsConverter}, ConverterParameter=en}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="190" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{DynamicResource Settings_Version}" Foreground="{DynamicResource Brush.FgSecondary}" FontSize="13" Margin="0,0,0,10" />
+                            <TextBlock Grid.Column="1" Text="{Binding Settings.Version}" FontSize="13" />
+
+                            <TextBlock Grid.Row="1" Text="{DynamicResource Settings_GitHub}" Foreground="{DynamicResource Brush.FgSecondary}" FontSize="13" Margin="0,0,0,10" />
+                            <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource LinkButton}" Content="{Binding Settings.GitHubUrl}"
+                                    Command="{Binding OpenGitHubCommand}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+                            <TextBlock Grid.Row="2" Text="{DynamicResource Settings_License}" Foreground="{DynamicResource Brush.FgSecondary}" FontSize="13" Margin="0,0,0,10" />
+                            <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource LinkButton}" Content="{DynamicResource Settings_ViewLicense}"
+                                    Command="{Binding ShowLicenseCommand}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+                            <TextBlock Grid.Row="3" Text="{DynamicResource Settings_Shortcuts}" Foreground="{DynamicResource Brush.FgSecondary}" FontSize="13" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{DynamicResource Settings_ShortcutsText}" FontSize="13" TextWrapping="Wrap" />
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_About}" Margin="0,18,0,4" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_AboutText}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

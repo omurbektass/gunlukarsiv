@@ -1,0 +1,27 @@
+<Window x:Class="GunlukArsiv.Views.TextViewerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="640" Height="560" MinWidth="360" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Icon="/GunlukArsiv;component/Assets/app.ico"
+        Background="{DynamicResource Brush.WindowBg}"
+        Foreground="{DynamicResource Brush.Fg}"
+        FontFamily="{StaticResource UiFont}">
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="Close" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="Close" Executed="OnClose" />
+    </Window.CommandBindings>
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Background="{DynamicResource Brush.CardBg}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="16,12">
+            <TextBox x:Name="Body" Style="{StaticResource EditorBox}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" />
+        </Border>
+        <Button Grid.Row="1" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Tip_Close}" HorizontalAlignment="Right"
+                Margin="0,14,0,0" MinWidth="96" Command="Close" IsDefault="True" />
+    </Grid>
+</Window>

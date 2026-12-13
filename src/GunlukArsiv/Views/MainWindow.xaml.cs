@@ -1,0 +1,269 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Animation;
+using GunlukArsiv.Helpers;
+using GunlukArsiv.Models;
+using GunlukArsiv.Services;
+using GunlukArsiv.ViewModels;
+
+namespace GunlukArsiv.Views;
+
+/// <summary>
+/// Yalnızca görünüme özgü davranışlar: animasyonlar, odak yönetimi, tam ekran odak modu ve pencere konumu.
+/// İş mantığı <see cref="MainViewModel"/> içindedir.
+/// </summary>
+public partial class MainWindow : Window
+{
+    private const double SidebarWidth = 284;
+    private const double EditorWidth = 780;
+    private const double FocusEditorWidth = 980;
+    private const double WideEditorWidth = 900;
+
+    private readonly MainViewModel _viewModel;
+    private readonly AppSettings _settings;
+    private WindowState _stateBeforeFocus;
+    private bool _closingConfirmed;
+
+    public MainWindow(MainViewModel viewModel, AppSettings settings)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        _settings = settings;
+        DataContext = viewModel;
+
+        RestoreWindowBounds(settings);
+        SidebarHost.Width = viewModel.IsSidebarVisible ? SidebarWidth : 0;
+        UpdateEditorWidth();
+
+        viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        viewModel.EntryLoaded += (_, _) => OnEntryLoaded();
+        viewModel.SearchFocusRequested += (_, _) => FocusSearchBox();
+        viewModel.LicenseRequested += (_, _) => ShowLicense();
+
+        SourceInitialized += (_, _) => ThemeService.ApplyTitleBar(this);
+        Closing += OnClosing;
+        Closed += (_, _) => _viewModel.Shutdown();
+        KeyDown += OnWindowKeyDown;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(MainViewModel.IsSidebarVisible):
+                AnimateSidebar(_viewModel.IsSidebarVisible);
+                UpdateEditorWidth();
+                break;
+            case nameof(MainViewModel.IsFocusMode):
+                ApplyFocusMode(_viewModel.IsFocusMode);
+                break;
+            case nameof(MainViewModel.IsSettingsOpen):
+                if (_viewModel.IsSettingsOpen)
+                {
+                    FadeIn(SettingsPanel, 0.0);
+                }
+                else
+                {
+                    Dispatcher.BeginInvoke(FocusEditor, System.Windows.Threading.DispatcherPriority.Input);
+                }
+
+                break;
+            case nameof(MainViewModel.IsNewDayBannerVisible):
+                if (_viewModel.IsNewDayBannerVisible)
+                {
+                    FadeIn(NewDayBanner, 0.0);
+                }
+
+                break;
+        }
+    }
+
+    private void AnimateSidebar(bool open)
+    {
+        var animation = new DoubleAnimation(open ? SidebarWidth : 0, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        SidebarHost.BeginAnimation(WidthProperty, animation);
+    }
+
+    private void ApplyFocusMode(bool focus)
+    {
+        UpdateEditorWidth();
+        if (focus)
+        {
+            _stateBeforeFocus = WindowState;
+            WindowStyle = WindowStyle.None;
+            if (WindowState == WindowState.Maximized)
+            {
+                // Görev çubuğunu da kaplaması için yeniden büyütülür.
+                WindowState = WindowState.Normal;
+            }
+
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            WindowStyle = WindowStyle.SingleBorderWindow;
+            WindowState = _stateBeforeFocus == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+            ThemeService.ApplyTitleBar(this);
+        }
+
+        FocusEditor();
+    }
+
+    /// <summary>Kenar menüsü kapanınca veya odak modunda yazı sütunu genişler (okunabilirlik için sınırlı kalır).</summary>
+    private void UpdateEditorWidth() =>
+        EditorColumn.MaxWidth = _viewModel.IsFocusMode ? FocusEditorWidth : _viewModel.IsSidebarVisible ? EditorWidth : WideEditorWidth;
+
+    private void OnEntryLoaded()
+    {
+        // Başka bir günlüğe geçildiğinde geri alma geçmişi önceki günlüğün metnini içermemeli.
+        Editor.IsUndoEnabled = false;
+        Editor.IsUndoEnabled = true;
+        Editor.CaretIndex = Editor.Text.Length;
+        Editor.ScrollToEnd();
+        FadeIn(EditorColumn, 0.4);
+        if (!SearchBox.IsKeyboardFocusWithin)
+        {
+            Dispatcher.BeginInvoke(FocusEditor, System.Windows.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    private void FocusEditor()
+    {
+        if (!_viewModel.IsSettingsOpen)
+        {
+            Editor.Focus();
+            Keyboard.Focus(Editor);
+        }
+    }
+
+    private void FocusSearchBox()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            SearchBox.Focus();
+            Keyboard.Focus(SearchBox);
+            SearchBox.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            if (!string.IsNullOrEmpty(SearchBox.Text))
+            {
+                _viewModel.SearchQuery = string.Empty;
+            }
+            else
+            {
+                FocusEditor();
+            }
+
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down)
+        {
+            // Klavyeyle listeye inilebilsin.
+            var element = Keyboard.FocusedElement as UIElement;
+            element?.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && _viewModel.IsSearchActive && _viewModel.SearchResults.Count > 0)
+        {
+            _viewModel.OpenEntryCommand.Execute(_viewModel.SearchResults[0].Date);
+            e.Handled = true;
+        }
+    }
+
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        // Odak yazı alanında değilken Ctrl+Z / Ctrl+Y yazı alanına uygulanır.
+        if (e.Handled || Keyboard.Modifiers != ModifierKeys.Control || Editor.IsKeyboardFocusWithin || SearchBox.IsKeyboardFocusWithin)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Z && Editor.CanUndo)
+        {
+            Editor.Undo();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Y && Editor.CanRedo)
+        {
+            Editor.Redo();
+            e.Handled = true;
+        }
+    }
+
+    private static void FadeIn(UIElement element, double from)
+    {
+        element.BeginAnimation(OpacityProperty, new DoubleAnimation(from, 1, TimeSpan.FromMilliseconds(160)));
+    }
+
+    private void ShowLicense()
+    {
+        var window = new TextViewerWindow(Loc.T("License_Title"), AppInfo.ReadLicenseText()) { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void OnClosing(object? sender, CancelEventArgs e)
+    {
+        if (_closingConfirmed)
+        {
+            return;
+        }
+
+        StoreBounds();
+        if (!_viewModel.ConfirmClose())
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        _closingConfirmed = true;
+    }
+
+    private void RestoreWindowBounds(AppSettings settings)
+    {
+        Width = settings.WindowWidth;
+        Height = settings.WindowHeight;
+        if (settings.WindowLeft is double left && settings.WindowTop is double top
+            && left + 100 < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth
+            && top + 50 < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight
+            && left + Width > SystemParameters.VirtualScreenLeft + 100
+            && top >= SystemParameters.VirtualScreenTop - 10)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = left;
+            Top = top;
+        }
+        else
+        {
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
+
+        if (settings.WindowMaximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    private void StoreBounds()
+    {
+        var focus = _viewModel.IsFocusMode;
+        var bounds = WindowState == WindowState.Normal && !focus ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        if (!bounds.IsEmpty && double.IsFinite(bounds.Width))
+        {
+            _settings.WindowLeft = bounds.Left;
+            _settings.WindowTop = bounds.Top;
+            _settings.WindowWidth = bounds.Width;
+            _settings.WindowHeight = bounds.Height;
+        }
+
+        _settings.WindowMaximized = focus ? _stateBeforeFocus == WindowState.Maximized : WindowState == WindowState.Maximized;
+    }
+}

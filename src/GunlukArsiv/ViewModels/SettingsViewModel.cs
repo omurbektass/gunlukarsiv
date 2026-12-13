@@ -1,0 +1,143 @@
+using System.Windows.Media;
+using GunlukArsiv.Helpers;
+using GunlukArsiv.Models;
+using GunlukArsiv.Services;
+
+namespace GunlukArsiv.ViewModels;
+
+/// <summary>Görünüm ve dil ayarları. Değişiklikler anında uygulanır ve kısa bir gecikmeyle kaydedilir.</summary>
+public sealed class SettingsViewModel : ObservableObject
+{
+    private readonly AppSettings _settings;
+    private readonly Action _scheduleSave;
+    private IReadOnlyList<string>? _fontFamilies;
+
+    public SettingsViewModel(AppSettings settings, Action scheduleSave)
+    {
+        _settings = settings;
+        _scheduleSave = scheduleSave;
+    }
+
+    public double MinFontSize => AppSettings.MinFontSize;
+
+    public double MaxFontSize => AppSettings.MaxFontSize;
+
+    public double MinLineSpacing => AppSettings.MinLineSpacing;
+
+    public double MaxLineSpacing => AppSettings.MaxLineSpacing;
+
+    public string Version => AppInfo.Version;
+
+    public string GitHubUrl => AppInfo.GitHubUrl;
+
+    public AppTheme Theme
+    {
+        get => _settings.Theme;
+        set
+        {
+            if (_settings.Theme == value)
+            {
+                return;
+            }
+
+            _settings.Theme = value;
+            ThemeService.Apply(value);
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public string Language
+    {
+        get => _settings.Language;
+        set
+        {
+            value = value == "en" ? "en" : "tr";
+            if (_settings.Language == value)
+            {
+                return;
+            }
+
+            _settings.Language = value;
+            Loc.Apply(value);
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    /// <summary>Sistemde yüklü yazı tipleri (ayarlar ilk açıldığında yüklenir).</summary>
+    public IReadOnlyList<string> FontFamilies => _fontFamilies ??= LoadFontFamilies();
+
+    public string FontFamilyName
+    {
+        get => _settings.FontFamily;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value) || _settings.FontFamily == value)
+            {
+                return;
+            }
+
+            _settings.FontFamily = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(EditorFontFamily));
+            _scheduleSave();
+        }
+    }
+
+    public FontFamily EditorFontFamily => new(_settings.FontFamily + ", Segoe UI, Segoe UI Emoji");
+
+    public double FontSize
+    {
+        get => _settings.FontSize;
+        set
+        {
+            value = Math.Round(Math.Clamp(value, AppSettings.MinFontSize, AppSettings.MaxFontSize));
+            if (_settings.FontSize.Equals(value))
+            {
+                return;
+            }
+
+            _settings.FontSize = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(EditorLineHeight));
+            _scheduleSave();
+        }
+    }
+
+    public double LineSpacing
+    {
+        get => _settings.LineSpacing;
+        set
+        {
+            value = Math.Round(Math.Clamp(value, AppSettings.MinLineSpacing, AppSettings.MaxLineSpacing), 1);
+            if (_settings.LineSpacing.Equals(value))
+            {
+                return;
+            }
+
+            _settings.LineSpacing = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(EditorLineHeight));
+            _scheduleSave();
+        }
+    }
+
+    public double EditorLineHeight => Math.Round(_settings.FontSize * _settings.LineSpacing, 1);
+
+    private IReadOnlyList<string> LoadFontFamilies()
+    {
+        var names = Fonts.SystemFontFamilies
+            .Select(f => f.Source)
+            .Where(n => !string.IsNullOrWhiteSpace(n) && !n.StartsWith('@'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(n => n, StringComparer.Create(Loc.Culture, ignoreCase: true))
+            .ToList();
+        if (!names.Contains(_settings.FontFamily, StringComparer.OrdinalIgnoreCase))
+        {
+            names.Insert(0, _settings.FontFamily);
+        }
+
+        return names;
+    }
+}

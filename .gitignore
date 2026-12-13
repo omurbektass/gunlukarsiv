@@ -1,0 +1,30 @@
+# Derleme çıktıları
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.log
+
+# === Kişisel veri koruması ===
+# Gerçek günlüklerin yanlışlıkla depoya yüklenmesini engeller.
+# Günlük dosya adı biçimi: YYYY-MM-DD.txt
+[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].txt
+Gunlukler/
+**/Gunlukler/
+GunlukArsiv-Yedek-*.zip
+GunlukArsiv-Backup-*.zip
+GunlukArsiv-Tum-Gunlukler-*.txt
+GunlukArsiv-All-Entries-*.txt
+*_kurtarma_*.txt
+*.gatmp
+settings.json
+defaults.ini
+
+# Claude Code yerel ayarları
+.claude/settings.local.json

@@ -1,0 +1,64 @@
+namespace GunlukArsiv.Models;
+
+public enum AppTheme
+{
+    System,
+    Light,
+    Dark,
+}
+
+/// <summary>Kullanıcı ayarları. %APPDATA%\GunlukArsiv\settings.json dosyasında saklanır.</summary>
+public sealed class AppSettings
+{
+    public const double MinFontSize = 12;
+    public const double MaxFontSize = 32;
+    public const double MinLineSpacing = 1.0;
+    public const double MaxLineSpacing = 2.4;
+
+    public string? JournalFolder { get; set; }
+
+    public AppTheme Theme { get; set; } = AppTheme.System;
+
+    public string FontFamily { get; set; } = "Segoe UI";
+
+    public double FontSize { get; set; } = 17;
+
+    public double LineSpacing { get; set; } = 1.6;
+
+    public string Language { get; set; } = "tr";
+
+    public bool SidebarOpen { get; set; } = true;
+
+    public double WindowWidth { get; set; } = 1120;
+
+    public double WindowHeight { get; set; } = 740;
+
+    public double? WindowLeft { get; set; }
+
+    public double? WindowTop { get; set; }
+
+    public bool WindowMaximized { get; set; }
+
+    /// <summary>Geçersiz veya elle bozulmuş değerleri güvenli aralıklara çeker.</summary>
+    public void Normalize()
+    {
+        if (!Enum.IsDefined(Theme))
+        {
+            Theme = AppTheme.System;
+        }
+
+        FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? "Segoe UI" : FontFamily.Trim();
+        FontSize = Clamp(FontSize, MinFontSize, MaxFontSize, 17);
+        LineSpacing = Clamp(LineSpacing, MinLineSpacing, MaxLineSpacing, 1.6);
+        Language = Language is "en" ? "en" : "tr";
+        WindowWidth = Clamp(WindowWidth, 520, 10000, 1120);
+        WindowHeight = Clamp(WindowHeight, 400, 10000, 740);
+        if (string.IsNullOrWhiteSpace(JournalFolder))
+        {
+            JournalFolder = null;
+        }
+    }
+
+    private static double Clamp(double value, double min, double max, double fallback) =>
+        double.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;
+}

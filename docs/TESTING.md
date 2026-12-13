@@ -1,0 +1,60 @@
+# Test Raporu
+
+Son çalıştırma: 13 Aralık 2026 — Windows 11 Pro (10.0.26300), .NET SDK 10.0.405, Inno Setup 6.7.3.
+
+## Otomatik testler
+
+| Katman | Komut | Sonuç |
+|---|---|---|
+| Birim testleri (xUnit, 94 test) | `dotnet test GunlukArsiv.sln` | ✅ 94/94 geçti |
+| Arayüz duman testi (UI Automation, gerçek uygulama) | `tests/ui-smoke.ps1 -Exe <exe>` | ✅ açık ve koyu temada geçti |
+| Kurulum testi (sessiz, kullanıcı kapsamında) | `tests/installer-test.ps1 -Setup <setup.exe>` | ✅ geçti |
+
+Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçük bir dosya bıraktığı için yalnızca
+`GUNLUKARSIV_RECYCLE_TEST=1` ile çalışır (bu tarihte çalıştırıldı ve geçti).
+
+## İstenen senaryolar
+
+| Senaryo | Nasıl doğrulandı | Durum |
+|---|---|---|
+| İlk kurulum ve ilk açılış | installer-test: kurulum, kısayol/kaldırıcı, ilk açılışta kurulumda seçilen klasörün kullanılması | ✅ |
+| İlk günlük yazma | ui-smoke 2; EditorSessionTests.FirstEntry | ✅ |
+| Otomatik kayıt | ui-smoke 2 (750 ms sonra dosya oluşuyor) | ✅ |
+| Kapatıp yeniden açma | ui-smoke 4 (kapanışta bekleyen değişiklik kaydı + yeniden yükleme) | ✅ |
+| Aynı günün günlüğüne devam | ui-smoke 4; EditorSessionTests.ReopenSameDay | ✅ |
+| Geçmiş günlüğü düzenleme | ui-smoke 5 (aynı dosya, tarih korunur, bugünün dosyası değişmez) | ✅ |
+| Günlük silme | EditorSessionDeleteTests (Geri Dönüşüm, başarısızsa onaysız silmeme, yarış koşulu); ui-smoke 9 (onay penceresi, "Hayır" dosyayı korur) | ✅ |
+| Günlük arama | SearchServiceTests (tarih, içerik, kelime, tam kelime, emoji, Türkçe büyük/küçük harf); ui-smoke 3 | ✅ |
+| Boş günlük davranışı | JournalStoreTests.Save_EmptyText; ui-smoke 1 (dosya oluşmuyor) | ✅ |
+| Türkçe karakter desteği | Birim + ui-smoke 2 (bayt bayt karşılaştırma) | ✅ |
+| Emoji desteği | Birim + ui-smoke 2; karakter sayacında emoji tek karakter | ✅ |
+| Gece yarısı tarih değişimi | DayWatcherTests (sahte saatle) | ⚠️ Mantık birim testli; bildirim çubuğu gerçek gece yarısında elle denenmedi |
+| Ay ve yıl değişimi | DayWatcherTests, JournalStoreTests.GetPath_HandlesMonthAndYearBoundaries | ✅ |
+| Kayıt klasörünün bulunamaması | JournalStoreTests (olmayan sürücü), installer-test sırasında gerçek uyarı penceresi görüldü | ✅ |
+| Dosya yazma izninin olmaması | Salt okunur dosya: kayıt başarısız, metin korunuyor, düzelince kaydediliyor | ✅ (ACL ile izin kaldırma ayrıca denenmedi) |
+| Disk alanının yetersiz olması | Aynı hata yolu (IOException) ve "Diskte yeterli boş alan yok" mesajı | ⚠️ Gerçek dolu disk benzetilmedi |
+| Ani uygulama kapanması | Yarım `.gatmp` dosyası mevcut günlüğü bozmuyor, listelenmiyor | ✅ (süreç öldürme ile ayrıca denenmedi) |
+| Binlerce günlük | 3000 dosya tarama testi; 3000 günlükle uygulama açılışı ölçüldü | ✅ |
+| Koyu ve açık tema | ui-smoke her iki temada + çalışma anında tema değişimi | ✅ |
+| Kurulum ve kaldırma | installer-test (kaldırmadan sonra günlükler ve ayarlar duruyor) | ✅ (kullanıcı kapsamında; Program Files yönetici kurulumu elle denenmedi) |
+| Yeni sürüme yükseltme | installer-test (yeniden kurulum; ayarlar, günlükler ve klasör seçimi korunuyor) | ✅ (aynı sürümle) |
+| Yedekleme ve dışa aktarma | ArchiveServiceTests (ZIP içeriği, toplu TXT sırası, taşıma ve içe aktarma çakışmaları) | ✅ (dosya seçme pencereleri elle denenmedi) |
+
+## Performans ölçümü
+
+`artifacts\publish\GunlukArsiv.exe` (self-contained, ReadyToRun), 3000 günlük, aynı makinede 3 deneme:
+
+| Ölçüm | Sonuç |
+|---|---|
+| Pencere görünene kadar | 811 – 883 ms |
+| Bellek (working set, açılıştan 3 sn sonra) | ~146 MB |
+| Toplam CPU (açılış dahil) | ~2,2 sn |
+
+Ölçümler tek bir geliştirme bilgisayarında alınmıştır; düşük donanımlı bilgisayarlarda doğrulanmamıştır.
+
+## Elle denenmesi önerilenler
+
+- Program Files'a yönetici olarak gerçek kurulum (UAC) ve Başlat menüsünden kaldırma.
+- Gerçek gece yarısı geçişi ve uykudan dönüş.
+- Ayarlar → Depolama'daki dosya/klasör seçme pencereleri (konum değiştirme, içe/dışa aktarma, ZIP).
+- Ekran okuyucu (Narrator) ile gezinme ve yüksek DPI / çoklu monitör.

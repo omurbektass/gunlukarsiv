@@ -1,0 +1,100 @@
+App_Name	GunlukArsiv	GunlukArsiv
+Nav_Today	Bugünün Günlüğü	Today's Entry
+Nav_Settings	Ayarlar	Settings
+Search_Placeholder	Günlüklerde ara (Ctrl+F)	Search entries (Ctrl+F)
+Search_NoResults	Sonuç bulunamadı.	No results found.
+Search_ResultCount	{0} sonuç	{0} results
+Search_Hint	Tarih (13 aralık, 2026-12), kelime veya "tam ifade" ile arayın.	Search by date (december 13, 2026-12), words or a "whole phrase".
+List_Empty	Henüz günlük yok. İlk günlüğünüzü yazmaya başlayın.	No entries yet. Start writing your first one.
+Editor_Placeholder	Bugün nasıl geçti?	How was your day?
+Badge_Today	Bugün	Today
+Status_Saving	Kaydediliyor...	Saving...
+Status_Saved	Tüm değişiklikler kaydedildi.	All changes saved.
+Status_Failed	Kaydedilemedi.	Could not save.
+Status_Unsaved	Kaydedilmemiş değişiklikler	Unsaved changes
+Status_Empty	Henüz bir şey yazılmadı	Nothing written yet
+Status_Locked	Bu günlük okunamadığı için düzenlemeye kapatıldı.	This entry could not be read and is locked for editing.
+Stats_Words	{0} kelime	{0} words
+Stats_Chars	{0} karakter	{0} characters
+Tip_ToggleSidebar	Kenar menüsünü aç/kapat (Ctrl+B)	Toggle sidebar (Ctrl+B)
+Tip_Export	Günlüğü dışa aktar (Ctrl+E)	Export entry (Ctrl+E)
+Tip_Delete	Günlüğü sil	Delete entry
+Tip_Focus	Odak modu (F11)	Focus mode (F11)
+Tip_ExitFocus	Odak modundan çık (Esc)	Exit focus mode (Esc)
+Tip_Close	Kapat	Close
+Banner_NewDay	Yeni bir gün başladı. Önceki günlüğünüz kaydedildi.	A new day has started. Your previous entry has been saved.
+Banner_GoToday	Bugünün günlüğüne geç	Go to today's entry
+Confirm_DeleteTitle	Günlüğü sil	Delete entry
+Confirm_Delete	Bu günlüğü silmek istediğinize emin misiniz?\n\n{0}	Are you sure you want to delete this entry?\n\n{0}
+Delete_RecycleFailed	Dosya Geri Dönüşüm Kutusu'na taşınamadı.\n\nKalıcı olarak silinsin mi? Bu işlem geri alınamaz.	The file could not be moved to the Recycle Bin.\n\nDelete it permanently? This cannot be undone.
+Delete_Failed	Günlük silinemedi:\n{0}	The entry could not be deleted:\n{0}
+Error_SaveFailed	Günlük kaydedilemedi.\n\n{0}\n\nYazdıklarınız düzenleyicide korunuyor. Sorun giderildiğinde bir sonraki değişiklikte otomatik olarak yeniden kaydedilecek; Ctrl+S ile de tekrar deneyebilirsiniz.	The entry could not be saved.\n\n{0}\n\nYour text is kept in the editor. It will be saved automatically on your next change once the problem is fixed; you can also retry with Ctrl+S.
+Error_AccessDenied	Günlük klasörüne yazma izniniz yok.	You do not have permission to write to the journal folder.
+Error_DiskFull	Diskte yeterli boş alan yok.	There is not enough free disk space.
+Error_PathMissing	Günlük klasörüne erişilemiyor (sürücü çıkarılmış veya klasör silinmiş olabilir).	The journal folder cannot be reached (the drive may have been removed or the folder deleted).
+Error_LoadFailed	Günlük dosyası okunamadı:\n{0}\n\n{1}\n\nVerinizi korumak için bu günlük düzenlemeye kapatıldı.	The entry file could not be read:\n{0}\n\n{1}\n\nTo protect your data, this entry is locked for editing.
+Error_SwitchBlocked	Açık günlük kaydedilemediği için başka bir güne geçilmedi. Yazdıklarınız düzenleyicide korunuyor.	The open entry could not be saved, so the day was not changed. Your text is kept in the editor.
+Error_CloseSaveFailed	Günlük kaydedilemedi:\n{0}\n\n{1}\n\nUygulama yine de kapatılsın mı?	The entry could not be saved:\n{0}\n\n{1}\n\nClose the application anyway?
+Recovery_Written	Metninizin bir kopyası şu kurtarma dosyasına yazıldı:\n{0}	A copy of your text was written to this recovery file:\n{0}
+Recovery_NotWritten	Kurtarma dosyası da oluşturulamadı. Kapatırsanız kaydedilmemiş değişiklikler kaybolur.	A recovery file could not be created either. Unsaved changes will be lost if you close.
+Error_FolderUnavailable	Günlük klasörüne erişilemiyor:\n{0}\n\n{1}\n\nBu oturumda varsayılan konum kullanılsın mı?\n{2}\n\n(Hayır derseniz uygulama kapanır; sürücüyü bağladıktan sonra yeniden açabilirsiniz.)	The journal folder cannot be accessed:\n{0}\n\n{1}\n\nUse the default location for this session?\n{2}\n\n(If you choose No, the app closes; reopen it after reconnecting the drive.)
+Error_Unexpected	Beklenmeyen bir hata oluştu:\n\n{0}	An unexpected error occurred:\n\n{0}
+Export_Nothing	Dışa aktarılacak metin yok.	There is no text to export.
+Export_Done	Günlük dışa aktarıldı:\n{0}	Entry exported:\n{0}
+Export_Failed	Dışa aktarma başarısız oldu:\n{0}	Export failed:\n{0}
+Filter_Text	Metin dosyaları (*.txt)|*.txt	Text files (*.txt)|*.txt
+Filter_Zip	ZIP arşivi (*.zip)|*.zip	ZIP archive (*.zip)|*.zip
+Settings_Title	Ayarlar	Settings
+Settings_Back	Geri (Esc)	Back (Esc)
+Settings_Appearance	Görünüm	Appearance
+Settings_Theme	Tema	Theme
+Theme_Light	Açık	Light
+Theme_Dark	Koyu	Dark
+Theme_System	Sistem	System
+Settings_Font	Yazı tipi	Font
+Settings_FontSize	Yazı boyutu	Font size
+Settings_LineSpacing	Satır aralığı	Line spacing
+Settings_Preview	Önizleme: Bugün güneşli ve ılık bir gündü. 🌤️	Preview: Today was a warm and sunny day. 🌤️
+Settings_Storage	Depolama	Storage
+Settings_Location	Günlüklerin kayıt konumu	Journal location
+Settings_ChangeLocation	Konumu değiştir	Change location
+Settings_OpenFolder	Klasörü aç	Open folder
+Settings_ExportAll	Tüm günlükleri dışa aktar	Export all entries
+Settings_ExportAllHint	Tüm günlükleri tarih başlıklarıyla tek bir TXT dosyasında toplar.	Combines all entries into a single TXT file with date headings.
+Settings_Import	TXT günlüklerini içe aktar	Import TXT entries
+Settings_ImportHint	Seçilen klasördeki YYYY-MM-DD.txt adlı dosyaları arşive kopyalar. Var olan günlüklerin üzerine asla yazılmaz.	Copies files named YYYY-MM-DD.txt from the chosen folder into the archive. Existing entries are never overwritten.
+Settings_Backup	ZIP yedeği oluştur	Create ZIP backup
+Settings_BackupHint	Tüm günlükleri klasör yapısıyla birlikte tek bir ZIP dosyasına yedekler.	Backs up all entries with their folder structure into a single ZIP file.
+Settings_Privacy	Gizlilik	Privacy
+Settings_PrivacyText	Günlükleriniz yalnızca bu bilgisayarda, şifrelenmemiş standart TXT dosyaları olarak saklanır. Bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. GunlukArsiv internete bağlanmaz; reklam, telemetri veya analitik içermez.	Your entries are stored only on this computer as standard, unencrypted TXT files. Other users and programs with access to this folder can read them. GunlukArsiv never connects to the internet and contains no ads, telemetry or analytics.
+Settings_General	Genel	General
+Settings_Language	Dil	Language
+Settings_Version	Sürüm	Version
+Settings_GitHub	GitHub projesi	GitHub project
+Settings_License	Açık kaynak lisansı	Open source license
+Settings_ViewLicense	MIT Lisansını görüntüle	View MIT License
+Settings_About	Hakkında	About
+Settings_AboutText	GunlukArsiv; reklamsız, hesapsız ve internetsiz çalışan, ücretsiz ve açık kaynaklı bir günlük tutma uygulamasıdır. Günlükleriniz her zaman sizindir: herhangi bir metin düzenleyicisiyle açabileceğiniz düz TXT dosyalarıdır.	GunlukArsiv is a free, open source journaling app with no ads, no accounts and no internet requirement. Your entries always belong to you: they are plain TXT files you can open with any text editor.
+Settings_Shortcuts	Klavye kısayolları	Keyboard shortcuts
+Settings_ShortcutsText	Ctrl+S kaydet · Ctrl+F ara · Ctrl+B kenar menüsü · Ctrl+T bugün · Ctrl+E dışa aktar · Ctrl+Z geri al · Ctrl+Y ileri al · F11 odak modu · Esc odak modundan çık	Ctrl+S save · Ctrl+F search · Ctrl+B sidebar · Ctrl+T today · Ctrl+E export · Ctrl+Z undo · Ctrl+Y redo · F11 focus mode · Esc exit focus mode
+License_Title	MIT Lisansı	MIT License
+Folder_Pick	Günlüklerin kaydedileceği klasörü seçin	Choose the folder for your journal entries
+Folder_MoveQuestion	Mevcut günlükler yeni konuma taşınsın mı?\n\nEvet: Günlükler taşınır. Yeni konumda aynı tarihli farklı bir dosya varsa üzerine yazılmaz, eski dosya yerinde bırakılır.\nHayır: Günlükler eski konumda kalır; yalnızca yeni konum kullanılır.\nİptal: Hiçbir şey değişmez.	Move existing entries to the new location?\n\nYes: Entries are moved. If a different file for the same date exists there, it is not overwritten and the old file stays in place.\nNo: Entries stay in the old location; only the new location is used.\nCancel: Nothing changes.
+Folder_Same	Seçilen klasör zaten kullanılıyor.	The selected folder is already in use.
+Folder_Nested	Yeni konum, mevcut günlük klasörünün içinde olamaz (veya tersi).	The new location cannot be inside the current journal folder (or vice versa).
+Folder_NotWritable	Seçilen klasöre yazılamıyor:\n{0}	Cannot write to the selected folder:\n{0}
+Folder_Changed	Kayıt konumu değiştirildi:\n{0}	Journal location changed:\n{0}
+Folder_OpenFailed	Klasör açılamadı:\n{0}	The folder could not be opened:\n{0}
+Report_Move	{0} günlük taşındı.\n{1} günlük yeni konumda zaten aynı içerikle vardı.	{0} entries moved.\n{1} entries already existed at the new location with the same content.
+Report_Import	{0} günlük içe aktarıldı.\n{1} günlük zaten aynı içerikle vardı.	{0} entries imported.\n{1} entries already existed with the same content.
+Report_Conflicts	\n\n{0} dosya çakıştığı için üzerine yazılmadı ve olduğu yerde bırakıldı:\n{1}	\n\n{0} files conflicted, were not overwritten and were left in place:\n{1}
+Report_Failures	\n\n{0} dosya işlenemedi:\n{1}	\n\n{0} files could not be processed:\n{1}
+Report_Failed	İşlem tamamlanamadı:\n{0}	The operation could not be completed:\n{0}
+Import_Pick	İçe aktarılacak TXT günlüklerinin bulunduğu klasörü seçin	Choose the folder containing TXT entries to import
+Import_None	Seçilen klasörde YYYY-MM-DD.txt biçiminde günlük bulunamadı.	No entries named YYYY-MM-DD.txt were found in the selected folder.
+ExportAll_FileName	GunlukArsiv-Tum-Gunlukler	GunlukArsiv-All-Entries
+ExportAll_Done	{0} günlük dışa aktarıldı:\n{1}	{0} entries exported:\n{1}
+ExportAll_None	Henüz dışa aktarılacak günlük yok.	There are no entries to export yet.
+Backup_FileName	GunlukArsiv-Yedek	GunlukArsiv-Backup
+Backup_Done	{0} günlük yedeklendi:\n{1}	{0} entries backed up:\n{1}
+AlreadyRunning	GunlukArsiv zaten çalışıyor.	GunlukArsiv is already running.

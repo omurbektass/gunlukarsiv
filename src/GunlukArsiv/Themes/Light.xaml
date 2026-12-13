@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light tema renkleri -->
+    <SolidColorBrush x:Key="Brush.WindowBg" Color="#F7F7F5" />
+    <SolidColorBrush x:Key="Brush.SidebarBg" Color="#EEEEEA" />
+    <SolidColorBrush x:Key="Brush.CardBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.InputBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="#12000000" />
+    <SolidColorBrush x:Key="Brush.Pressed" Color="#20000000" />
+    <SolidColorBrush x:Key="Brush.Selected" Color="#E2E6FB" />
+    <SolidColorBrush x:Key="Brush.Fg" Color="#1F2328" />
+    <SolidColorBrush x:Key="Brush.FgSecondary" Color="#5B626B" />
+    <SolidColorBrush x:Key="Brush.FgTertiary" Color="#8D939B" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#DEDED8" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#4F5BD5" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#4350C4" />
+    <SolidColorBrush x:Key="Brush.AccentFg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#3B47BF" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#C4314B" />
+    <SolidColorBrush x:Key="Brush.Success" Color="#2E7D4F" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="#B26A00" />
+    <SolidColorBrush x:Key="Brush.BannerBg" Color="#EBEEFC" />
+    <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#40000000" />
+    <SolidColorBrush x:Key="Brush.TextSelection" Color="#4F5BD5" Opacity="0.35" />
+</ResourceDictionary>
