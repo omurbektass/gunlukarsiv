@@ -49,6 +49,10 @@
                     <Image Source="/GunlukArsiv;component/Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="{DynamicResource App_Name}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold"
                                VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <Border x:Name="TestEditionBadge" Visibility="Collapsed" Background="#FFC83D" CornerRadius="4"
+                            Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="TEST" FontSize="11" FontWeight="Bold" Foreground="#1A1A1A" />
+                    </Border>
                 </StackPanel>
 
                 <Button Grid.Row="1" Style="{StaticResource NavButton}" Margin="10,0,10,4" Tag="&#xE8BF;"

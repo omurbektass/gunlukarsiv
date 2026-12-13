@@ -18,7 +18,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         // Tek örnek: aynı günlük dosyasının iki pencereden düzenlenip birbirinin üzerine yazmasını önler.
-        _singleInstance = new Mutex(initiallyOwned: true, @"Local\GunlukArsiv.SingleInstance", out var createdNew);
+        _singleInstance = new Mutex(initiallyOwned: true, AppEdition.MutexName, out var createdNew);
         if (!createdNew)
         {
             ActivateExistingInstance();

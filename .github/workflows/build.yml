@@ -1,9 +1,11 @@
 name: Derleme ve test
 
+# Kararlı (main), geliştirme (develop) ve bütün çalışma branch'lerinde, ayrıca main/develop'a açılan PR'larda çalışır.
 on:
   push:
-    branches: [main]
+    branches: [main, develop, "feature/**", "fix/**", "hotfix/**", "experiment/**"]
   pull_request:
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -26,6 +28,9 @@ jobs:
 
       - name: Birim testleri
         run: dotnet test GunlukArsiv.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Test sürümünün derlendiğini doğrula
+        run: dotnet build src/GunlukArsiv/GunlukArsiv.csproj -c Release -p:TestEdition=true -o out-test
 
       - name: Test sonuçlarını yükle
         if: always()

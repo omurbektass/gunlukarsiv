@@ -1,6 +1,7 @@
 ﻿# Yeni sürüm yayımlar: sürüm numarasını her yerde değiştirir, CHANGELOG'daki "Yayımlanmamış" bölümünü sürüme çevirir,
 # testleri çalıştırır, commit atar, vX.Y.Z etiketini oluşturur ve main ile etiketi GitHub'a gönderir.
 # Etiket gidince .github/workflows/release.yml kurulum dosyasını üretip GitHub Releases'e yükler.
+# Yalnızca main üzerinde ve proje sahibinin açık onayıyla çalıştırılır (bkz. CLAUDE.md: sürüm, push ve Release onay ister).
 #
 # Kullanım:
 #   powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Version 1.2.0            # yayımla
