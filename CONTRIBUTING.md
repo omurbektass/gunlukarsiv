@@ -44,6 +44,30 @@ Ayrıntılar: [docs/TESTING.md](docs/TESTING.md).
 3. `CHANGELOG.md` dosyasının "Yayımlanmamış" bölümünü güncelleyin.
 4. **Gerçek günlüklerinizi asla depoya eklemeyin.** `.gitignore` `YYYY-MM-DD.txt` dosyalarını engeller; bu kuralı kaldırmayın.
 
+## Branch düzeni
+
+| Branch | Amaç |
+|---|---|
+| `main` | Kararlı, yayımlanmaya hazır sürüm. Doğrudan commit yapılmaz. |
+| `develop` | Geliştirme ve entegrasyon. Yeni branch'ler buradan açılır. |
+| `feature/<ad>` | Yeni özellik |
+| `fix/<ad>` | Hata düzeltmesi |
+| `hotfix/<ad>` | Kararlı sürümde acil düzeltme (`main`'den açılır, `develop`'a da alınır) |
+| `experiment/<ad>` | Deneysel tasarım ve özellikler |
+
+Pull Request'ler `develop`'a açılır; `develop` → `main` geçişi yalnızca proje sahibinin onayıyla yapılır.
+GitHub Actions bütün bu branch'lerde ve PR'larda derleme ve testleri çalıştırır.
+
+### Test sürümü
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-test.ps1 -Run
+```
+
+`artifacts\test\GunlukArsiv-Test\GunlukArsiv-Test.exe` üretilir. Kurulum gerektirmez ve kararlı sürümün üzerine kurulmaz.
+Ayarlarını `%APPDATA%\GunlukArsiv-Test`, günlüklerini `Belgeler\GunlukArsiv-Test\Gunlukler` altında tutar; gerçek
+günlüklerinize varsayılan olarak erişmez ve kararlı sürümle aynı anda açılabilir. Pencere başlığında "TEST" yazar.
+
 ## Sürüm yayımlama (bakımcılar için)
 
 1. Bu sürümdeki değişiklikleri `CHANGELOG.md` içindeki `## [Yayımlanmamış]` bölümüne yazıp commit edin.

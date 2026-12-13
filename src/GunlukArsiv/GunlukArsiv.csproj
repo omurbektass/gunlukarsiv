@@ -22,6 +22,12 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <!-- Test sürümü: dotnet build -p:TestEdition=true (bkz. Helpers/AppEdition.cs, scripts/build-test.ps1) -->
+  <PropertyGroup Condition="'$(TestEdition)' == 'true'">
+    <DefineConstants>$(DefineConstants);TEST_EDITION</DefineConstants>
+    <Product>GunlukArsiv (TEST)</Product>
+  </PropertyGroup>
+
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo.png" />

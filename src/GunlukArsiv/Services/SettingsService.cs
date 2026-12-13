@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using GunlukArsiv.Helpers;
 using GunlukArsiv.Models;
 
 namespace GunlukArsiv.Services;
@@ -24,7 +25,7 @@ public sealed class SettingsService
 
     public static string DefaultSettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-        "GunlukArsiv",
+        AppEdition.Id,
         "settings.json");
 
     /// <summary>Kurulum sihirbazının seçilen günlük klasörünü yazdığı dosya (uygulama klasöründe).</summary>
@@ -42,7 +43,7 @@ public sealed class SettingsService
             documents = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Documents");
         }
 
-        return Path.Combine(documents, "GunlukArsiv", "Gunlukler");
+        return Path.Combine(documents, AppEdition.Id, "Gunlukler");
     }
 
     /// <summary>defaults.ini içindeki JournalFolder değerini okur (yoksa null).</summary>
@@ -110,7 +111,7 @@ public sealed class SettingsService
     /// <summary>Ayarda kayıtlı klasör yoksa: kurulumda seçilen klasör, o da yoksa Belgeler altındaki varsayılan.</summary>
     public static string ResolveJournalFolder(AppSettings settings, string? installerDefaultsPath = null) =>
         settings.JournalFolder
-        ?? ReadInstallerDefault(installerDefaultsPath ?? InstallerDefaultsPath)
+        ?? (AppEdition.IsTest ? null : ReadInstallerDefault(installerDefaultsPath ?? InstallerDefaultsPath))
         ?? DefaultJournalFolder();
 
     private void TryBackupCorruptFile()

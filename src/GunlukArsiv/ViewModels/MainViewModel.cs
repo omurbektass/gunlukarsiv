@@ -1222,7 +1222,7 @@ public sealed class MainViewModel : ObservableObject
         {
             var folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-                "GunlukArsiv",
+                AppEdition.Id,
                 "Kurtarma");
             var path = Path.Combine(folder, $"{date:yyyy-MM-dd}_kurtarma_{DateTime.Now:yyyyMMdd-HHmmss}.txt");
             TextFile.WriteAllTextAtomic(path, text);
