@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using GunlukArsiv.Helpers;
 using GunlukArsiv.Models;
 
 namespace GunlukArsiv.Services;
@@ -40,7 +41,8 @@ public sealed class UpdateService : IDisposable
 
     /// <summary>Otomatik denetim yalnızca ayar açıksa ve son denetimin üzerinden 24 saat geçtiyse yapılır.</summary>
     public static bool ShouldAutoCheck(AppSettings settings, DateTime utcNow) =>
-        settings.CheckForUpdates
+        !AppEdition.IsTest
+        && settings.CheckForUpdates
         && (settings.LastUpdateCheckUtc is not DateTime last || utcNow - last >= AutoCheckInterval || last > utcNow);
 
     public async Task<UpdateCheckResult> CheckAsync(Version currentVersion, CancellationToken cancellationToken = default)

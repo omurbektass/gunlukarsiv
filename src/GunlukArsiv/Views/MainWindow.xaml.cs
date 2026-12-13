@@ -28,6 +28,11 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel viewModel, AppSettings settings)
     {
         InitializeComponent();
+        Title = AppEdition.WindowTitle;
+        if (AppEdition.IsTest)
+        {
+            TestEditionBadge.Visibility = Visibility.Visible;
+        }
         _viewModel = viewModel;
         _settings = settings;
         DataContext = viewModel;
