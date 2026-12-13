@@ -66,7 +66,7 @@ Settings_ImportHint	Seçilen klasördeki YYYY-MM-DD.txt adlı dosyaları arşive
 Settings_Backup	ZIP yedeği oluştur	Create ZIP backup
 Settings_BackupHint	Tüm günlükleri klasör yapısıyla birlikte tek bir ZIP dosyasına yedekler.	Backs up all entries with their folder structure into a single ZIP file.
 Settings_Privacy	Gizlilik	Privacy
-Settings_PrivacyText	Günlükleriniz yalnızca bu bilgisayarda, şifrelenmemiş standart TXT dosyaları olarak saklanır. Bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. GunlukArsiv internete bağlanmaz; reklam, telemetri veya analitik içermez.	Your entries are stored only on this computer as standard, unencrypted TXT files. Other users and programs with access to this folder can read them. GunlukArsiv never connects to the internet and contains no ads, telemetry or analytics.
+Settings_PrivacyText	Günlükleriniz yalnızca bu bilgisayarda, şifrelenmemiş standart TXT dosyaları olarak saklanır. Bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. GunlukArsiv reklam, telemetri veya analitik içermez; güncelleme denetimini açmadığınız sürece internete hiç bağlanmaz.	Your entries are stored only on this computer as standard, unencrypted TXT files. Other users and programs with access to this folder can read them. GunlukArsiv contains no ads, telemetry or analytics, and never connects to the internet unless you turn on update checks.
 Settings_General	Genel	General
 Settings_Language	Dil	Language
 Settings_Version	Sürüm	Version
@@ -98,3 +98,15 @@ ExportAll_None	Henüz dışa aktarılacak günlük yok.	There are no entries to 
 Backup_FileName	GunlukArsiv-Yedek	GunlukArsiv-Backup
 Backup_Done	{0} günlük yedeklendi:\n{1}	{0} entries backed up:\n{1}
 AlreadyRunning	GunlukArsiv zaten çalışıyor.	GunlukArsiv is already running.
+Settings_Updates	Güncellemeler	Updates
+Settings_CheckUpdates	Yeni sürümleri otomatik denetle	Check for new versions automatically
+Settings_CheckUpdatesHint	Açıkken uygulama günde en fazla bir kez GitHub'a bağlanıp yeni sürüm olup olmadığına bakar. Yalnızca son sürüm numarası istenir; günlükleriniz ve ayarlarınız asla gönderilmez. GitHub bu istekte IP adresinizi görebilir. Uygulama kendini güncellemez; yeni sürümü indirme sayfasından siz kurarsınız.	When on, the app contacts GitHub at most once a day to see whether a new version exists. Only the latest version number is requested; your entries and settings are never sent. GitHub can see your IP address for this request. The app never updates itself; you install new versions from the download page.
+Settings_CheckNow	Şimdi denetle	Check now
+Update_Available	Yeni sürüm var: {0} (kullandığınız sürüm: {1})	A new version is available: {0} (you have {1})
+Update_Download	İndirme sayfasını aç	Open download page
+Update_Skip	Bu sürümü atla	Skip this version
+Update_UpToDate	En güncel sürümü kullanıyorsunuz ({0}).	You are using the latest version ({0}).
+Update_AskOpen	Yeni sürüm var: {0} (kullandığınız sürüm: {1}).\n\nİndirme sayfası tarayıcıda açılsın mı? Günlükleriniz ve ayarlarınız yeni sürümü kurduğunuzda korunur.	A new version is available: {0} (you have {1}).\n\nOpen the download page in your browser? Your entries and settings are kept when you install the new version.
+Update_Failed	Güncelleme denetlenemedi:\n{0}\n\nİnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.	Could not check for updates:\n{0}\n\nCheck your internet connection and try again later.
+Update_LastChecked	Son denetim: {0}	Last checked: {0}
+Update_NeverChecked	Henüz denetlenmedi	Not checked yet

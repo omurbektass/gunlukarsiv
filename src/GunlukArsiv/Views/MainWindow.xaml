@@ -157,8 +157,10 @@
                 </StackPanel>
             </Grid>
 
+            <!-- Bildirimler -->
+            <StackPanel Grid.Row="1">
             <!-- Yeni gün bildirimi -->
-            <Border x:Name="NewDayBanner" Grid.Row="1" Background="{DynamicResource Brush.BannerBg}" CornerRadius="{StaticResource RadiusLarge}"
+            <Border x:Name="NewDayBanner" Background="{DynamicResource Brush.BannerBg}" CornerRadius="{StaticResource RadiusLarge}"
                     Margin="24,8,24,0" Padding="16,10" HorizontalAlignment="Center" MaxWidth="760"
                     Visibility="{Binding IsNewDayBannerVisible, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel Orientation="Horizontal">
@@ -171,6 +173,26 @@
                             Command="{Binding DismissBannerCommand}" ToolTip="{DynamicResource Tip_Close}" />
                 </StackPanel>
             </Border>
+
+            <!-- Yeni sürüm bildirimi (yalnızca güncelleme denetimi açıksa) -->
+            <Border x:Name="UpdateBanner" Background="{DynamicResource Brush.BannerBg}" CornerRadius="{StaticResource RadiusLarge}"
+                    Margin="24,8,24,0" Padding="16,10" HorizontalAlignment="Center" MaxWidth="760"
+                    AutomationProperties.AutomationId="UpdateBanner"
+                    Visibility="{Binding IsUpdateBannerVisible, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="16" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.AccentText}" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding UpdateBannerText}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" MaxWidth="320" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource Update_Download}" Command="{Binding OpenUpdatePageCommand}"
+                            Margin="14,0,6,0" />
+                    <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Update_Skip}" Command="{Binding SkipUpdateCommand}"
+                            Margin="0,0,6,0" />
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="12" Width="30" Height="30"
+                            Command="{Binding DismissUpdateBannerCommand}" ToolTip="{DynamicResource Tip_Close}"
+                            AutomationProperties.Name="{DynamicResource Tip_Close}" />
+                </StackPanel>
+            </Border>
+            </StackPanel>
 
             <!-- Editör -->
             <Grid x:Name="EditorColumn" Grid.Row="2" MaxWidth="780" Margin="32,0,32,0">

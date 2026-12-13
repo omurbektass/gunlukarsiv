@@ -19,8 +19,11 @@ Bildiriminizde gerçek günlük içeriği paylaşmayın.
   yetkisine sahip herkes (diğer Windows kullanıcıları, yönetici hesapları, çalışan programlar) bu
   dosyaları okuyabilir. Koruma için Windows hesap parolası, disk şifrelemesi (BitLocker vb.) ve
   uygun klasör izinleri kullanılmalıdır.
-- **Ağ erişimi yoktur.** Uygulama hiçbir ağ isteği yapmaz; güncelleme kontrolü, telemetri veya
-  analitik içermez. Ayarlardaki GitHub bağlantısı yalnızca kullanıcı tıklarsa varsayılan tarayıcıda açılır.
+- **Varsayılan olarak ağ erişimi yoktur.** Telemetri veya analitik içermez. Tek ağ isteği isteğe bağlı güncelleme
+  denetimidir: kullanıcı açarsa (veya "Şimdi denetle" derse) `https://api.github.com/repos/omurbektass/gunlukarsiv/releases/latest`
+  adresine gövdesiz bir GET isteği gönderilir. Kullanıcı verisi gönderilmez, hiçbir dosya indirilmez veya çalıştırılmaz;
+  tarayıcıda yalnızca bu projenin `github.com/omurbektass/gunlukarsiv/releases/` sayfaları açılabilir.
+  Ayarlardaki GitHub bağlantısı yalnızca kullanıcı tıklarsa varsayılan tarayıcıda açılır.
 - **Senkronizasyon klasörleri:** Günlük klasörü OneDrive, Dropbox vb. bir klasördeyse dosyalar o
   hizmet tarafından yüklenir; bu, uygulamanın denetimi dışındadır.
 - **Kurulum dosyası imzasızdır.** İndirdiğiniz dosyanın SHA-256 özetini sürüm sayfasındaki `.sha256`

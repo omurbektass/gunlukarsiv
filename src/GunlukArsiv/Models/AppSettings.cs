@@ -39,6 +39,14 @@ public sealed class AppSettings
 
     public bool WindowMaximized { get; set; }
 
+    /// <summary>İsteğe bağlı güncelleme denetimi. Varsayılan olarak kapalıdır (gizlilik).</summary>
+    public bool CheckForUpdates { get; set; }
+
+    public DateTime? LastUpdateCheckUtc { get; set; }
+
+    /// <summary>Kullanıcının "Bu sürümü atla" dediği sürüm (ör. "1.1.0").</summary>
+    public string? SkippedUpdateVersion { get; set; }
+
     /// <summary>Geçersiz veya elle bozulmuş değerleri güvenli aralıklara çeker.</summary>
     public void Normalize()
     {

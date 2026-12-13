@@ -6,7 +6,7 @@ Son çalıştırma: 13 Aralık 2026 — Windows 11 Pro (10.0.26300), .NET SDK 10
 
 | Katman | Komut | Sonuç |
 |---|---|---|
-| Birim testleri (xUnit, 94 test) | `dotnet test GunlukArsiv.sln` | ✅ 94/94 geçti |
+| Birim testleri (xUnit, 120 test) | `dotnet test GunlukArsiv.sln` | ✅ 120/120 geçti |
 | Arayüz duman testi (UI Automation, gerçek uygulama) | `tests/ui-smoke.ps1 -Exe <exe>` | ✅ açık ve koyu temada geçti |
 | Kurulum testi (sessiz, kullanıcı kapsamında) | `tests/installer-test.ps1 -Setup <setup.exe>` | ✅ geçti |
 
@@ -39,6 +39,17 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | Kurulum ve kaldırma | installer-test (kaldırmadan sonra günlükler ve ayarlar duruyor) | ✅ (kullanıcı kapsamında; Program Files yönetici kurulumu elle denenmedi) |
 | Yeni sürüme yükseltme | installer-test (yeniden kurulum; ayarlar, günlükler ve klasör seçimi korunuyor) | ✅ (aynı sürümle) |
 | Yedekleme ve dışa aktarma | ArchiveServiceTests (ZIP içeriği, toplu TXT sırası, taşıma ve içe aktarma çakışmaları) | ✅ (dosya seçme pencereleri elle denenmedi) |
+
+## Güncelleme bildirimi (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl doğrulandı | Durum |
+|---|---|---|
+| Sürüm karşılaştırma, bozuk/ön sürüm yanıtı, ağ hatası, güvenilmeyen bağlantı, istek içeriği | UpdateServiceTests (sahte HTTP, 26 test) | ✅ |
+| Ayar kapalıyken hiç denetim yapılmaz | Gerçek uygulama (0.9.0 olarak derlendi): `LastUpdateCheckUtc` hiç yazılmadı, bildirim yok | ✅ |
+| Eski sürümde bildirim çıkar | Gerçek GitHub'a karşı 0.9.0 derlemesi: "Yeni sürüm var: 1.0.0 (kullandığınız sürüm: 0.9.0)" | ✅ |
+| Güncel sürümde bildirim çıkmaz | Gerçek GitHub'a karşı 1.0.0 derlemesi | ✅ |
+| "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
+| "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
 ## Performans ölçümü
 

@@ -182,6 +182,17 @@
                             <TextBlock Grid.Row="3" Grid.Column="1" Text="{DynamicResource Settings_ShortcutsText}" FontSize="13" TextWrapping="Wrap" />
                         </Grid>
 
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Updates}" Margin="0,18,0,6" FontWeight="SemiBold" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_CheckUpdates}"
+                                  IsChecked="{Binding Settings.CheckForUpdates}" AutomationProperties.AutomationId="CheckUpdatesToggle" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_CheckUpdatesHint}" Margin="0,8,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_CheckNow}"
+                                    Command="{Binding CheckUpdatesNowCommand}" AutomationProperties.AutomationId="CheckUpdatesNow" />
+                            <TextBlock Text="{Binding Settings.LastUpdateCheckText}" Foreground="{DynamicResource Brush.FgSecondary}"
+                                       FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+
                         <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_About}" Margin="0,18,0,4" FontWeight="SemiBold" />
                         <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_AboutText}" />
                     </StackPanel>

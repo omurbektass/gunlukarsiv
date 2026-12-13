@@ -70,7 +70,7 @@
     <sys:String x:Key="Settings_Backup">Create ZIP backup</sys:String>
     <sys:String x:Key="Settings_BackupHint">Backs up all entries with their folder structure into a single ZIP file.</sys:String>
     <sys:String x:Key="Settings_Privacy">Privacy</sys:String>
-    <sys:String x:Key="Settings_PrivacyText">Your entries are stored only on this computer as standard, unencrypted TXT files. Other users and programs with access to this folder can read them. GunlukArsiv never connects to the internet and contains no ads, telemetry or analytics.</sys:String>
+    <sys:String x:Key="Settings_PrivacyText">Your entries are stored only on this computer as standard, unencrypted TXT files. Other users and programs with access to this folder can read them. GunlukArsiv contains no ads, telemetry or analytics, and never connects to the internet unless you turn on update checks.</sys:String>
     <sys:String x:Key="Settings_General">General</sys:String>
     <sys:String x:Key="Settings_Language">Language</sys:String>
     <sys:String x:Key="Settings_Version">Version</sys:String>
@@ -102,4 +102,16 @@
     <sys:String x:Key="Backup_FileName">GunlukArsiv-Backup</sys:String>
     <sys:String x:Key="Backup_Done">{0} entries backed up:\n{1}</sys:String>
     <sys:String x:Key="AlreadyRunning">GunlukArsiv is already running.</sys:String>
+    <sys:String x:Key="Settings_Updates">Updates</sys:String>
+    <sys:String x:Key="Settings_CheckUpdates">Check for new versions automatically</sys:String>
+    <sys:String x:Key="Settings_CheckUpdatesHint">When on, the app contacts GitHub at most once a day to see whether a new version exists. Only the latest version number is requested; your entries and settings are never sent. GitHub can see your IP address for this request. The app never updates itself; you install new versions from the download page.</sys:String>
+    <sys:String x:Key="Settings_CheckNow">Check now</sys:String>
+    <sys:String x:Key="Update_Available">A new version is available: {0} (you have {1})</sys:String>
+    <sys:String x:Key="Update_Download">Open download page</sys:String>
+    <sys:String x:Key="Update_Skip">Skip this version</sys:String>
+    <sys:String x:Key="Update_UpToDate">You are using the latest version ({0}).</sys:String>
+    <sys:String x:Key="Update_AskOpen">A new version is available: {0} (you have {1}).\n\nOpen the download page in your browser? Your entries and settings are kept when you install the new version.</sys:String>
+    <sys:String x:Key="Update_Failed">Could not check for updates:\n{0}\n\nCheck your internet connection and try again later.</sys:String>
+    <sys:String x:Key="Update_LastChecked">Last checked: {0}</sys:String>
+    <sys:String x:Key="Update_NeverChecked">Not checked yet</sys:String>
 </ResourceDictionary>

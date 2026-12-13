@@ -15,7 +15,8 @@
 
 ## Why GunlukArsiv?
 
-- **No account, no subscription, no ads, no internet.** No telemetry or analytics.
+- **No account, no subscription, no ads.** No telemetry or analytics. Never goes online by default.
+- **Optional update notification.** Turn it on in Settings to be told when a new version is out (off by default).
 - **Open and write.** The app opens today's entry; no button to press.
 - **Built not to lose data.** Atomic autosave 750 ms after you stop typing.
 - **No lock-in.** Entries are standard, unencrypted UTF-8 TXT files that survive uninstalling the app.
@@ -36,14 +37,14 @@ Shortcuts: Ctrl+S save · Ctrl+F search · Ctrl+B sidebar · Ctrl+T today · Ctr
 
 ## Installation
 
-1. Download `GunlukArsiv-Setup-v1.0.0.exe` from [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases).
+1. Download `GunlukArsiv-Setup-v1.1.0.exe` from [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases).
 2. Run it. The wizard asks for the license, the app location (default `C:\Program Files\GunlukArsiv`) and the **journal location**.
 3. Optionally create a desktop shortcut. A Start menu shortcut is always added.
 
 - No separate .NET installation is needed (self-contained build). Requires 64-bit Windows 10 or 11.
 - The installer is not code-signed, so SmartScreen may warn you ("More info → Run anyway"). A `.sha256` checksum is published with each release.
 - Uninstall from Settings → Apps. **Your entries and settings are never deleted.** Upgrades keep them too.
-- Silent install: `GunlukArsiv-Setup-v1.0.0.exe /VERYSILENT /JOURNALDIR="D:\Journal"`
+- Silent install: `GunlukArsiv-Setup-v1.1.0.exe /VERYSILENT /JOURNALDIR="D:\Journal"`
 
 ## Where are entries stored?
 
@@ -52,7 +53,13 @@ By default under your real Documents folder (resolved through the Windows Known 
 
 ## Privacy
 
-GunlukArsiv never opens a network connection. The GitHub link in Settings opens in your browser only if you click it.
+By default GunlukArsiv never opens a network connection. The GitHub link in Settings opens in your browser only if you click it.
+
+**Update checks (optional, off by default).** If you turn them on in Settings → General → Updates, the app asks
+`api.github.com` for the latest version number at most once a day. Your entries, settings or any identifiers are never sent,
+but as with any internet request GitHub can see your IP address. If a new version exists a notice appears at the top;
+the app never updates itself, it opens the download page in your browser. Your entries and settings are kept when you
+install the new version. "Check now" performs a one-off check even when the setting is off.
 
 > ⚠️ **Important:** entries are **unencrypted** TXT files. Other users and programs with access to the folder can read them. Protect your Windows account, consider disk encryption (e.g. BitLocker), and note that putting the folder inside a sync folder such as OneDrive uploads your entries to that service.
 
@@ -64,7 +71,7 @@ Requirements: Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download
 dotnet build GunlukArsiv.sln -c Release
 dotnet test GunlukArsiv.sln -c Release
 dotnet run --project src/GunlukArsiv
-powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.1.0
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/TESTING.md](docs/TESTING.md) (Turkish).

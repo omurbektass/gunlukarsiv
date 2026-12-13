@@ -61,6 +61,19 @@ Harici NuGet paketi yoktur. MVVM için küçük `ObservableObject` ve `RelayComm
 
 Sorgu kelimelere ayrılır; her kelime ya tarih etiketinde (ISO, `gg.aa.yyyy`, Türkçe ve İngilizce ay/gün adları) ya da içerikte geçmelidir. Tırnak içindeki ifade tam kelime olarak aranır. Karşılaştırma arayüz kültürüyle büyük/küçük harf duyarsızdır (Türkçede `i/İ`, `ı/I` doğru eşleşir). Arama `Task.Run` üzerinde, 250 ms gecikmeli ve iptal edilebilir çalışır; dosya içerikleri son değiştirilme zamanı + boyutla önbelleklenir. Editör performansını etkilemez.
 
+## Güncelleme denetimi
+
+`UpdateService` uygulamadaki tek ağ kodudur ve yalnızca `CheckForUpdates` ayarı açıksa (varsayılan kapalı) ya da kullanıcı
+"Şimdi denetle" dediğinde çalışır.
+
+- İstek: `GET api.github.com/repos/omurbektass/gunlukarsiv/releases/latest`, gövdesiz, genel `User-Agent: GunlukArsiv-UpdateCheck/1`, 10 sn zaman aşımı.
+- Otomatik denetim açılışta, son başarılı denetimden 24 saat geçtiyse yapılır; ağ hatası sessizce geçilir.
+- Etiket (`v1.2.3`) sürüme çevrilir; taslak ve ön sürümler yok sayılır. Yalnızca daha yeni bir sürüm bildirilir.
+- Bildirimdeki bağlantı yalnızca `https://github.com/omurbektass/gunlukarsiv/releases/...` ise kullanılır; değilse proje Releases sayfası açılır.
+- Uygulama kendini güncellemez, dosya indirmez veya çalıştırmaz: imzasız bir kurulum dosyasını sessizce çalıştırmak güvenlik riskidir.
+  Kullanıcı yeni kurulumu çalıştırdığında Inno Setup aynı `AppId` ile yükseltme yapar; günlükler ve ayarlar korunur.
+- "Bu sürümü atla" sürüm numarasını `SkippedUpdateVersion` olarak saklar; daha yeni bir sürüm çıkınca bildirim yeniden gelir.
+
 ## Performans
 
 - `PublishReadyToRun` ile önceden derlenmiş, self-contained yayın.

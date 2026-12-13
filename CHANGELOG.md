@@ -1,8 +1,15 @@
-# Değişiklik Günlüğü
+﻿# Değişiklik Günlüğü
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır; sürümleme [SemVer](https://semver.org/lang/tr/) kurallarına uyar.
 
 ## [Yayımlanmamış]
+
+## [1.1.0] - 2026-12-13
+
+### Eklendi
+- İsteğe bağlı güncelleme bildirimi (Ayarlar → Genel → Güncellemeler). Varsayılan olarak kapalıdır. Açıkken günde en fazla
+  bir kez GitHub'daki son sürüm numarasına bakar; yeni sürüm varsa indirme sayfasını açmayı veya sürümü atlamayı önerir.
+  "Şimdi denetle" düğmesi tek seferlik denetim yapar. Uygulama kendini güncellemez.
 
 ## [1.0.0] - 2026-12-13
 

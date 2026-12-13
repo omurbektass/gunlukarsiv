@@ -30,6 +30,36 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string GitHubUrl => AppInfo.GitHubUrl;
 
+    /// <summary>Ayar açıldığında hemen bir denetim yapılabilmesi için.</summary>
+    public event EventHandler? CheckForUpdatesEnabled;
+
+    /// <summary>İsteğe bağlı güncelleme denetimi (varsayılan kapalı).</summary>
+    public bool CheckForUpdates
+    {
+        get => _settings.CheckForUpdates;
+        set
+        {
+            if (_settings.CheckForUpdates == value)
+            {
+                return;
+            }
+
+            _settings.CheckForUpdates = value;
+            OnPropertyChanged();
+            _scheduleSave();
+            if (value)
+            {
+                CheckForUpdatesEnabled?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public string LastUpdateCheckText => _settings.LastUpdateCheckUtc is DateTime last
+        ? Loc.F("Update_LastChecked", last.ToLocalTime().ToString("g", Loc.Culture))
+        : Loc.T("Update_NeverChecked");
+
+    internal void RefreshUpdateInfo() => OnPropertyChanged(nameof(LastUpdateCheckText));
+
     public AppTheme Theme
     {
         get => _settings.Theme;

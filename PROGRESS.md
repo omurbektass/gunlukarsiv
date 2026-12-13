@@ -19,6 +19,10 @@ Son güncelleme: 13 Aralık 2026
 - [x] 13. README (TR/EN), CONTRIBUTING, SECURITY, CHANGELOG, mimari ve test belgeleri
 - [x] 14. GitHub Actions: derleme/test ve etiketle sürüm yayımlama
 
+## 1.1.0
+
+- [x] İsteğe bağlı güncelleme bildirimi (varsayılan kapalı, günde en fazla bir denetim, "Bu sürümü atla", "Şimdi denetle"). 26 yeni birim testi; gerçek GitHub'a karşı 0.9.0 ve 1.0.0 derlemeleriyle denendi.
+
 ## Bulunan ve düzeltilen hatalar
 
 - Kurulumun `[INI]` bölümü `defaults.ini` dosyasını ANSI yazdığından Türkçe karakterli kullanıcı yolları bozuluyordu → dosya UTF-8 yazılıyor, uygulama kodlamayı algılıyor.

@@ -15,7 +15,8 @@
 
 ## Neden GunlukArsiv?
 
-- **Hesap yok, abonelik yok, reklam yok, internet yok.** Telemetri veya analitik içermez.
+- **Hesap yok, abonelik yok, reklam yok.** Telemetri veya analitik içermez. Varsayılan olarak internete hiç bağlanmaz.
+- **İsteğe bağlı güncelleme bildirimi.** Ayarlardan açarsanız yeni sürüm çıktığında haber verir (varsayılan kapalı).
 - **Açar açmaz yazın.** Uygulama bugünün günlüğüyle açılır; hiçbir düğmeye basmanız gerekmez.
 - **Veri kaybına karşı tasarlandı.** Yazmayı bıraktıktan 750 ms sonra otomatik, atomik kayıt.
 - **Kilitlenme yok.** Günlükler standart, şifrelenmemiş UTF-8 TXT dosyalarıdır; uygulamayı kaldırsanız da dosyalarınız kalır.
@@ -52,7 +53,7 @@
 
 ## Kurulum
 
-1. [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases) sayfasından `GunlukArsiv-Setup-v1.0.0.exe` dosyasını indirin.
+1. [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases) sayfasından `GunlukArsiv-Setup-v1.1.0.exe` dosyasını indirin.
 2. Çalıştırın; kurulum sihirbazı sırasıyla lisansı, uygulama konumunu (varsayılan `C:\Program Files\GunlukArsiv`) ve **günlüklerin kayıt konumunu** sorar.
 3. İsterseniz masaüstü kısayolu oluşturun. Başlat menüsü kısayolu otomatik eklenir.
 
@@ -61,7 +62,7 @@
 - Kurulum dosyası imzasız olduğu için Windows SmartScreen uyarı gösterebilir (“Ek bilgi → Yine de çalıştır”). Her sürümle birlikte `.sha256` özeti yayımlanır.
 - **Kaldırma:** Ayarlar → Uygulamalar üzerinden standart şekilde kaldırılır. **Günlükleriniz ve ayarlarınız silinmez.**
 - **Yükseltme:** Yeni sürümü aynı şekilde kurun; günlükler ve ayarlar korunur.
-- Sessiz kurulum (BT yöneticileri için): `GunlukArsiv-Setup-v1.0.0.exe /VERYSILENT /JOURNALDIR="D:\Gunlukler"`
+- Sessiz kurulum (BT yöneticileri için): `GunlukArsiv-Setup-v1.1.0.exe /VERYSILENT /JOURNALDIR="D:\Gunlukler"`
 
 ## Günlükler nerede saklanır?
 
@@ -86,8 +87,14 @@ Belgeler\GunlukArsiv\Gunlukler\
 
 ## Gizlilik
 
-GunlukArsiv hiçbir ağ bağlantısı kurmaz. Reklam, telemetri, analitik, hesap veya bulut sunucusu yoktur.
+GunlukArsiv varsayılan olarak hiçbir ağ bağlantısı kurmaz. Reklam, telemetri, analitik, hesap veya bulut sunucusu yoktur.
 Ayarlardaki GitHub bağlantısı yalnızca siz tıklarsanız tarayıcınızda açılır.
+
+**Güncelleme denetimi (isteğe bağlı, varsayılan kapalı).** Ayarlar → Genel → Güncellemeler bölümünden açarsanız uygulama
+günde en fazla bir kez `api.github.com` adresinden yalnızca son sürüm numarasını ister. Günlükleriniz, ayarlarınız veya
+herhangi bir kimlik bilgisi gönderilmez; ancak her internet isteğinde olduğu gibi GitHub IP adresinizi görebilir.
+Yeni sürüm varsa üstte bir bildirim çıkar; uygulama kendini güncellemez, indirme sayfasını tarayıcıda açar.
+Yeni sürümü kurduğunuzda günlükleriniz ve ayarlarınız korunur. "Şimdi denetle" düğmesi ayar kapalıyken de tek seferlik denetim yapar.
 
 > ⚠️ **Önemli:** Günlükler **şifrelenmemiş** TXT dosyalarıdır. Bilgisayarınızda bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. Gerekirse Windows hesabınızı parola ile koruyun, BitLocker gibi disk şifrelemesi kullanın veya günlük klasörünü korumalı bir konuma taşıyın. Günlük klasörünü OneDrive gibi bir senkronizasyon klasörüne koyarsanız dosyalar o hizmete yüklenir.
 
@@ -106,10 +113,10 @@ dotnet run --project src/GunlukArsiv
 Kurulum dosyasını üretmek için:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.1.0
 ```
 
-Çıktı: `artifacts\installer\GunlukArsiv-Setup-v1.0.0.exe`. Ayrıntılar için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ve [docs/TESTING.md](docs/TESTING.md).
+Çıktı: `artifacts\installer\GunlukArsiv-Setup-v1.1.0.exe`. Ayrıntılar için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ve [docs/TESTING.md](docs/TESTING.md).
 
 ## Katkıda bulunma
 

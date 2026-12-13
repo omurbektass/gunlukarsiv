@@ -45,6 +45,8 @@ public sealed class MainViewModel : ObservableObject
     private bool _isFocusMode;
     private bool _isSettingsOpen;
     private bool _isNewDayBannerVisible;
+    private UpdateInfo? _availableUpdate;
+    private bool _isCheckingUpdate;
     private string _searchQuery = string.Empty;
     private bool _isSearchActive;
     private int _wordCount;
@@ -89,6 +91,28 @@ public sealed class MainViewModel : ObservableObject
         BackupCommand = new AsyncRelayCommand(BackupAsync);
         OpenGitHubCommand = new RelayCommand(() => OpenExternal(AppInfo.GitHubUrl));
         ShowLicenseCommand = new RelayCommand(() => LicenseRequested?.Invoke(this, EventArgs.Empty));
+        CheckUpdatesNowCommand = new AsyncRelayCommand(() => CheckForUpdatesAsync(userInitiated: true), () => !_isCheckingUpdate);
+        OpenUpdatePageCommand = new RelayCommand(() =>
+        {
+            if (_availableUpdate is { } update)
+            {
+                OpenExternal(update.PageUrl);
+            }
+
+            AvailableUpdate = null;
+        });
+        SkipUpdateCommand = new RelayCommand(() =>
+        {
+            if (_availableUpdate is { } update)
+            {
+                _settings.SkippedUpdateVersion = UpdateService.Display(update.Version);
+                ScheduleSettingsSave();
+            }
+
+            AvailableUpdate = null;
+        });
+        DismissUpdateBannerCommand = new RelayCommand(() => AvailableUpdate = null);
+        Settings.CheckForUpdatesEnabled += async (_, _) => await CheckForUpdatesAsync(userInitiated: false);
 
         Loc.LanguageChanged += (_, _) => OnLanguageChanged();
         SystemEvents.TimeChanged += OnSystemClockEvent;
@@ -103,6 +127,34 @@ public sealed class MainViewModel : ObservableObject
     public event EventHandler? LicenseRequested;
 
     public SettingsViewModel Settings { get; }
+
+    public ICommand CheckUpdatesNowCommand { get; }
+
+    public ICommand OpenUpdatePageCommand { get; }
+
+    public ICommand SkipUpdateCommand { get; }
+
+    public ICommand DismissUpdateBannerCommand { get; }
+
+    /// <summary>Otomatik denetimde bulunan ve kullanıcının henüz kapatmadığı yeni sürüm.</summary>
+    public UpdateInfo? AvailableUpdate
+    {
+        get => _availableUpdate;
+        private set
+        {
+            if (SetProperty(ref _availableUpdate, value))
+            {
+                OnPropertyChanged(nameof(IsUpdateBannerVisible));
+                OnPropertyChanged(nameof(UpdateBannerText));
+            }
+        }
+    }
+
+    public bool IsUpdateBannerVisible => _availableUpdate is not null;
+
+    public string UpdateBannerText => _availableUpdate is { } update
+        ? Loc.F("Update_Available", UpdateService.Display(update.Version), AppInfo.Version)
+        : string.Empty;
 
     public ICommand SaveCommand { get; }
 
@@ -376,6 +428,11 @@ public sealed class MainViewModel : ObservableObject
         await ReloadEntriesAsync();
         await OpenEntryAsync(_dayWatcher.Today, force: true);
         _dayTimer.Start();
+        if (UpdateService.ShouldAutoCheck(_settings, DateTime.UtcNow))
+        {
+            _ = CheckForUpdatesAsync(userInitiated: false);
+        }
+
         return true;
     }
 
@@ -717,6 +774,8 @@ public sealed class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(HeaderTitle));
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(UpdateBannerText));
+        Settings.RefreshUpdateInfo();
         OnPropertyChanged(nameof(WordCountText));
         OnPropertyChanged(nameof(CharCountText));
         OnPropertyChanged(nameof(SearchSummary));
@@ -1071,6 +1130,67 @@ public sealed class MainViewModel : ObservableObject
     {
         var shown = paths.Take(10).Select(p => "• " + p);
         return string.Join("\n", shown) + (paths.Count > 10 ? $"\n… (+{paths.Count - 10})" : string.Empty);
+    }
+
+    // ------------------------------------------------------------------ Güncelleme denetimi
+
+    /// <summary>
+    /// GitHub'daki son sürümü denetler. Otomatik denetimde yalnızca yeni sürüm varsa (ve atlanmadıysa) bildirim çubuğu gösterilir,
+    /// hatalar sessizce geçilir. Kullanıcı "Şimdi denetle" dediğinde her sonuç bir pencereyle bildirilir.
+    /// </summary>
+    private async Task CheckForUpdatesAsync(bool userInitiated)
+    {
+        if (_isCheckingUpdate || (!userInitiated && !_settings.CheckForUpdates))
+        {
+            return;
+        }
+
+        _isCheckingUpdate = true;
+        CommandManager.InvalidateRequerySuggested();
+        UpdateCheckResult result;
+        try
+        {
+            using var service = new UpdateService();
+            result = await service.CheckAsync(UpdateService.ParseCurrent(AppInfo.Version));
+        }
+        finally
+        {
+            _isCheckingUpdate = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        if (result.Status != UpdateCheckStatus.Failed)
+        {
+            _settings.LastUpdateCheckUtc = DateTime.UtcNow;
+            ScheduleSettingsSave();
+            Settings.RefreshUpdateInfo();
+        }
+
+        var current = AppInfo.Version;
+        switch (result.Status)
+        {
+            case UpdateCheckStatus.UpdateAvailable when userInitiated:
+                AvailableUpdate = null;
+                if (Dialogs.AskYesNo(Loc.F("Update_AskOpen", UpdateService.Display(result.Update!.Version), current)))
+                {
+                    OpenExternal(result.Update.PageUrl);
+                }
+
+                break;
+            case UpdateCheckStatus.UpdateAvailable:
+                if (!string.Equals(_settings.SkippedUpdateVersion, UpdateService.Display(result.Update!.Version), StringComparison.Ordinal))
+                {
+                    AvailableUpdate = result.Update;
+                }
+
+                break;
+            case UpdateCheckStatus.UpToDate when userInitiated:
+                Dialogs.Info(Loc.F("Update_UpToDate", current));
+                break;
+            case UpdateCheckStatus.Failed when userInitiated:
+                Dialogs.Error(Loc.F("Update_Failed", result.Error ?? string.Empty));
+                break;
+        }
     }
 
     private static void OpenExternal(string url)

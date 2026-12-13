@@ -70,7 +70,7 @@
     <sys:String x:Key="Settings_Backup">ZIP yedeği oluştur</sys:String>
     <sys:String x:Key="Settings_BackupHint">Tüm günlükleri klasör yapısıyla birlikte tek bir ZIP dosyasına yedekler.</sys:String>
     <sys:String x:Key="Settings_Privacy">Gizlilik</sys:String>
-    <sys:String x:Key="Settings_PrivacyText">Günlükleriniz yalnızca bu bilgisayarda, şifrelenmemiş standart TXT dosyaları olarak saklanır. Bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. GunlukArsiv internete bağlanmaz; reklam, telemetri veya analitik içermez.</sys:String>
+    <sys:String x:Key="Settings_PrivacyText">Günlükleriniz yalnızca bu bilgisayarda, şifrelenmemiş standart TXT dosyaları olarak saklanır. Bu klasöre erişim yetkisi olan diğer kullanıcılar ve programlar dosyalarınızı okuyabilir. GunlukArsiv reklam, telemetri veya analitik içermez; güncelleme denetimini açmadığınız sürece internete hiç bağlanmaz.</sys:String>
     <sys:String x:Key="Settings_General">Genel</sys:String>
     <sys:String x:Key="Settings_Language">Dil</sys:String>
     <sys:String x:Key="Settings_Version">Sürüm</sys:String>
@@ -102,4 +102,16 @@
     <sys:String x:Key="Backup_FileName">GunlukArsiv-Yedek</sys:String>
     <sys:String x:Key="Backup_Done">{0} günlük yedeklendi:\n{1}</sys:String>
     <sys:String x:Key="AlreadyRunning">GunlukArsiv zaten çalışıyor.</sys:String>
+    <sys:String x:Key="Settings_Updates">Güncellemeler</sys:String>
+    <sys:String x:Key="Settings_CheckUpdates">Yeni sürümleri otomatik denetle</sys:String>
+    <sys:String x:Key="Settings_CheckUpdatesHint">Açıkken uygulama günde en fazla bir kez GitHub'a bağlanıp yeni sürüm olup olmadığına bakar. Yalnızca son sürüm numarası istenir; günlükleriniz ve ayarlarınız asla gönderilmez. GitHub bu istekte IP adresinizi görebilir. Uygulama kendini güncellemez; yeni sürümü indirme sayfasından siz kurarsınız.</sys:String>
+    <sys:String x:Key="Settings_CheckNow">Şimdi denetle</sys:String>
+    <sys:String x:Key="Update_Available">Yeni sürüm var: {0} (kullandığınız sürüm: {1})</sys:String>
+    <sys:String x:Key="Update_Download">İndirme sayfasını aç</sys:String>
+    <sys:String x:Key="Update_Skip">Bu sürümü atla</sys:String>
+    <sys:String x:Key="Update_UpToDate">En güncel sürümü kullanıyorsunuz ({0}).</sys:String>
+    <sys:String x:Key="Update_AskOpen">Yeni sürüm var: {0} (kullandığınız sürüm: {1}).\n\nİndirme sayfası tarayıcıda açılsın mı? Günlükleriniz ve ayarlarınız yeni sürümü kurduğunuzda korunur.</sys:String>
+    <sys:String x:Key="Update_Failed">Güncelleme denetlenemedi:\n{0}\n\nİnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.</sys:String>
+    <sys:String x:Key="Update_LastChecked">Son denetim: {0}</sys:String>
+    <sys:String x:Key="Update_NeverChecked">Henüz denetlenmedi</sys:String>
 </ResourceDictionary>
