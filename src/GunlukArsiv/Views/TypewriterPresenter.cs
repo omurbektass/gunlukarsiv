@@ -230,7 +230,8 @@ internal sealed class TypewriterPresenter
 
     private static LinearGradientBrush CreateFog()
     {
-        var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+        // Kesin koordinat: oransal eşleme, büyütülüp ötelenmiş içeriğin sınırlarına göre hesaplanır ve sisi kaydırır.
+        var brush = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
         foreach (var (offset, _) in TypewriterCamera.FogStops(0, 1))
         {
             brush.GradientStops.Add(new GradientStop(Colors.Black, offset));
@@ -246,6 +247,7 @@ internal sealed class TypewriterPresenter
             return;
         }
 
+        _fog.EndPoint = new Point(0, Math.Max(1, _viewport.ActualHeight));
         var stops = TypewriterCamera.FogStops(lineHeight * TypewriterCamera.Zoom, _viewport.ActualHeight);
         for (var i = 0; i < stops.Count && i < _fog.GradientStops.Count; i++)
         {
