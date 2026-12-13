@@ -44,7 +44,22 @@ public static class TypingSoundBank
     ];
 
     public static IReadOnlyDictionary<TypingSoundKind, float[][]> Load(string profile) =>
-        s_cache.GetOrAdd(TypingSoundProfiles.Normalize(profile), p => new Lazy<IReadOnlyDictionary<TypingSoundKind, float[][]>>(() => ReadProfile(p))).Value;
+        GetOrRead(s_cache, TypingSoundProfiles.Normalize(profile), ReadProfile);
+
+    /// <summary>Her anahtarı bir kez okur. Okuma başarısız olursa kayıt silinir: sonraki istek yeniden dener.</summary>
+    internal static T GetOrRead<T>(ConcurrentDictionary<string, Lazy<T>> cache, string key, Func<string, T> read)
+    {
+        var entry = cache.GetOrAdd(key, k => new Lazy<T>(() => read(k)));
+        try
+        {
+            return entry.Value;
+        }
+        catch
+        {
+            cache.TryRemove(new KeyValuePair<string, Lazy<T>>(key, entry)); // yalnızca bu başarısız kaydı sil
+            throw;
+        }
+    }
 
     /// <summary>En yüksek 50 ms penceresinin RMS düzeyi (dBFS): profiller arası düzey eşitliğini denetlemek için.</summary>
     public static double Loudness(float[] samples)

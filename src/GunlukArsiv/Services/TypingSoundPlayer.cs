@@ -45,7 +45,9 @@ public sealed class TypingSoundPlayer : IDisposable
 
     public static TypingSoundPlayer Shared { get; } = new();
 
-    public bool IsOpen
+    // IsOpen ve ActiveVoices yalnızca testler içindir: Open sesleri yüklerken kilidi tuttuğu için arayüzden
+    // okunmamalı (arayüz iş parçacığı beklerdi).
+    internal bool IsOpen
     {
         get
         {
@@ -56,7 +58,7 @@ public sealed class TypingSoundPlayer : IDisposable
         }
     }
 
-    public int ActiveVoices
+    internal int ActiveVoices
     {
         get
         {
