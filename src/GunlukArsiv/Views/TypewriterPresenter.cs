@@ -7,12 +7,13 @@ using GunlukArsiv.Helpers;
 namespace GunlukArsiv.Views;
 
 /// <summary>
-/// Daktilo modunun görsel tarafı. Yazı alanının metnine, imlecine ve seçimine dokunmaz; yalnızca
-/// görüntü dönüşümü (yakınlaşma + kaydırma), iç kaydırma konumu, sis maskesi ve çevre soluklaşması uygular.
+/// Daktilo modunun görsel tarafı. Yazı alanının metnine, imlecine ve seçimine dokunmaz; yalnızca görüntü dönüşümü
+/// (yakınlaşma + öteleme), iç kaydırma konumu ve menülerin gizlenmesini uygular. Yazılar silikleşmez.
 /// </summary>
 internal sealed class TypewriterPresenter
 {
-    private const double DimmedOpacity = 0.35;
+    /// <summary>Büyütülmüş görüntünün pencere kenarlarına bırakacağı boşluk.</summary>
+    private const double EdgeMargin = 40;
 
     /// <summary>İç ScrollViewer'ın dikey konumunu animasyonla sürmek için kullanılan ekli özellik.</summary>
     private static readonly DependencyProperty AnimatedVerticalOffsetProperty = DependencyProperty.RegisterAttached(
@@ -22,11 +23,10 @@ internal sealed class TypewriterPresenter
     private static bool s_releasingScroll;
 
     private readonly TextBox _editor;
-    private readonly FrameworkElement _viewport;
-    private readonly IReadOnlyList<UIElement> _dimmed;
+    private readonly FrameworkElement _area;
+    private readonly IReadOnlyList<UIElement> _hidden;
     private readonly ScaleTransform _scale = new();
     private readonly TranslateTransform _translate = new();
-    private LinearGradientBrush? _fog;
     private ScrollViewer? _scrollViewer;
     private double _targetX = double.NaN;
     private double _targetY = double.NaN;
@@ -34,20 +34,21 @@ internal sealed class TypewriterPresenter
     private bool _entering;
     private int _generation;
 
-    private readonly bool? _animationsEnabled;
-
-    /// <param name="animationsEnabled">Testler için; verilmezse Windows'un animasyon ayarı kullanılır.</param>
-    public TypewriterPresenter(TextBox editor, FrameworkElement viewport, IReadOnlyList<UIElement> dimmed, bool? animationsEnabled = null)
+    /// <param name="editor">Yazı alanı.</param>
+    /// <param name="area">Büyütülmüş görüntünün sığması gereken alan (pencerenin içeriği).</param>
+    /// <param name="hidden">Yazarken gizlenecek menüler.</param>
+    public TypewriterPresenter(TextBox editor, FrameworkElement area, IReadOnlyList<UIElement> hidden)
     {
-        _animationsEnabled = animationsEnabled;
         _editor = editor;
-        _viewport = viewport;
-        _dimmed = dimmed;
+        _area = area;
+        _hidden = hidden;
     }
 
     public bool IsActive { get; private set; }
 
-    private bool AnimationsEnabled => _animationsEnabled ?? SystemParameters.ClientAreaAnimation;
+    private static IEasingFunction SmoothInOut => new SineEase { EasingMode = EasingMode.EaseInOut };
+
+    private static IEasingFunction SmoothOut => new CubicEase { EasingMode = EasingMode.EaseOut };
 
     public void Enter()
     {
@@ -60,28 +61,29 @@ internal sealed class TypewriterPresenter
         _generation++;
         _scrollViewer ??= _editor.Template?.FindName("PART_ContentHost", _editor) as ScrollViewer;
 
-        var duration = TypewriterCamera.Scaled(TypewriterCamera.EnterDuration, AnimationsEnabled);
-        var group = new TransformGroup();
-        group.Children.Add(_scale);
-        group.Children.Add(_translate);
-        _scale.ScaleX = _scale.ScaleY = 1;
-        _translate.X = _translate.Y = 0;
-        _scale.CenterX = 0;
+        if (_editor.RenderTransform is not TransformGroup)
+        {
+            // Çıkış animasyonu yarıda kesildiyse mevcut dönüşümden devam edilir (sıçrama olmaz).
+            var group = new TransformGroup();
+            group.Children.Add(_scale);
+            group.Children.Add(_translate);
+            _scale.ScaleX = _scale.ScaleY = 1;
+            _translate.X = _translate.Y = 0;
+            _editor.RenderTransform = group;
+        }
+
+        _scale.CenterX = _editor.ActualWidth / 2;
         _scale.CenterY = _editor.ActualHeight * TypewriterCamera.AnchorRatio;
-        _editor.RenderTransform = group;
         _targetX = _targetY = _targetScroll = double.NaN;
 
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        _scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(TypewriterCamera.Zoom, duration) { EasingFunction = ease });
-        _scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(TypewriterCamera.Zoom, duration) { EasingFunction = ease });
+        var duration = TypewriterCamera.EnterDuration;
+        _scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(TypewriterCamera.Zoom, duration) { EasingFunction = SmoothInOut });
+        _scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(TypewriterCamera.Zoom, duration) { EasingFunction = SmoothInOut });
 
-        _fog = CreateFog();
-        _viewport.OpacityMask = _fog;
-        AnimateFog(toTarget: true, duration);
-
-        foreach (var element in _dimmed)
+        foreach (var element in _hidden)
         {
-            element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(DimmedOpacity, duration) { EasingFunction = ease });
+            element.IsHitTestVisible = false;
+            element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, duration * 0.7) { EasingFunction = SmoothInOut });
         }
 
         _entering = true;
@@ -89,7 +91,7 @@ internal sealed class TypewriterPresenter
         _entering = false;
     }
 
-    /// <summary>Kamerayı imlecin yeni konumuna kaydırır (yalnızca etkinken).</summary>
+    /// <summary>Kamerayı imlecin yeni konumuna götürür (yalnızca etkinken).</summary>
     public void Follow()
     {
         if (!IsActive || _editor.ActualHeight <= 0 || _editor.ActualWidth <= 0)
@@ -98,7 +100,7 @@ internal sealed class TypewriterPresenter
         }
 
         var caret = _editor.GetRectFromCharacterIndex(_editor.CaretIndex);
-        if (caret.IsEmpty || double.IsNaN(caret.Top) || double.IsInfinity(caret.Top))
+        if (caret.IsEmpty || !double.IsFinite(caret.Top) || !double.IsFinite(caret.Left))
         {
             return;
         }
@@ -109,18 +111,19 @@ internal sealed class TypewriterPresenter
         var caretDocTop = caret.Top + currentScroll;
         var maxScroll = _scrollViewer?.ScrollableHeight ?? 0;
 
+        var origin = _editor.TranslatePoint(new Point(0, 0), _area);
+        var availableLeft = -origin.X + EdgeMargin;
+        var availableRight = _area.ActualWidth - origin.X - EdgeMargin;
+
         var scroll = _scrollViewer is null ? 0 : TypewriterCamera.VerticalScrollOffset(caretDocTop, height, maxScroll);
-        var x = -TypewriterCamera.HorizontalOffset(caret.Left, width, width, TypewriterCamera.Zoom);
+        var x = TypewriterCamera.HorizontalShift(caret.Left, width, TypewriterCamera.Zoom, availableLeft, availableRight);
         var y = TypewriterCamera.VerticalCompensation(caretDocTop, height, scroll, TypewriterCamera.Zoom);
 
+        _scale.CenterX = width / 2;
         _scale.CenterY = height * TypewriterCamera.AnchorRatio;
-        UpdateFogStops(caret.Height);
 
-        var duration = TypewriterCamera.Scaled(
-            _entering ? TypewriterCamera.EnterDuration : TypewriterCamera.FollowDuration, AnimationsEnabled);
-        IEasingFunction ease = _entering
-            ? new CubicEase { EasingMode = EasingMode.EaseInOut }
-            : new QuadraticEase { EasingMode = EasingMode.EaseOut };
+        var duration = _entering ? TypewriterCamera.EnterDuration : TypewriterCamera.FollowDuration;
+        var ease = _entering ? SmoothInOut : SmoothOut;
 
         if (!Near(x, _targetX))
         {
@@ -137,6 +140,7 @@ internal sealed class TypewriterPresenter
         if (_scrollViewer is not null && !Near(scroll, _targetScroll))
         {
             _targetScroll = scroll;
+
             // Her zaman gerçek konumdan başla: TextBox arada kendisi kaydırmış olabilir; eski (tutulan) hedeften
             // başlamak görünümü önce geri çeker (titreme), ilk seferde de en üste sıçratır.
             _scrollViewer.BeginAnimation(
@@ -163,28 +167,25 @@ internal sealed class TypewriterPresenter
             return;
         }
 
-        var duration = TypewriterCamera.Scaled(TypewriterCamera.ExitDuration, AnimationsEnabled);
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        var scaleBack = new DoubleAnimation(1, duration) { EasingFunction = ease };
+        var duration = TypewriterCamera.ExitDuration;
+        var scaleBack = new DoubleAnimation(1, duration) { EasingFunction = SmoothInOut };
         scaleBack.Completed += (_, _) =>
         {
-            if (generation != _generation)
+            if (generation == _generation)
             {
-                return; // Bu arada yeniden başladı.
+                Restore();
             }
-
-            Restore();
         };
 
         _scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleBack);
-        _scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, duration) { EasingFunction = ease });
-        _translate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, duration) { EasingFunction = ease });
-        _translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, duration) { EasingFunction = ease });
-        AnimateFog(toTarget: false, duration);
+        _scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, duration) { EasingFunction = SmoothInOut });
+        _translate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, duration) { EasingFunction = SmoothInOut });
+        _translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, duration) { EasingFunction = SmoothInOut });
 
-        foreach (var element in _dimmed)
+        foreach (var element in _hidden)
         {
-            element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, duration) { EasingFunction = ease });
+            element.IsHitTestVisible = true;
+            element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, duration) { EasingFunction = SmoothInOut });
         }
     }
 
@@ -196,11 +197,10 @@ internal sealed class TypewriterPresenter
         _translate.BeginAnimation(TranslateTransform.XProperty, null);
         _translate.BeginAnimation(TranslateTransform.YProperty, null);
         _editor.RenderTransform = Transform.Identity;
-        _viewport.OpacityMask = null;
-        _fog = null;
-        foreach (var element in _dimmed)
+        foreach (var element in _hidden)
         {
             element.BeginAnimation(UIElement.OpacityProperty, null);
+            element.IsHitTestVisible = true;
         }
     }
 
@@ -229,49 +229,6 @@ internal sealed class TypewriterPresenter
         if (!s_releasingScroll && d is ScrollViewer viewer && e.NewValue is double offset && double.IsFinite(offset))
         {
             viewer.ScrollToVerticalOffset(offset);
-        }
-    }
-
-    private static LinearGradientBrush CreateFog()
-    {
-        // Kesin koordinat: oransal eşleme, büyütülüp ötelenmiş içeriğin sınırlarına göre hesaplanır ve sisi kaydırır.
-        var brush = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-        foreach (var (offset, _) in TypewriterCamera.FogStops(0, 1))
-        {
-            brush.GradientStops.Add(new GradientStop(Colors.Black, offset));
-        }
-
-        return brush;
-    }
-
-    private void UpdateFogStops(double lineHeight)
-    {
-        if (_fog is null)
-        {
-            return;
-        }
-
-        _fog.EndPoint = new Point(0, Math.Max(1, _viewport.ActualHeight));
-        var stops = TypewriterCamera.FogStops(lineHeight * TypewriterCamera.Zoom, _viewport.ActualHeight);
-        for (var i = 0; i < stops.Count && i < _fog.GradientStops.Count; i++)
-        {
-            _fog.GradientStops[i].Offset = stops[i].Offset;
-        }
-    }
-
-    private void AnimateFog(bool toTarget, Duration duration)
-    {
-        if (_fog is null)
-        {
-            return;
-        }
-
-        var stops = TypewriterCamera.FogStops(0, 1);
-        for (var i = 0; i < stops.Count && i < _fog.GradientStops.Count; i++)
-        {
-            var alpha = toTarget ? stops[i].Alpha : 1.0;
-            var color = Color.FromArgb((byte)Math.Round(alpha * 255), 0, 0, 0);
-            _fog.GradientStops[i].BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(color, duration));
         }
     }
 

@@ -26,7 +26,7 @@ public class TypewriterPresenterTests
             };
             TextBlock.SetLineHeight(editor, LineHeight);
             TextBlock.SetLineStackingStrategy(editor, LineStackingStrategy.BlockLineHeight);
-            var viewport = new Grid { ClipToBounds = true };
+            var viewport = new Grid();
             viewport.Children.Add(editor);
             var dimmed = new Border();
             var window = new Window
@@ -39,7 +39,7 @@ public class TypewriterPresenterTests
             {
                 window.Show();
                 window.UpdateLayout();
-                test(window, editor, dimmed, new TypewriterPresenter(editor, viewport, [dimmed], animationsEnabled: true));
+                test(window, editor, dimmed, new TypewriterPresenter(editor, viewport, [dimmed]));
             }
             catch (Exception ex)
             {
@@ -118,6 +118,38 @@ public class TypewriterPresenterTests
             Assert.True(matrix.IsIdentity, $"dönüşüm hemen sıfırlanmadı: {matrix}");
             Assert.Equal(1.0, dimmed.Opacity, 3);
             Assert.False(presenter.IsActive);
+        });
+    }
+
+    [Fact]
+    public void Enter_HidesMenusCompletely_AndExitBringsThemBack()
+    {
+        RunSta((_, editor, menu, presenter) =>
+        {
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(3);
+            presenter.Enter();
+            Pump(1300);
+            Assert.Equal(0.0, menu.Opacity, 3);
+            Assert.False(menu.IsHitTestVisible, "gizli menü tıklanabilir kalmamalı");
+
+            presenter.Exit(immediate: true);
+            Pump(30);
+            Assert.Equal(1.0, menu.Opacity, 3);
+            Assert.True(menu.IsHitTestVisible);
+        });
+    }
+
+    [Fact]
+    public void Enter_DoesNotFadeText()
+    {
+        RunSta((_, editor, _, presenter) =>
+        {
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(60);
+            presenter.Enter();
+            Pump(1300);
+            var parent = (UIElement)editor.Parent;
+            Assert.Null(parent.OpacityMask);
+            Assert.Null(editor.OpacityMask);
         });
     }
 }

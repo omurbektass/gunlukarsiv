@@ -170,9 +170,9 @@ try {
     $sidebarDark = Get-Darkest $h 0.01 0.1 0.22 0.35
     Write-Host "  Yazarken en koyu piksel: yazı alanı $editorDark, kenar menüsü $sidebarDark"
     Check "Yazarken etkin satır tam net (sisin dışında)" ($editorDark -lt 100)
-    Check "Yazarken kenar menüsü soluk" ($sidebarDark -gt 120)
+    Check "Yazarken kenar menüsü gizli" ($sidebarDark -gt 200)
 
-    Start-Sleep -Milliseconds 6000
+    Start-Sleep -Milliseconds 7000
     Save-Shot $h "daktilo-3-normale-dondu.png"
     Check "Bekleme süresinden sonra kenar menüsü yeniden net" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
 
@@ -210,6 +210,26 @@ try {
     Save-Shot $h "daktilo-6-kapali.png"
     Stop-App $p
     Check "Kapalıyken de metin doğru kaydedildi" ((Read-Entry) -ceq "$expected`nKapalı modda bir satır daha.")
+
+    Write-Host "3) Bütün yazı silinince normale döner"
+    $settings = $base.Clone(); $settings.TypewriterMode = $true
+    $p = Start-App $settings
+    $h = $p.MainWindowHandle
+    Assert-Foreground $h
+    [Kb]::Text("Silinecek satır", 25)
+    Start-Sleep -Milliseconds 1300
+    Check "Yazarken menüler gizli" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    Assert-Foreground $h
+    [Kb]::Chord(0x11, 0x41)    # Ctrl+A
+    [Kb]::Key(0x08)            # Backspace: hepsini sil
+    Start-Sleep -Milliseconds 1300
+    Save-Shot $h "daktilo-7-bos-sayfa.png"
+    Check "Bütün yazı silinince görünüm normale döndü" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Assert-Foreground $h
+    [Kb]::Key(0x08)            # boş sayfada Backspace modu başlatmamalı
+    Start-Sleep -Milliseconds 1300
+    Check "Boş sayfada Backspace modu başlatmadı" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Stop-App $p
 }
 finally {
     if ($p -and -not $p.HasExited) { $p.Kill() }

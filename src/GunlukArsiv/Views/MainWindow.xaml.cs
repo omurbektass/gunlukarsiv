@@ -61,7 +61,9 @@ public partial class MainWindow : Window
 
     private void SetupTypewriter(MainViewModel viewModel)
     {
-        _typewriterPresenter = new TypewriterPresenter(Editor, EditorViewport, [SidebarHost, EditorHeader, StatusBar]);
+        // Odak modunda olunmasa bile yazarken menüler gizlenir; büyütülmüş yazı pencerenin tamamını kullanır.
+        _typewriterPresenter = new TypewriterPresenter(
+            Editor, (FrameworkElement)Content, [SidebarHost, TopBar, BannerArea, EditorHeader, StatusBar]);
         ApplyTypewriterSettings();
         viewModel.Settings.TypewriterSettingsChanged += (_, _) => ApplyTypewriterSettings();
 
@@ -88,13 +90,17 @@ public partial class MainWindow : Window
         };
         Editor.PreviewKeyDown += (_, e) =>
         {
-            if (TypewriterModeTracker.IsTypingKey(e.Key, Keyboard.Modifiers))
+            if (TypewriterModeTracker.IsTypingKey(e.Key, Keyboard.Modifiers, Editor.Text.Length))
             {
                 NotifyTyping();
             }
         };
         DataObject.AddPastingHandler(Editor, (_, _) => NotifyTyping());
-        Editor.TextChanged += (_, _) => ScheduleTypewriterFollow();
+        Editor.TextChanged += (_, _) =>
+        {
+            _typewriter.NotifyTextLength(Editor.Text.Length); // bütün yazı silinince normale dön
+            ScheduleTypewriterFollow();
+        };
         Editor.SelectionChanged += (_, _) => ScheduleTypewriterFollow();
         EditorViewport.SizeChanged += (_, _) => ScheduleTypewriterFollow();
 

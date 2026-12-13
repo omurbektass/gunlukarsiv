@@ -1,7 +1,7 @@
 namespace GunlukArsiv.Helpers;
 
 /// <summary>
-/// Daktilo modunun kamera ve sis hesapları (WPF'ten bağımsız, birim testli).
+/// Daktilo modunun kamera hesapları (WPF'ten bağımsız, birim testli).
 /// Koordinatlar yakınlaştırılmamış yazı alanına göredir.
 /// </summary>
 public static class TypewriterCamera
@@ -12,20 +12,39 @@ public static class TypewriterCamera
     /// <summary>Etkin satırın görünür alanın üstünden oranı.</summary>
     public const double AnchorRatio = 0.4;
 
-    public static readonly TimeSpan EnterDuration = TimeSpan.FromMilliseconds(600);
+    /// <summary>Yazmaya başlayınca satıra yaklaşma süresi.</summary>
+    public static readonly TimeSpan EnterDuration = TimeSpan.FromMilliseconds(1000);
 
-    public static readonly TimeSpan ExitDuration = TimeSpan.FromMilliseconds(800);
+    /// <summary>Normale dönüş süresi.</summary>
+    public static readonly TimeSpan ExitDuration = TimeSpan.FromMilliseconds(900);
 
-    public static readonly TimeSpan FollowDuration = TimeSpan.FromMilliseconds(150);
+    /// <summary>Yeni satıra geçince kameranın imleci izleme süresi.</summary>
+    public static readonly TimeSpan FollowDuration = TimeSpan.FromMilliseconds(450);
 
     /// <summary>
-    /// Kameranın sola kayma miktarı: imleç (yakınlaşmış hâlde) görünür alanın ortasını geçince onu izler,
-    /// satır sonundan öteye gitmez.
+    /// Yazı alanının ortasından büyütülmüş görüntünün yatay ötelemesi. Büyütülmüş satır kullanılabilir alana sığıyorsa
+    /// alanın ortasına konur (satırın tamamı görünür, imleç hareketi kamerayı oynatmaz). Sığmıyorsa kamera imleci izler
+    /// ama görüntü alanın kenarlarından içeri girmez.
     /// </summary>
-    public static double HorizontalOffset(double caretX, double viewportWidth, double contentWidth, double zoom)
+    /// <param name="caretX">İmlecin yazı alanındaki yatay konumu.</param>
+    /// <param name="editorWidth">Yazı alanının genişliği.</param>
+    /// <param name="zoom">Yakınlaşma oranı.</param>
+    /// <param name="availableLeft">Kullanılabilir alanın sol kenarı (yazı alanı koordinatında).</param>
+    /// <param name="availableRight">Kullanılabilir alanın sağ kenarı (yazı alanı koordinatında).</param>
+    public static double HorizontalShift(double caretX, double editorWidth, double zoom, double availableLeft, double availableRight)
     {
-        var max = Math.Max(0, contentWidth * zoom - viewportWidth);
-        return Math.Clamp(caretX * zoom - viewportWidth / 2, 0, max);
+        var center = editorWidth / 2;
+        var half = center * zoom;
+        var availableCenter = (availableLeft + availableRight) / 2;
+        if (half * 2 <= availableRight - availableLeft)
+        {
+            return availableCenter - center;
+        }
+
+        var caretScaled = center + (caretX - center) * zoom;
+        var maxShift = availableLeft - (center - half);   // sol kenar alanın soluna gelir
+        var minShift = availableRight - (center + half);  // sağ kenar alanın sağına gelir
+        return Math.Clamp(availableCenter - caretScaled, minShift, maxShift);
     }
 
     /// <summary>Etkin satırı görünür alanın <see cref="AnchorRatio"/> yüksekliğine getiren kaydırma konumu.</summary>
@@ -38,37 +57,4 @@ public static class TypewriterCamera
     /// </summary>
     public static double VerticalCompensation(double caretTop, double viewportHeight, double scrollOffset, double zoom) =>
         (scrollOffset - (caretTop - viewportHeight * AnchorRatio)) * zoom;
-
-    /// <summary>
-    /// Sis için saydamlık geçişi durakları (üstten alta, 0–1): etkin satırın hemen üstü hafif soluk,
-    /// ~3,5 satır yukarısı görünmez; etkin satır ve altı tam net.
-    /// </summary>
-    public static IReadOnlyList<(double Offset, double Alpha)> FogStops(double lineHeight, double viewportHeight)
-    {
-        var h = viewportHeight > 0 ? lineHeight / viewportHeight : 0;
-        var a = AnchorRatio;
-        (double Offset, double Alpha)[] raw =
-        [
-            (0, 0),
-            (a - 3.5 * h, 0),
-            (a - 2 * h, 0.25),
-            (a - h, 0.55),
-            (a, 1),
-            (1, 1),
-        ];
-
-        var result = new List<(double Offset, double Alpha)>(raw.Length);
-        var previous = 0.0;
-        foreach (var (offset, alpha) in raw)
-        {
-            previous = Math.Clamp(offset, previous, 1);
-            result.Add((previous, alpha));
-        }
-
-        return result;
-    }
-
-    /// <summary>Windows'ta animasyonlar kapalıysa geçişler anında olur.</summary>
-    public static TimeSpan Scaled(TimeSpan duration, bool animationsEnabled) =>
-        animationsEnabled ? duration : TimeSpan.Zero;
 }

@@ -1,5 +1,11 @@
 # Daktilo modu – tasarım
 
+> **Revizyon (13 Aralık 2026, kullanıcı geri bildirimi):** Sis kaldırıldı — önceki satırlar ve satırın başı her zaman
+> görünür kalır (büyütülmüş satır pencereye sığıyorsa ortalanır, sığmıyorsa kamera imleci izler). Yazarken menüler
+> (kenar menüsü, üst çubuk, bildirimler, tarih, durum çubuğu) odak modunda olunmasa da tamamen gizlenir. Sayfadaki bütün
+> yazı silinince mod biter. Geçişler daha yavaş ve yumuşak (giriş ~1 sn, takip ~0,45 sn, çıkış ~0,9 sn) ve kullanıcı
+> açıkça istediği için Windows'un "animasyonları kapat" ayarından bağımsız olarak her zaman animasyonludur.
+
 Tarih: 13 Aralık 2026 · Branch: `experiment/daktilo-modu` · Durum: onay bekliyor
 
 ## Amaç

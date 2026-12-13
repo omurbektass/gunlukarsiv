@@ -106,4 +106,24 @@ public class TypewriterModeTrackerTests
     [InlineData(Key.Escape, ModifierKeys.None, false)]
     public void IsTypingKey(Key key, ModifierKeys modifiers, bool expected) =>
         Assert.Equal(expected, TypewriterModeTracker.IsTypingKey(key, modifiers));
+
+    [Theory]
+    [InlineData(Key.Back, 0, false)]
+    [InlineData(Key.Delete, 0, false)]
+    [InlineData(Key.Back, 5, true)]
+    [InlineData(Key.Enter, 0, true)]
+    public void IsTypingKey_OnEmptyPage_DeletingDoesNotStart(Key key, int textLength, bool expected) =>
+        Assert.Equal(expected, TypewriterModeTracker.IsTypingKey(key, ModifierKeys.None, textLength));
+
+    [Fact]
+    public void TextCleared_WhileActive_Exits()
+    {
+        var (tracker, events) = Create();
+        tracker.NotifyTyping(T0);
+        tracker.NotifyTextLength(3);
+        Assert.True(tracker.IsActive);
+        tracker.NotifyTextLength(0);
+        Assert.False(tracker.IsActive);
+        Assert.Equal(["enter", "exit"], events);
+    }
 }

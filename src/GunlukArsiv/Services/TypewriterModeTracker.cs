@@ -71,6 +71,19 @@ public sealed class TypewriterModeTracker
         Exited?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Sayfadaki bütün yazı silinince mod biter.</summary>
+    public void NotifyTextLength(int length)
+    {
+        if (length == 0)
+        {
+            Cancel();
+        }
+    }
+
+    /// <summary>Boş sayfada silme tuşları yazma sayılmaz (silinecek bir şey yok).</summary>
+    public static bool IsTypingKey(Key key, ModifierKeys modifiers, int textLength) =>
+        IsTypingKey(key, modifiers) && !(textLength == 0 && key is Key.Back or Key.Delete);
+
     /// <summary>
     /// Metni değiştiren tuşlar (harfler ayrıca metin girişi olarak gelir). Ok tuşları, gezinme ve kısayollar modu başlatmaz.
     /// </summary>
