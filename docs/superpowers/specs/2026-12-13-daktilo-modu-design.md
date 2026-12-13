@@ -13,6 +13,9 @@
 > **Revizyon 3:** Yakınlaşma 1,45 kat. Kâğıt kayarken yazı pencerenin tam kenarında değil, kenardan ~%4 içeride ve ~%10'luk
 > yumuşak bir geçişle kaybolur. Etkin satırın 5 satır yukarısı ve aşağısı net, sonraki 3 satırda yavaşça silikleşir.
 > Daktilo modunda sistem imleci gizlenir, yerine 3 px kalın, yanıp sönen bir imleç çizilir (normal modda imleç değişmez).
+>
+> **Revizyon 4:** Bekleme süresi varsayılan 20 sn, ayarlanabilir 5–60 sn. Mod açıkken ok tuşları, Home/End ve PageUp/PageDown
+> bekleme süresini sıfırlar (modu kendileri başlatmaz).
 
 Tarih: 13 Aralık 2026 · Branch: `experiment/daktilo-modu` · Durum: onay bekliyor
 

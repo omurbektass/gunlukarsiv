@@ -21,8 +21,8 @@ public class TypewriterSettingsTests
         var (vm, settings, _, _) = Create();
         vm.TypewriterIdleSeconds = 12.6;
         Assert.Equal(13, settings.TypewriterIdleSeconds);
-        vm.TypewriterIdleSeconds = 50;
-        Assert.Equal(30, settings.TypewriterIdleSeconds);
+        vm.TypewriterIdleSeconds = 90;
+        Assert.Equal(60, settings.TypewriterIdleSeconds);
         vm.TypewriterIdleSeconds = 1;
         Assert.Equal(5, settings.TypewriterIdleSeconds);
     }
@@ -32,7 +32,7 @@ public class TypewriterSettingsTests
     {
         var (vm, settings, saves, changes) = Create();
         vm.TypewriterMode = false;
-        vm.TypewriterIdleSeconds = 20;
+        vm.TypewriterIdleSeconds = 30;
         Assert.False(settings.TypewriterMode);
         Assert.Equal(2, saves());
         Assert.Equal(2, changes());
@@ -43,7 +43,7 @@ public class TypewriterSettingsTests
     {
         var (vm, _, saves, changes) = Create();
         vm.TypewriterMode = true;
-        vm.TypewriterIdleSeconds = 10;
+        vm.TypewriterIdleSeconds = 20;
         Assert.Equal(0, saves());
         Assert.Equal(0, changes());
     }

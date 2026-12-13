@@ -112,13 +112,14 @@ public class SettingsServiceTests : IDisposable
     {
         var settings = new AppSettings();
         Assert.True(settings.TypewriterMode);
-        Assert.Equal(10, settings.TypewriterIdleSeconds);
+        Assert.Equal(20, settings.TypewriterIdleSeconds);
     }
 
     [Theory]
     [InlineData(0, 5)]
-    [InlineData(999, 30)]
-    [InlineData(double.NaN, 10)]
+    [InlineData(999, 60)]
+    [InlineData(45, 45)]
+    [InlineData(double.NaN, 20)]
     [InlineData(12, 12)]
     public void Normalize_ClampsTypewriterIdle(double value, double expected)
     {
@@ -137,6 +138,6 @@ public class SettingsServiceTests : IDisposable
         var loaded = new SettingsService(path).Load();
 
         Assert.True(loaded.TypewriterMode);
-        Assert.Equal(10, loaded.TypewriterIdleSeconds);
+        Assert.Equal(20, loaded.TypewriterIdleSeconds);
     }
 }

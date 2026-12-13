@@ -126,4 +126,39 @@ public class TypewriterModeTrackerTests
         Assert.False(tracker.IsActive);
         Assert.Equal(["enter", "exit"], events);
     }
+
+    [Fact]
+    public void Navigation_WhileActive_ResetsTimer()
+    {
+        var (tracker, _) = Create();
+        tracker.NotifyTyping(T0);
+        tracker.NotifyNavigation(T0.AddSeconds(8));   // ok tuşlarıyla geziniyor
+        tracker.Tick(T0.AddSeconds(15));
+        Assert.True(tracker.IsActive);
+        tracker.Tick(T0.AddSeconds(18));
+        Assert.False(tracker.IsActive);
+    }
+
+    [Fact]
+    public void Navigation_WhenIdle_DoesNotStart()
+    {
+        var (tracker, events) = Create();
+        tracker.NotifyNavigation(T0);
+        Assert.False(tracker.IsActive);
+        Assert.Empty(events);
+    }
+
+    [Theory]
+    [InlineData(Key.Left, true)]
+    [InlineData(Key.Right, true)]
+    [InlineData(Key.Up, true)]
+    [InlineData(Key.Down, true)]
+    [InlineData(Key.Home, true)]
+    [InlineData(Key.End, true)]
+    [InlineData(Key.PageUp, true)]
+    [InlineData(Key.PageDown, true)]
+    [InlineData(Key.A, false)]
+    [InlineData(Key.Escape, false)]
+    public void IsNavigationKey(Key key, bool expected) =>
+        Assert.Equal(expected, TypewriterModeTracker.IsNavigationKey(key));
 }

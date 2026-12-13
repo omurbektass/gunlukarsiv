@@ -30,7 +30,7 @@ public sealed class TypewriterModeTracker
     }
 
     /// <summary>Son yazmadan sonra modun bitmesi için geçmesi gereken süre.</summary>
-    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromSeconds(10);
+    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromSeconds(20);
 
     public bool IsActive { get; private set; }
 
@@ -70,6 +70,19 @@ public sealed class TypewriterModeTracker
         IsActive = false;
         Exited?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Mod açıkken ok tuşlarıyla gezinmek bekleme süresini sıfırlar (modu başlatmaz).</summary>
+    public void NotifyNavigation(DateTime now)
+    {
+        if (IsActive)
+        {
+            _lastTyping = now;
+        }
+    }
+
+    /// <summary>İmleci hareket ettiren gezinme tuşları.</summary>
+    public static bool IsNavigationKey(Key key) =>
+        key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown;
 
     /// <summary>Sayfadaki bütün yazı silinince mod biter.</summary>
     public void NotifyTextLength(int length)

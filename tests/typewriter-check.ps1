@@ -219,6 +219,18 @@ try {
     [Kb]::Text("Silinecek satır", 25)
     Start-Sleep -Milliseconds 1300
     Check "Yazarken menüler gizli" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    for ($i = 0; $i -lt 4; $i++) {    # 8 sn ok tuşlarıyla gezin (bekleme süresi 5 sn)
+        Assert-Foreground $h
+        [Kb]::Key(0x25)            # Sol ok
+        Start-Sleep -Milliseconds 2000
+    }
+    Check "Ok tuşlarıyla gezinirken mod kapanmadı" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -gt 200)
+    Start-Sleep -Milliseconds 6500
+    Check "Gezinme bitince bekleme süresinden sonra normale döndü" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
+    Assert-Foreground $h
+    [Kb]::Key(0x23)            # End
+    [Kb]::Text("!", 30)        # yeniden başlat
+    Start-Sleep -Milliseconds 1300
     Assert-Foreground $h
     [Kb]::Chord(0x11, 0x41)    # Ctrl+A
     [Kb]::Key(0x08)            # Backspace: hepsini sil

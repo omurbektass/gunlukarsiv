@@ -94,6 +94,10 @@ public partial class MainWindow : Window
             {
                 NotifyTyping();
             }
+            else if (TypewriterModeTracker.IsNavigationKey(e.Key))
+            {
+                _typewriter.NotifyNavigation(DateTime.Now); // gezinirken mod kapanmasın
+            }
         };
         DataObject.AddPastingHandler(Editor, (_, _) => NotifyTyping());
         Editor.TextChanged += (_, _) =>
