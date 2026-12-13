@@ -70,17 +70,28 @@ günlüklerinize varsayılan olarak erişmez ve kararlı sürümle aynı anda a�
 
 ## Sürüm yayımlama (bakımcılar için)
 
-1. Bu sürümdeki değişiklikleri `CHANGELOG.md` içindeki `## [Yayımlanmamış]` bölümüne yazıp commit edin.
-2. Önce ne değişeceğine bakın, sonra yayımlayın:
+`main` korumalıdır (değişiklikler yalnızca Pull Request ile girer), bu yüzden yayın iki aşamalıdır:
+
+1. Bu sürümdeki değişiklikleri `CHANGELOG.md` içindeki `## [Yayımlanmamış]` bölümüne yazıp `develop`'a alın.
+2. Hazırlayın (önce deneme modunda bakın):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Version 1.2.0 -DryRun
-powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Version 1.2.0
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Stage Prepare -Version 1.2.0 -DryRun
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Stage Prepare -Version 1.2.0
 ```
 
-Betik sürüm numarasını `GunlukArsiv.csproj`, `installer/setup.iss`, `scripts/build-installer.ps1`, README dosyaları ve
-kurulum testinde günceller; CHANGELOG'daki bölümü `## [1.2.0] - tarih` yapar; testleri çalıştırır; "Sürüm 1.2.0" commit'ini
-ve `v1.2.0` etiketini oluşturup GitHub'a gönderir. Çalışma alanı temiz değilse, `main` dalında değilseniz, sürüm numarası
-mevcut sürümden büyük değilse, etiket zaten varsa veya CHANGELOG bölümü boşsa hiçbir şey yapmadan durur.
+   `origin/develop`'tan `release/v1.2.0` açılır; sürüm numarası `GunlukArsiv.csproj`, `installer/setup.iss`,
+   `scripts/build-installer.ps1`, README dosyaları ve kurulum testinde güncellenir, CHANGELOG bölümü `## [1.2.0] - tarih`
+   olur, testler çalışır, "Sürüm 1.2.0" commit'i gönderilir ve `main`'e PR açma bağlantısı yazılır.
+3. PR'ı açın; CI geçince `main`'e merge edin.
+4. Yayımlayın:
 
-Etiket gidince `release.yml` iş akışı testleri çalıştırır, kurulum dosyasını üretir, kurulum testini yapar ve GitHub Releases'e yükler.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Stage Publish -Version 1.2.0
+```
+
+   `origin/main`'deki sürüm doğrulanır, `v1.2.0` etiketi `main`'e atılıp gönderilir ve `main` `develop`'a geri alınır.
+   Etiket gidince `release.yml` testleri çalıştırır, kurulum dosyasını üretir, kurulum testini yapar ve GitHub Releases'e yükler.
+
+Betik; çalışma alanı temiz değilse, sürüm numarası mevcut sürümden büyük değilse, etiket veya branch zaten varsa,
+CHANGELOG bölümü boşsa ya da (yayımlama aşamasında) `main`'deki sürüm beklenen sürüm değilse hiçbir şey yapmadan durur.
