@@ -51,7 +51,16 @@ public static class StartupTimeline
     /// <summary>
     /// Açılış seslerinin zamanları. Tam animasyonda her harfe bir tuş vuruşu, kitap çizgisinde hışırtı, ayraçta oturma sesi.
     /// Hareket azaltmada (logo bir anda solarak belirir) aynı sesler kısa solmaya sığdırılır: bir vuruş, hışırtı, oturma.
+    /// Windows aynı anda tek açılış sesi çaldığından hiçbir ses hışırtı bitmeden başlamaz.
     /// </summary>
+    /// <summary>Açılış seslerinin uzunlukları.</summary>
+    public static TimeSpan CueDuration(StartupSoundCue cue) => TimeSpan.FromMilliseconds(cue switch
+    {
+        StartupSoundCue.Key => 32,
+        StartupSoundCue.Sweep => 420,
+        _ => 80,
+    });
+
     public static IReadOnlyList<(TimeSpan At, StartupSoundCue Cue)> SoundCues(bool reducedMotion)
     {
         if (reducedMotion)
@@ -60,7 +69,7 @@ public static class StartupTimeline
             [
                 (TimeSpan.Zero, StartupSoundCue.Key),
                 (TimeSpan.FromMilliseconds(90), StartupSoundCue.Sweep),
-                (TimeSpan.FromMilliseconds(430), StartupSoundCue.Settle),
+                (TimeSpan.FromMilliseconds(520), StartupSoundCue.Settle), // hışırtı (420 ms) bittikten sonra
             ];
         }
 

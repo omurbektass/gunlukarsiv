@@ -12,8 +12,19 @@ public static class TypingSoundProfiles
     public static IReadOnlyList<string> All { get; } = ["SoftTypewriter", "Creamy", "DeepThock", "SoftAsmr", "ClassicTypewriter"];
 
     /// <summary>Kayıtlı ad tanınmıyorsa varsayılan (büyük/küçük harf duyarsız).</summary>
-    public static string Normalize(string? name) =>
-        All.FirstOrDefault(p => string.Equals(p, name?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? Default;
+    public static string Normalize(string? name)
+    {
+        var trimmed = name.AsSpan().Trim();
+        foreach (var profile in All)
+        {
+            if (trimmed.Equals(profile, StringComparison.OrdinalIgnoreCase))
+            {
+                return profile; // her tuşta çağrılır: bellek ayırmaz
+            }
+        }
+
+        return Default;
+    }
 }
 
 /// <summary>
@@ -24,7 +35,8 @@ public static class TypingSoundBank
 {
     public const int SampleRate = 44100;
 
-    private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<TypingSoundKind, float[][]>> s_cache = new();
+    // Lazy: iki iş parçacığı aynı profili aynı anda isterse de dosyalar yalnızca bir kez okunur.
+    private static readonly ConcurrentDictionary<string, Lazy<IReadOnlyDictionary<TypingSoundKind, float[][]>>> s_cache = new();
 
     private static readonly (TypingSoundKind Kind, string Prefix)[] s_kinds =
     [
@@ -32,7 +44,7 @@ public static class TypingSoundBank
     ];
 
     public static IReadOnlyDictionary<TypingSoundKind, float[][]> Load(string profile) =>
-        s_cache.GetOrAdd(TypingSoundProfiles.Normalize(profile), ReadProfile);
+        s_cache.GetOrAdd(TypingSoundProfiles.Normalize(profile), p => new Lazy<IReadOnlyDictionary<TypingSoundKind, float[][]>>(() => ReadProfile(p))).Value;
 
     /// <summary>En yüksek 50 ms penceresinin RMS düzeyi (dBFS): profiller arası düzey eşitliğini denetlemek için.</summary>
     public static double Loudness(float[] samples)

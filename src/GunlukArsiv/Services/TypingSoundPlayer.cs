@@ -116,6 +116,25 @@ public sealed class TypingSoundPlayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Aygıtı arka planda açar (ilk tuşta gecikme olmasın). Bu arada <see cref="Close"/> çağrılırsa açmaz: ses hızla
+    /// açılıp kapatılınca aygıt açık kalmaz.
+    /// </summary>
+    public Task OpenAsync()
+    {
+        var generation = Volatile.Read(ref _generation);
+        return Task.Run(() =>
+        {
+            lock (_gate)
+            {
+                if (generation == _generation)
+                {
+                    Open();
+                }
+            }
+        });
+    }
+
     /// <summary>Sesi kuyruğa bırakır ve hemen döner (yazıyı bekletmez). Profil her tuşta okunur: değişiklik anında duyulur.</summary>
     public void Play(TypingSoundKind kind, int volumePercent, string profile = TypingSoundProfiles.Default, bool variation = true, bool repeat = false)
     {
@@ -226,8 +245,15 @@ public sealed class TypingSoundPlayer : IDisposable
 
             Marshal.Copy(_scratch, 0, voice.Data, count);
             Marshal.StructureToPtr(new WaveHdr { lpData = voice.Data, dwBufferLength = (uint)(count * sizeof(short)) }, voice.Header, false);
-            voice.Written = waveOutPrepareHeader(voice.Handle, voice.Header, (uint)HeaderSize) == 0
-                && waveOutWrite(voice.Handle, voice.Header, (uint)HeaderSize) == 0;
+            voice.Written = false;
+            if (waveOutPrepareHeader(voice.Handle, voice.Header, (uint)HeaderSize) == 0)
+            {
+                voice.Written = waveOutWrite(voice.Handle, voice.Header, (uint)HeaderSize) == 0;
+                if (!voice.Written)
+                {
+                    waveOutUnprepareHeader(voice.Handle, voice.Header, (uint)HeaderSize); // yazılamayan başlık hazır kalmasın
+                }
+            }
             voice.Started = now;
         }
     }
