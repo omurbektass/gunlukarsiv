@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using System.Windows.Media;
 using GunlukArsiv.Helpers;
 using GunlukArsiv.Models;
@@ -16,7 +17,12 @@ public sealed class SettingsViewModel : ObservableObject
     {
         _settings = settings;
         _scheduleSave = scheduleSave;
+        RestoreDefaultFontCommand = new RelayCommand(() => FontFamilyName = JournalFonts.Default);
     }
+
+    public ICommand RestoreDefaultFontCommand { get; }
+
+    public bool CanRestoreDefaultFont => !string.Equals(_settings.FontFamily, JournalFonts.Default, StringComparison.OrdinalIgnoreCase);
 
     public double MinFontSize => AppSettings.MinFontSize;
 
@@ -191,7 +197,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
-    /// <summary>Sistemde yüklü yazı tipleri (ayarlar ilk açıldığında yüklenir).</summary>
+    /// <summary>Gömülü daktilo fontları, ardından sistemde yüklü yazı tipleri (ayarlar ilk açıldığında yüklenir).</summary>
     public IReadOnlyList<string> FontFamilies => _fontFamilies ??= LoadFontFamilies();
 
     public string FontFamilyName
@@ -207,11 +213,12 @@ public sealed class SettingsViewModel : ObservableObject
             _settings.FontFamily = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(EditorFontFamily));
+            OnPropertyChanged(nameof(CanRestoreDefaultFont));
             _scheduleSave();
         }
     }
 
-    public FontFamily EditorFontFamily => new(_settings.FontFamily + ", Segoe UI, Segoe UI Emoji");
+    public FontFamily EditorFontFamily => JournalFonts.Create(_settings.FontFamily);
 
     public double FontSize
     {
@@ -253,15 +260,15 @@ public sealed class SettingsViewModel : ObservableObject
 
     private IReadOnlyList<string> LoadFontFamilies()
     {
-        var names = Fonts.SystemFontFamilies
+        var system = Fonts.SystemFontFamilies
             .Select(f => f.Source)
-            .Where(n => !string.IsNullOrWhiteSpace(n) && !n.StartsWith('@'))
+            .Where(n => !string.IsNullOrWhiteSpace(n) && !n.StartsWith('@') && !JournalFonts.IsBundled(n))
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(n => n, StringComparer.Create(Loc.Culture, ignoreCase: true))
-            .ToList();
+            .OrderBy(n => n, StringComparer.Create(Loc.Culture, ignoreCase: true));
+        var names = JournalFonts.Bundled.Concat(system).ToList();
         if (!names.Contains(_settings.FontFamily, StringComparer.OrdinalIgnoreCase))
         {
-            names.Insert(0, _settings.FontFamily);
+            names.Insert(JournalFonts.Bundled.Count, _settings.FontFamily);
         }
 
         return names;

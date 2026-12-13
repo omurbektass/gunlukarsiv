@@ -31,6 +31,9 @@
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo.png" />
+    <!-- Günlük yazı alanının gömülü fontları (açık lisanslı); lisansları kurulum klasörüne kopyalanır -->
+    <Resource Include="Fonts\*.ttf" />
+    <Content Include="Fonts\licenses\*.txt" Link="licenses\fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\..\LICENSE" LogicalName="GunlukArsiv.LICENSE.txt" />
   </ItemGroup>
 

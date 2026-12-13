@@ -44,14 +44,21 @@
                         </Border>
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Settings_Font}" Margin="0,16,0,6" />
-                        <ComboBox ItemsSource="{Binding Settings.FontFamilies}" SelectedItem="{Binding Settings.FontFamilyName}" MaxWidth="360"
-                                  HorizontalAlignment="Left" Width="360" AutomationProperties.Name="{DynamicResource Settings_Font}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding Settings.FontFamilies}" SelectedItem="{Binding Settings.FontFamilyName}" MaxWidth="360"
+                                      HorizontalAlignment="Left" Width="360" AutomationProperties.Name="{DynamicResource Settings_Font}"
+                                      AutomationProperties.AutomationId="FontCombo">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Style="{StaticResource LinkButton}" Content="{DynamicResource Settings_FontRestore}" Margin="14,0,0,0"
+                                    VerticalAlignment="Center" Command="{Binding Settings.RestoreDefaultFontCommand}"
+                                    Visibility="{Binding Settings.CanRestoreDefaultFont, Converter={StaticResource BoolToVisibility}}"
+                                    AutomationProperties.AutomationId="FontRestoreButton" />
+                        </StackPanel>
 
                         <Grid Margin="0,16,0,0">
                             <Grid.ColumnDefinitions>

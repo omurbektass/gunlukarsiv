@@ -54,10 +54,11 @@ Settings_Theme	Tema	Theme
 Theme_Light	Açık	Light
 Theme_Dark	Koyu	Dark
 Theme_System	Sistem	System
-Settings_Font	Yazı tipi	Font
+Settings_Font	Günlük yazı tipi	Journal font
+Settings_FontRestore	Varsayılana dön	Restore default
 Settings_FontSize	Yazı boyutu	Font size
 Settings_LineSpacing	Satır aralığı	Line spacing
-Settings_Preview	Önizleme: Bugün güneşli ve ılık bir gündü. 🌤️	Preview: Today was a warm and sunny day. 🌤️
+Settings_Preview	Bugün kendime küçük bir zaman ayırdım.	Today, I made a little time for myself.
 Settings_Storage	Depolama	Storage
 Settings_Location	Günlüklerin kayıt konumu	Journal location
 Settings_ChangeLocation	Konumu değiştir	Change location

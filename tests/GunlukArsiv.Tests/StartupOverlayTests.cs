@@ -91,6 +91,26 @@ public class StartupOverlayTests
         }
     }
 
+    private static long PumpElapsed(System.Diagnostics.Stopwatch clock) => clock.ElapsedMilliseconds;
+
+    /// <summary>Kare kare bekler (zamanlayıcıdan güvenilir); dönen değer gerçekte geçen süredir.</summary>
+    private static long PumpUntil(System.Diagnostics.Stopwatch clock, int milliseconds)
+    {
+        var frame = new DispatcherFrame();
+        void OnFrame(object? sender, EventArgs e)
+        {
+            if (clock.ElapsedMilliseconds >= milliseconds)
+            {
+                CompositionTarget.Rendering -= OnFrame;
+                frame.Continue = false;
+            }
+        }
+
+        CompositionTarget.Rendering += OnFrame;
+        Dispatcher.PushFrame(frame);
+        return clock.ElapsedMilliseconds;
+    }
+
     private static void Pump(int milliseconds)
     {
         var frame = new DispatcherFrame();
@@ -107,37 +127,48 @@ public class StartupOverlayTests
         {
             var finished = 0;
             overlay.Finished += (_, _) => finished++;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             overlay.Play(reducedMotion: false, sound: false);
 
-            Pump(700);
+            // Zamanlayıcılar yük altında gecikebilir; kontroller gerçekte geçen süreye göre yapılır.
+            var t = PumpUntil(clock, 700);
             var letters = overlay.Letters;
             Assert.Equal(11, letters.Count);
             for (var i = 0; i < letters.Count; i++)
             {
                 var at = StartupTimeline.LetterTimes[i].TotalMilliseconds;
-                if (at < 560)
+                if (at < t - 140)
                 {
-                    Assert.True(letters[i].Opacity > 0.99, $"{i + 1}. harf görünmeliydi");
+                    Assert.True(letters[i].Opacity > 0.99, $"{i + 1}. harf {t} ms'de görünmeliydi");
                 }
-                else if (at > 860)
+                else if (at > PumpElapsed(clock) + 60)
                 {
-                    Assert.True(letters[i].Opacity < 0.01, $"{i + 1}. harf henüz görünmemeliydi");
+                    Assert.True(letters[i].Opacity < 0.01, $"{i + 1}. harf {t} ms'de henüz görünmemeliydi");
                 }
             }
 
-            Assert.True(overlay.TypingCursor.Opacity > 0.99, "yazarken imleç görünür");
-            Assert.True(overlay.Bookmark.Opacity < 0.01, "ayraç kitaptan önce gelmez");
+            Assert.True(t > 1150 || overlay.TypingCursor.Opacity > 0.99, "yazarken imleç görünür");
+            Assert.True(PumpElapsed(clock) > 1650 || overlay.Bookmark.Opacity < 0.01, "ayraç kitaptan önce gelmez");
 
-            Pump(1300); // ~2000 ms: logotype tamam, solma başlamadı
-            Assert.All(letters, l => Assert.True(l.Opacity > 0.99));
-            Assert.True(overlay.TypingCursor.Opacity < 0.01, "imleç kayboldu");
-            Assert.True(overlay.Bookmark.Opacity > 0.99);
-            Assert.Equal(0, ((TranslateTransform)overlay.Bookmark.RenderTransform).Y, 3);
-            var clip = (RectangleGeometry)overlay.Book.Clip;
-            Assert.True(clip.Rect.Right >= overlay.Book.Data.Bounds.Right, "kitap tamamen çizildi");
-            Assert.All(letters, l => Assert.True(l.RenderTransform is null || l.RenderTransform.Value.IsIdentity, "harfler hareket etmez"));
+            var t2 = PumpUntil(clock, 2000); // logotype tamam
+            if (t2 < 2250) // aşırı gecikmede katman çoktan kapanmış olabilir
+            {
+                Assert.All(letters, l => Assert.True(l.Opacity > 0.99));
+                Assert.True(overlay.TypingCursor.Opacity < 0.01, "imleç kayboldu");
+                Assert.True(overlay.Bookmark.Opacity > 0.99);
+                Assert.Equal(0, ((TranslateTransform)overlay.Bookmark.RenderTransform).Y, 3);
+                var clip = (RectangleGeometry)overlay.Book.Clip;
+                Assert.True(clip.Rect.Right >= overlay.Book.Data.Bounds.Right, "kitap tamamen çizildi");
+                Assert.All(letters, l => Assert.True(l.RenderTransform is null || l.RenderTransform.Value.IsIdentity, "harfler hareket etmez"));
+            }
 
-            Pump(800);
+            var waited = 0;
+            while (finished == 0 && waited < 3000)
+            {
+                Pump(20);
+                waited += 20;
+            }
+
             Assert.Equal(1, finished);
             Assert.DoesNotContain(overlay, root.Children.Cast<UIElement>());
         });

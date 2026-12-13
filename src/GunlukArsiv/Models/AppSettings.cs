@@ -1,3 +1,5 @@
+using GunlukArsiv.Helpers;
+
 namespace GunlukArsiv.Models;
 
 public enum AppTheme
@@ -21,7 +23,7 @@ public sealed class AppSettings
 
     public AppTheme Theme { get; set; } = AppTheme.System;
 
-    public string FontFamily { get; set; } = "Segoe UI";
+    public string FontFamily { get; set; } = JournalFonts.Default;
 
     public double FontSize { get; set; } = 17;
 
@@ -69,7 +71,7 @@ public sealed class AppSettings
             Theme = AppTheme.System;
         }
 
-        FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? "Segoe UI" : FontFamily.Trim();
+        FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? JournalFonts.Default : FontFamily.Trim();
         FontSize = Clamp(FontSize, MinFontSize, MaxFontSize, 17);
         LineSpacing = Clamp(LineSpacing, MinLineSpacing, MaxLineSpacing, 1.6);
         TypewriterIdleSeconds = Clamp(TypewriterIdleSeconds, MinTypewriterIdleSeconds, MaxTypewriterIdleSeconds, 20);
