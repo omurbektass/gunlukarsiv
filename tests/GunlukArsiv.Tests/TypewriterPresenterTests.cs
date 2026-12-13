@@ -152,4 +152,41 @@ public class TypewriterPresenterTests
             Assert.Null(editor.OpacityMask);
         });
     }
+
+    private static double CaretScreenX(TextBox editor, FrameworkElement area)
+    {
+        var caret = editor.GetRectFromCharacterIndex(editor.CaretIndex);
+        return editor.TransformToAncestor(area).Transform(new Point(caret.Left, caret.Top)).X;
+    }
+
+    [Fact]
+    public void Typing_KeepsCaretAtCenter_AndDoesNotDriftOnRepeatedFollow()
+    {
+        RunSta((window, editor, _, presenter) =>
+        {
+            var area = (FrameworkElement)editor.Parent;
+            editor.Text = "kısa";
+            editor.CaretIndex = editor.Text.Length;
+            editor.UpdateLayout();
+            presenter.Enter();
+            Pump(1300);
+            Assert.Equal(area.ActualWidth / 2, CaretScreenX(editor, area), 2.0);
+
+            // Aynı imleçle tekrar takip: görüntü kendi önceki hareketini ölçüp kaymamalı.
+            var before = editor.RenderTransform.Value;
+            presenter.Follow();
+            Pump(500);
+            presenter.Follow();
+            Pump(500);
+            Assert.Equal(before.OffsetX, editor.RenderTransform.Value.OffsetX, 1.0);
+
+            // Daha uzun yazınca kâğıt sola kayar, imleç yine ortada kalır.
+            editor.Text = "kısa ama artık daha uzun bir satır";
+            editor.CaretIndex = editor.Text.Length;
+            editor.UpdateLayout();
+            presenter.Follow();
+            Pump(700);
+            Assert.Equal(area.ActualWidth / 2, CaretScreenX(editor, area), 2.0);
+        });
+    }
 }

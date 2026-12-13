@@ -56,17 +56,17 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | Senaryo | Nasıl doğrulandı | Durum |
 |---|---|---|
 | Başlama/bitme kuralları (yalnızca yazma başlatır, bekleme süresi, Esc/iptal, ayar kapatılınca çıkış, tuş sınıflandırması) | TypewriterModeTrackerTests (19 test) | ✅ |
-| Kamera hesapları (satır sığarsa ortalanır, sığmazsa imleç izlenir; belge başı/sonu, kısa günlük; süreler) | TypewriterCameraTests (15 test) | ✅ |
+| Kâğıt kayar hesapları (imleç çapada, satır başına dönüş, belge başı/sonu, kısa günlük; süreler) | TypewriterCameraTests (15 test) | ✅ |
 | Ayar varsayılanları, sınırlar (0, 999, NaN), eski ayar dosyası, ayarlar ekranı mantığı | SettingsServiceTests, TypewriterSettingsTests | ✅ |
 | Gerçek klavye girişiyle yazma, Türkçe karakter ve emoji, kayıt içeriği birebir | `tests/typewriter-check.ps1` (SendInput, Unicode) | ✅ |
 | Yazarken etkin satır net, kenar menüsü soluk; bekleme sonrası yeniden net | Aynı betik, ekran piksel ölçümü | ✅ |
-| Yakınlaşma, satırın tamamının görünmesi, menülerin gizlenmesi, normale dönüş, Esc | Aynı betiğin ekran görüntüleri gözle incelendi | ✅ |
-| Kaydırma takibi geri çekilmeden (titremesiz) ilerler; fareyle çıkış anında olur | TypewriterPresenterTests (ekran dışı gerçek WPF penceresi) | ✅ |
+| Yakınlaşma, imlecin ekran ortasında kalması, menülerin gizlenmesi, normale dönüş, Esc | Aynı betiğin ekran görüntüleri gözle incelendi | ✅ |
+| Kaydırma takibi geri çekilmeden (titremesiz) ilerler; fareyle çıkış anında olur; imleç ortada kalır ve görüntü kendi hareketini ölçüp kaymaz | TypewriterPresenterTests (ekran dışı gerçek WPF penceresi) | ✅ |
 | Ctrl+F ile aramaya geçince görünüm normale döner | `tests/typewriter-check.ps1` | ✅ |
 | Mod kapalıyken davranış değişmez | Aynı betik (kapalı ayarla yazma + kayıt denetimi) ve `ui-smoke.ps1` | ✅ |
 | Animasyonun akıcılığı (kare hızı, takılma) | Ölçülemedi; test sürümünde elle denenmeli | ⚠️ |
 | Bütün yazı silinince normale dönüş; boş sayfada Backspace başlatmaz | `tests/typewriter-check.ps1` | ✅ |
-| IME ile yazma (ör. Japonca/Çince aday penceresi), çok dar pencerede kamera takibi | Elle denenmedi | ⚠️ |
+| IME ile yazma (ör. Japonca/Çince aday penceresi) | Elle denenmedi | ⚠️ |
 
 
 `artifacts\publish\GunlukArsiv.exe` (self-contained, ReadyToRun), 3000 günlük, aynı makinede 3 deneme:

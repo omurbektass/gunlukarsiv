@@ -6,8 +6,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ### Eklendi
 - Daktilo modu: yazmaya başlayınca görünüm akıcı bir şekilde yazılan satıra yaklaşır ve (odak modunda olmasanız da)
-  menüler gizlenir. Yazdıklarınızın tamamı görünür kalır: satır pencereye sığıyorsa ortalanır, sığmıyorsa kamera
-  imleci izler. Yazma bırakılınca (varsayılan 10 sn, 5–30 sn ayarlanabilir) veya sayfadaki bütün yazı silinince ekran
+  menüler gizlenir. Gerçek daktilodaki gibi imleç ekranın ortasında durur, yazdıkça kâğıt yumuşakça sola kayar ve
+  satır bitince başa döner; önceki satırlar silikleşmez. Yazma bırakılınca (varsayılan 10 sn, 5–30 sn ayarlanabilir) veya sayfadaki bütün yazı silinince ekran
   normale döner. Esc, tıklama, kaydırma, Ctrl+F veya başka güne geçiş hemen normale döndürür. Ayarlar → Görünüm'den
   kapatılabilir. Metne, kayda ve imlece dokunmaz.
 

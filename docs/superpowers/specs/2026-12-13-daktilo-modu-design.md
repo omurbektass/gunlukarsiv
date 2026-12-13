@@ -5,6 +5,10 @@
 > (kenar menüsü, üst çubuk, bildirimler, tarih, durum çubuğu) odak modunda olunmasa da tamamen gizlenir. Sayfadaki bütün
 > yazı silinince mod biter. Geçişler daha yavaş ve yumuşak (giriş ~1 sn, takip ~0,45 sn, çıkış ~0,9 sn) ve kullanıcı
 > açıkça istediği için Windows'un "animasyonları kapat" ayarından bağımsız olarak her zaman animasyonludur.
+>
+> **Revizyon 2:** Kullanıcı yatay hareket için A seçeneğine geçti: imleç pencerenin yatay ortasında sabit durur, yazdıkça
+> kâğıt sola kayar (harf başına ~0,22 sn), satır bitince/Enter'da kâğıt ~0,55 sn'de yumuşakça başa döner. Uzun satırların
+> başı bu sırada pencerenin solundan dışarı çıkabilir (gerçek daktilodaki gibi).
 
 Tarih: 13 Aralık 2026 · Branch: `experiment/daktilo-modu` · Durum: onay bekliyor
 

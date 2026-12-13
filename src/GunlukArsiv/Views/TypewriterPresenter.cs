@@ -12,9 +12,6 @@ namespace GunlukArsiv.Views;
 /// </summary>
 internal sealed class TypewriterPresenter
 {
-    /// <summary>Büyütülmüş görüntünün pencere kenarlarına bırakacağı boşluk.</summary>
-    private const double EdgeMargin = 40;
-
     /// <summary>İç ScrollViewer'ın dikey konumunu animasyonla sürmek için kullanılan ekli özellik.</summary>
     private static readonly DependencyProperty AnimatedVerticalOffsetProperty = DependencyProperty.RegisterAttached(
         "AnimatedVerticalOffset", typeof(double), typeof(TypewriterPresenter),
@@ -111,12 +108,11 @@ internal sealed class TypewriterPresenter
         var caretDocTop = caret.Top + currentScroll;
         var maxScroll = _scrollViewer?.ScrollableHeight ?? 0;
 
-        var origin = _editor.TranslatePoint(new Point(0, 0), _area);
-        var availableLeft = -origin.X + EdgeMargin;
-        var availableRight = _area.ActualWidth - origin.X - EdgeMargin;
+        // Yazı alanının yeri kendi dönüşümü olmadan ölçülür; yoksa her takipte önceki hareketi yeniden ölçüp kayar.
+        var anchorX = _area.ActualWidth / 2 - UntransformedLeft();
 
         var scroll = _scrollViewer is null ? 0 : TypewriterCamera.VerticalScrollOffset(caretDocTop, height, maxScroll);
-        var x = TypewriterCamera.HorizontalShift(caret.Left, width, TypewriterCamera.Zoom, availableLeft, availableRight);
+        var x = TypewriterCamera.CarriageShift(caret.Left, width, TypewriterCamera.Zoom, anchorX);
         var y = TypewriterCamera.VerticalCompensation(caretDocTop, height, scroll, TypewriterCamera.Zoom);
 
         _scale.CenterX = width / 2;
@@ -127,8 +123,13 @@ internal sealed class TypewriterPresenter
 
         if (!Near(x, _targetX))
         {
+            // Daktilo: harf harf kısa bir kayış; satır başına dönüşte daha uzun ve yumuşak bir dönüş.
+            var carriageReturn = !double.IsNaN(_targetX) && TypewriterCamera.IsCarriageReturn(x - _targetX);
+            var xDuration = _entering ? duration
+                : carriageReturn ? TypewriterCamera.CarriageReturnDuration : TypewriterCamera.CarriageDuration;
+            var xEase = _entering || carriageReturn ? SmoothInOut : SmoothOut;
             _targetX = x;
-            _translate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, duration) { EasingFunction = ease });
+            _translate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, xDuration) { EasingFunction = xEase });
         }
 
         if (!Near(y, _targetY))
@@ -230,6 +231,18 @@ internal sealed class TypewriterPresenter
         {
             viewer.ScrollToVerticalOffset(offset);
         }
+    }
+
+    /// <summary>Yazı alanının, dönüşüm uygulanmamış hâlde alanın soluna uzaklığı.</summary>
+    private double UntransformedLeft()
+    {
+        if (VisualTreeHelper.GetParent(_editor) is not UIElement parent)
+        {
+            return 0;
+        }
+
+        var parentLeft = parent == _area ? 0 : parent.TranslatePoint(new Point(0, 0), _area).X;
+        return parentLeft + VisualTreeHelper.GetOffset(_editor).X;
     }
 
     private static bool Near(double value, double target) => !double.IsNaN(target) && Math.Abs(value - target) < 0.5;

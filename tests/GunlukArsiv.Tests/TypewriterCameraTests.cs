@@ -39,34 +39,27 @@ public class TypewriterCameraTests
     }
 
     [Fact]
-    public void HorizontalShift_WhenZoomedLineFits_CentersItAndIgnoresCaret()
-    {
-        // 780 px yazı alanı 1,25 katla 975 px olur; 1132 px'lik alana sığar ve ortalanır (satır başı kesilmez).
-        var atStart = TypewriterCamera.HorizontalShift(0, 780, 1.25, -318, 814);
-        var atEnd = TypewriterCamera.HorizontalShift(780, 780, 1.25, -318, 814);
-        Assert.Equal(-142, atStart, 6);
-        Assert.Equal(-142, atEnd, 6);
-    }
-
-    [Fact]
-    public void HorizontalShift_WhenTooWide_KeepsLineStartVisibleAtStart()
-    {
-        // Alan dar (0..780): satır başında görünüm sola dayanır, satırın başı görünür.
-        Assert.Equal(97.5, TypewriterCamera.HorizontalShift(0, 780, 1.25, 0, 780), 6);
-    }
-
-    [Fact]
-    public void HorizontalShift_WhenTooWide_FollowsCaretToLineEnd()
-    {
-        Assert.Equal(-97.5, TypewriterCamera.HorizontalShift(780, 780, 1.25, 0, 780), 6);
-        Assert.Equal(0, TypewriterCamera.HorizontalShift(390, 780, 1.25, 0, 780), 6);
-    }
-
-    [Fact]
     public void Durations_AreSlowEnoughToFeelSmooth()
     {
         Assert.True(TypewriterCamera.EnterDuration >= TimeSpan.FromMilliseconds(900));
         Assert.True(TypewriterCamera.FollowDuration >= TimeSpan.FromMilliseconds(350));
         Assert.True(TypewriterCamera.ExitDuration >= TimeSpan.FromMilliseconds(800));
     }
+
+    [Fact]
+    public void CarriageShift_PutsCaretOnAnchor()
+    {
+        // Ölçek yazı alanının ortasından (390) uygulanır; imleç her zaman çapa noktasına (ör. pencere ortası) gelir.
+        Assert.Equal(0, TypewriterCamera.CarriageShift(390, 780, 1.25, 390), 6);
+        Assert.Equal(487.5, TypewriterCamera.CarriageShift(0, 780, 1.25, 390), 6);
+        Assert.Equal(-487.5, TypewriterCamera.CarriageShift(780, 780, 1.25, 390), 6);
+        Assert.Equal(100, TypewriterCamera.CarriageShift(390, 780, 1.25, 490), 6);
+    }
+
+    [Theory]
+    [InlineData(12, false)]
+    [InlineData(-30, false)]
+    [InlineData(300, true)]
+    public void IsCarriageReturn_OnlyForBigMovesToTheRight(double delta, bool expected) =>
+        Assert.Equal(expected, TypewriterCamera.IsCarriageReturn(delta));
 }

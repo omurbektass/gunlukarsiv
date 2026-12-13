@@ -115,7 +115,7 @@
     <sys:String x:Key="Update_LastChecked">Son denetim: {0}</sys:String>
     <sys:String x:Key="Update_NeverChecked">Henüz denetlenmedi</sys:String>
     <sys:String x:Key="Settings_Typewriter">Daktilo modu</sys:String>
-    <sys:String x:Key="Settings_TypewriterHint">Yazmaya başlayınca görünüm akıcı bir şekilde satıra yaklaşır ve menüler gizlenir; yazdıklarınızın tamamı görünür kalır. Yazmayı bıraktığınızda veya sayfayı tamamen sildiğinizde ekran normale döner.</sys:String>
+    <sys:String x:Key="Settings_TypewriterHint">Yazmaya başlayınca görünüm akıcı bir şekilde satıra yaklaşır ve menüler gizlenir. Daktilodaki gibi imleç ortada durur, yazdıkça kâğıt sola kayar, satır bitince başa döner. Yazmayı bıraktığınızda veya sayfayı tamamen sildiğinizde ekran normale döner.</sys:String>
     <sys:String x:Key="Settings_TypewriterDelay">Normale dönme süresi</sys:String>
     <sys:String x:Key="Settings_TypewriterDelayValue">{0} sn</sys:String>
 </ResourceDictionary>
