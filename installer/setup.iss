@@ -78,6 +78,9 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+; Uygulamanın kendi başlattığı otomatik güncellemeden sonra (/AUTOUPDATE=1) uygulama yeniden açılır. Kurulum yönetici
+; olarak çalıştığı için explorer üzerinden açılır: uygulama yönetici değil, normal kullanıcı olarak çalışır.
+Filename: "{win}\explorer.exe"; Parameters: """{app}\{#AppExe}"""; Flags: nowait skipifnotsilent; Check: IsAutoUpdate
 
 [UninstallDelete]
 ; Yalnızca kurulumun oluşturduğu dosya silinir. Günlükler ve %APPDATA%\GunlukArsiv içindeki ayarlar ASLA silinmez.
@@ -86,6 +89,11 @@ Type: files; Name: "{app}\defaults.ini"
 [Code]
 var
   JournalPage: TInputDirWizardPage;
+
+function IsAutoUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:AUTOUPDATE|0}') = '1';
+end;
 
 function DefaultJournalDir(): String;
 begin

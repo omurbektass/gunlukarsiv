@@ -50,6 +50,7 @@ public partial class MainWindow : Window
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.EntryLoaded += (_, _) => OnEntryLoaded();
         viewModel.SearchFocusRequested += (_, _) => FocusSearchBox();
+        viewModel.UpdateInstallStarted += (_, _) => Close(); // kayıt kapanışta yapılır; kurulum dosyaları değiştirebilsin
         viewModel.LicenseRequested += (_, _) => ShowLicense();
 
         SourceInitialized += (_, _) => ThemeService.ApplyTitleBar(this);

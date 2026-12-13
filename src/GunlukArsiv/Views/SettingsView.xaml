@@ -274,6 +274,10 @@
                         <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_CheckUpdates}"
                                   IsChecked="{Binding Settings.CheckForUpdates}" AutomationProperties.AutomationId="CheckUpdatesToggle" />
                         <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_CheckUpdatesHint}" Margin="0,8,0,0" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Settings_AutoInstallUpdates}" Margin="0,12,0,0"
+                                  IsChecked="{Binding Settings.AutoInstallUpdates}" IsEnabled="{Binding Settings.CheckForUpdates}"
+                                  AutomationProperties.AutomationId="AutoInstallUpdatesToggle" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings_AutoInstallUpdatesHint}" Margin="0,8,0,0" />
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Settings_CheckNow}"
                                     Command="{Binding CheckUpdatesNowCommand}" AutomationProperties.AutomationId="CheckUpdatesNow" />

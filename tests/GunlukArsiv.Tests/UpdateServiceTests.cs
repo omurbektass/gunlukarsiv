@@ -1,3 +1,4 @@
+﻿using System.IO;
 using System.Net;
 using System.Net.Http;
 using GunlukArsiv.Models;
@@ -130,16 +131,129 @@ public class UpdateServiceTests
     public void ShouldAutoCheck_IsOffByDefault()
     {
         Assert.False(new AppSettings().CheckForUpdates);
-        Assert.False(UpdateService.ShouldAutoCheck(new AppSettings(), DateTime.UtcNow));
+        Assert.False(UpdateService.ShouldAutoCheck(new AppSettings(), DateTime.UtcNow, atStartup: true));
     }
 
     [Fact]
-    public void ShouldAutoCheck_AtMostOncePerDay()
+    public void ShouldAutoCheck_WhileRunning_AtMostOncePerDay()
     {
         var now = new DateTime(2026, 12, 13, 12, 0, 0, DateTimeKind.Utc);
-        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true }, now));
-        Assert.False(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddHours(-5) }, now));
-        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddHours(-25) }, now));
-        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddDays(3) }, now));
+        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true }, now, atStartup: false));
+        Assert.False(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddHours(-5) }, now, atStartup: false));
+        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddHours(-25) }, now, atStartup: false));
+        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddDays(3) }, now, atStartup: false));
+    }
+
+    [Fact]
+    public void ShouldAutoCheck_AtStartup_EvenRightAfterAnEarlierCheck()
+    {
+        // Yayından hemen önce yapılan denetim "güncel" dese bile bir sonraki açılış yeni sürümü görmeli.
+        var now = new DateTime(2026, 12, 13, 12, 0, 0, DateTimeKind.Utc);
+        Assert.True(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = true, LastUpdateCheckUtc = now.AddMinutes(-3) }, now, atStartup: true));
+        Assert.False(UpdateService.ShouldAutoCheck(new AppSettings { CheckForUpdates = false }, now, atStartup: true));
+    }
+
+    // ------------------------------------------------------------ Otomatik kurulum
+
+    private const string Download = "https://github.com/omurbektass/gunlukarsiv/releases/download/v1.4.0/";
+
+    private static string ReleaseWithAssets(string exeUrl = Download + "GunlukArsiv-Setup-v1.4.0.exe", string shaUrl = Download + "GunlukArsiv-Setup-v1.4.0.exe.sha256") =>
+        $$"""
+        {"tag_name":"v1.4.0","html_url":"https://github.com/omurbektass/gunlukarsiv/releases/tag/v1.4.0","draft":false,"prerelease":false,
+         "assets":[{"name":"GunlukArsiv-Setup-v1.4.0.exe","browser_download_url":"{{exeUrl}}"},
+                   {"name":"GunlukArsiv-Setup-v1.4.0.exe.sha256","browser_download_url":"{{shaUrl}}"}]}
+        """;
+
+    [Fact]
+    public void ParseRelease_ReadsInstallerAndChecksumAssets()
+    {
+        var info = UpdateService.ParseRelease(ReleaseWithAssets())!;
+        Assert.Equal(Download + "GunlukArsiv-Setup-v1.4.0.exe", info.InstallerUrl);
+        Assert.Equal(Download + "GunlukArsiv-Setup-v1.4.0.exe.sha256", info.ChecksumUrl);
+    }
+
+    [Theory]
+    [InlineData("https://kotu-site.example/GunlukArsiv-Setup-v1.4.0.exe", Download + "GunlukArsiv-Setup-v1.4.0.exe.sha256")]
+    [InlineData(Download + "GunlukArsiv-Setup-v1.4.0.exe", "https://github.com/baska/gunlukarsiv/releases/download/v1.4.0/x.sha256")]
+    [InlineData("http://github.com/omurbektass/gunlukarsiv/releases/download/v1.4.0/GunlukArsiv-Setup-v1.4.0.exe", Download + "GunlukArsiv-Setup-v1.4.0.exe.sha256")]
+    public void ParseRelease_IgnoresUntrustedAssets(string exeUrl, string shaUrl)
+    {
+        var info = UpdateService.ParseRelease(ReleaseWithAssets(exeUrl, shaUrl))!;
+        Assert.Null(info.InstallerUrl);
+        Assert.Null(info.ChecksumUrl);
+    }
+
+    private static readonly byte[] SetupBytes = "MZ sahte kurulum"u8.ToArray();
+
+    private static FakeHandler Assets(string checksumText) => new(request => new HttpResponseMessage(HttpStatusCode.OK)
+    {
+        Content = request.RequestUri!.AbsolutePath.EndsWith(".sha256", StringComparison.Ordinal)
+            ? new StringContent(checksumText)
+            : new ByteArrayContent(SetupBytes),
+    });
+
+    private static string Sha(byte[] data) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data));
+
+    private static string TempFolder() => Path.Combine(Path.GetTempPath(), "ga-update-" + Guid.NewGuid().ToString("N"));
+
+    [Fact]
+    public async Task DownloadInstaller_WithMatchingChecksum_ReturnsVerifiedFile()
+    {
+        var folder = TempFolder();
+        try
+        {
+            using var service = new UpdateService(Assets(Sha(SetupBytes) + "  GunlukArsiv-Setup-v1.4.0.exe\n"));
+            var path = await service.DownloadInstallerAsync(UpdateService.ParseRelease(ReleaseWithAssets())!, folder);
+
+            Assert.NotNull(path);
+            Assert.Equal("GunlukArsiv-Setup-v1.4.0.exe", Path.GetFileName(path));
+            Assert.Equal(SetupBytes, File.ReadAllBytes(path!));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("0000000000000000000000000000000000000000000000000000000000000000  GunlukArsiv-Setup-v1.4.0.exe")]
+    [InlineData("bozuk")]
+    [InlineData("")]
+    public async Task DownloadInstaller_WithWrongOrMissingChecksum_KeepsNothing(string checksum)
+    {
+        var folder = TempFolder();
+        try
+        {
+            using var service = new UpdateService(Assets(checksum));
+            var path = await service.DownloadInstallerAsync(UpdateService.ParseRelease(ReleaseWithAssets())!, folder);
+
+            Assert.Null(path);
+            Assert.True(!Directory.Exists(folder) || Directory.GetFiles(folder).Length == 0, "doğrulanmayan dosya silinmeli");
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadInstaller_WithoutAssets_DownloadsNothing()
+    {
+        var handler = Assets("x");
+        using var service = new UpdateService(handler);
+        Assert.Null(await service.DownloadInstallerAsync(UpdateService.ParseRelease(Release("v1.4.0"))!, TempFolder()));
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public void AutoInstall_IsOffByDefault() => Assert.False(new AppSettings().AutoInstallUpdates);
+
+    [Fact]
+    public void InstallerArguments_AreSilentAndMarkAutoUpdate()
+    {
+        Assert.Contains("/VERYSILENT", UpdateService.InstallerArguments);
+        Assert.Contains("/SUPPRESSMSGBOXES", UpdateService.InstallerArguments);
+        Assert.Contains("/NORESTART", UpdateService.InstallerArguments);
+        Assert.Contains("/AUTOUPDATE=1", UpdateService.InstallerArguments);
     }
 }

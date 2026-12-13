@@ -67,11 +67,16 @@ Sorgu kelimelere ayrılır; her kelime ya tarih etiketinde (ISO, `gg.aa.yyyy`, T
 "Şimdi denetle" dediğinde çalışır.
 
 - İstek: `GET api.github.com/repos/omurbektass/gunlukarsiv/releases/latest`, gövdesiz, genel `User-Agent: GunlukArsiv-UpdateCheck/1`, 10 sn zaman aşımı.
-- Otomatik denetim açılışta, son başarılı denetimden 24 saat geçtiyse yapılır; ağ hatası sessizce geçilir.
+- Otomatik denetim her açılışta, uygulama açık kaldıkça da son başarılı denetimden 24 saat sonra yapılır; ağ hatası sessizce geçilir.
+  (Önceden açılışta da 24 saat bekleniyordu: yayından hemen önceki bir "güncel" sonucu bir gün boyunca bildirimi engelliyordu.)
 - Etiket (`v1.2.3`) sürüme çevrilir; taslak ve ön sürümler yok sayılır. Yalnızca daha yeni bir sürüm bildirilir.
 - Bildirimdeki bağlantı yalnızca `https://github.com/omurbektass/gunlukarsiv/releases/...` ise kullanılır; değilse proje Releases sayfası açılır.
-- Uygulama kendini güncellemez, dosya indirmez veya çalıştırmaz: imzasız bir kurulum dosyasını sessizce çalıştırmak güvenlik riskidir.
-  Kullanıcı yeni kurulumu çalıştırdığında Inno Setup aynı `AppId` ile yükseltme yapar; günlükler ve ayarlar korunur.
+- Otomatik kurulum yalnızca `AutoInstallUpdates` açıksa (varsayılan kapalı) yapılır. Kurulum dosyası ve `.sha256` özeti
+  yalnızca `https://github.com/omurbektass/gunlukarsiv/releases/download/` altından ve `GunlukArsiv-Setup-<etiket>.exe` adıyla
+  kabul edilir; `%LOCALAPPDATA%\GunlukArsiv\Guncelleme` içine indirilir, özet tutmazsa silinir. Sonra yazı kaydedilir,
+  kurulum `runas` ile `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AUTOUPDATE=1` başlatılır (onay reddedilirse uygulama açık
+  kalır) ve pencere kapanır. Inno Setup aynı `AppId` ile yükseltir; `/AUTOUPDATE=1` görünce uygulamayı `explorer.exe`
+  üzerinden yönetici olmadan yeniden açar. Kurulum imzasız olduğundan özet yalnızca bozuk indirmeye karşı korur.
 - "Bu sürümü atla" sürüm numarasını `SkippedUpdateVersion` olarak saklar; daha yeni bir sürüm çıkınca bildirim yeniden gelir.
 
 ## Performans

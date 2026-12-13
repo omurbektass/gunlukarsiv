@@ -67,6 +67,27 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Yeni sürümü indirip hemen kur (varsayılan kapalı; yalnızca denetim açıkken etkili).</summary>
+    public bool AutoInstallUpdates
+    {
+        get => _settings.AutoInstallUpdates;
+        set
+        {
+            if (_settings.AutoInstallUpdates == value)
+            {
+                return;
+            }
+
+            _settings.AutoInstallUpdates = value;
+            OnPropertyChanged();
+            _scheduleSave();
+            if (value && _settings.CheckForUpdates)
+            {
+                CheckForUpdatesEnabled?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
     public string LastUpdateCheckText => _settings.LastUpdateCheckUtc is DateTime last
         ? Loc.F("Update_LastChecked", last.ToLocalTime().ToString("g", Loc.Culture))
         : Loc.T("Update_NeverChecked");

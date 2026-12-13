@@ -2,10 +2,13 @@
 
 Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her önemli aşamadan sonra güncellenir.
 
-- **Aktif branch:** `develop` (`main` ile aynı: v1.3.0)
-- **Son yayın:** v1.3.0 (2026-12-13): yazma sesi profilleri, açılış sesi düzeltmesi, PR #8 inceleme düzeltmeleri.
-  Etiket `v1.3.0` → `fbd1235`.
-- **Mevcut görev:** yok. Açık PR #9 (develop → main) gereksiz; kullanıcı kapatabilir.
+- **Aktif branch:** `feature/auto-update` (develop'tan; yerel, push edilmedi)
+- **Son yayın:** v1.3.0 (2026-12-13). Etiket `v1.3.0` → `fbd1235`.
+- **Mevcut görev:** Otomatik güncelleme: her açılışta denetim (24 saat kilidi düzeltmesi) + isteğe bağlı "indir ve hemen kur"
+  (SHA-256 doğrulama, runas sessiz kurulum, /AUTOUPDATE=1 ile explorer üzerinden yeniden açılma). Kod + testler bitti;
+  kullanıcı onayı bekleniyor. Elle denenmedi: UAC onayıyla uygulamanın kendi başlattığı kurulum (yalnızca 1.4.0 yayımlanınca
+  gerçekten denenebilir).
+- **Açık PR #9** (develop → main) gereksiz; kullanıcı kapatabilir.
 - **Not:** `main` korumasında açık inceleme yorumları merge'ü engeller ("Resolve conversation" gerekir).
   PowerShell'den `git push` çalışmaz (kimlik istemi yok); push'u bash ile yap.
 - **Ses üretimi:** kaynak kayıtlar `scripts/sounds/sources.tsv` (Freesound CC0, ön izleme mp3 → wav), işleme

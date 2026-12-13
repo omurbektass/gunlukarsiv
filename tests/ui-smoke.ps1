@@ -164,6 +164,8 @@ if ($settingsBtn) {
     Save-WindowImage $proc.MainWindowHandle "05-ayarlar-$($Theme.ToLower()).png"
 }
 Check "Ayarlar düğmesi bulundu" ($null -ne $settingsBtn)
+$autoInstall = Find-ById $root "AutoInstallUpdatesToggle"
+Check "Otomatik kurulum seçeneği var ve güncelleme denetimi kapalıyken pasif" ($autoInstall -and -not $autoInstall.Current.IsEnabled)
 
 function Find-Button($name) {
     $cond = New-Object System.Windows.Automation.AndCondition(

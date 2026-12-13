@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+### Eklendi
+- İsteğe bağlı otomatik güncelleme (varsayılan kapalı): Ayarlar → Güncellemeler → "Yeni sürümü otomatik indir ve kur".
+  Yeni sürüm bulununca kurulum dosyası yalnızca bu projenin GitHub Release'inden indirilir, SHA-256 özeti doğrulanır
+  (tutmazsa kurulmaz), yazı kaydedilir, Windows yönetici onayı istenir, uygulama kapanıp sessizce güncellenir ve kendiliğinden
+  yeniden açılır. Onay reddedilir veya indirme olmazsa her zamanki bildirim kalır. Kurulum dosyası dijital olarak imzalı değildir.
+
+### Düzeltildi
+- Güncelleme denetimi açıkken yeni sürüm bildirimi gecikebiliyordu: başarılı bir denetimden sonra 24 saat yeniden
+  bakılmıyordu (yayından hemen önceki denetim bir gün boyunca "güncel" sayılıyordu). Artık her açılışta denetlenir; uygulama
+  uzun süre açık kalırsa günde bir kez daha.
+
 ## [1.3.0] - 2026-12-13
 
 ### Eklendi

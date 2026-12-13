@@ -108,9 +108,12 @@
     <sys:String x:Key="AlreadyRunning">GunlukArsiv zaten çalışıyor.</sys:String>
     <sys:String x:Key="Settings_Updates">Güncellemeler</sys:String>
     <sys:String x:Key="Settings_CheckUpdates">Yeni sürümleri otomatik denetle</sys:String>
-    <sys:String x:Key="Settings_CheckUpdatesHint">Açıkken uygulama günde en fazla bir kez GitHub'a bağlanıp yeni sürüm olup olmadığına bakar. Yalnızca son sürüm numarası istenir; günlükleriniz ve ayarlarınız asla gönderilmez. GitHub bu istekte IP adresinizi görebilir. Uygulama kendini güncellemez; yeni sürümü indirme sayfasından siz kurarsınız.</sys:String>
+    <sys:String x:Key="Settings_CheckUpdatesHint">Açıkken uygulama her açılışta (uzun süre açık kalırsa günde bir kez de) GitHub'a bağlanıp yeni sürüm olup olmadığına bakar. Yalnızca son sürüm bilgisi istenir; günlükleriniz ve ayarlarınız asla gönderilmez. GitHub bu istekte IP adresinizi görebilir.</sys:String>
+    <sys:String x:Key="Settings_AutoInstallUpdates">Yeni sürümü otomatik indir ve kur</sys:String>
+    <sys:String x:Key="Settings_AutoInstallUpdatesHint">Açıkken yeni sürüm bulununca kurulum dosyası yalnızca bu projenin GitHub sayfasından indirilir ve SHA-256 özeti denetlenir; tutmazsa kurulmaz. Ardından yazınız kaydedilir, Windows yönetici onayı ister, uygulama kapanıp güncellenir ve kendiliğinden yeniden açılır. Günlükleriniz ve ayarlarınız korunur.</sys:String>
     <sys:String x:Key="Settings_CheckNow">Şimdi denetle</sys:String>
     <sys:String x:Key="Update_Available">Yeni sürüm var: {0} (kullandığınız sürüm: {1})</sys:String>
+    <sys:String x:Key="Update_Installing">Yeni sürüm {0} indiriliyor. Ardından GunlukArsiv kapanıp güncellenecek ve yeniden açılacak.</sys:String>
     <sys:String x:Key="Update_Download">İndirme sayfasını aç</sys:String>
     <sys:String x:Key="Update_Skip">Bu sürümü atla</sys:String>
     <sys:String x:Key="Update_UpToDate">En güncel sürümü kullanıyorsunuz ({0}).</sys:String>
