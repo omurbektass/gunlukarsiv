@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+## [1.3.0] - 2026-12-13
+
 ### Eklendi
 - Açılış animasyonu: uygulama açılırken orijinal GünlükArşiv logotype'ı daktiloyla yazılır gibi harf harf belirir,
   kitap çizgisi soldan sağa çizilir, yeşil ayraç yerine oturur ve görünüm yumuşakça ana arayüze geçer (~2,3 sn).
