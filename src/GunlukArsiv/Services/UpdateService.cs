@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Net.Http;
@@ -36,7 +37,11 @@ public sealed class UpdateService : IDisposable
     /// <summary>Sessiz kurulum; /AUTOUPDATE=1 kurulumun bitince uygulamayı yeniden açmasını sağlar (installer/setup.iss).</summary>
     public const string InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AUTOUPDATE=1";
 
-    private const long MaxInstallerBytes = 300L * 1024 * 1024;
+    /// <summary>Kurulum dosyası için üst sınır (testlerde küçültülür).</summary>
+    internal long MaxInstallerBytes { get; init; } = 300L * 1024 * 1024;
+
+    /// <summary>Takılan bir indirmeden vazgeçme süresi (testlerde kısaltılır).</summary>
+    internal TimeSpan DownloadTimeout { get; init; } = TimeSpan.FromMinutes(20);
 
     private readonly HttpClient _http;
 
@@ -97,6 +102,10 @@ public sealed class UpdateService : IDisposable
         }
 
         var path = Path.Combine(folder, Path.GetFileName(new Uri(installerUrl).AbsolutePath));
+        var wrote = false; // yalnızca bu denemenin yazdığı dosya silinir
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(DownloadTimeout); // takılan indirme sonsuza dek beklenmez
+        cancellationToken = limit.Token;
         try
         {
             var expected = ParseChecksum(await _http.GetStringAsync(checksumUrl, cancellationToken).ConfigureAwait(false));
@@ -116,7 +125,20 @@ public sealed class UpdateService : IDisposable
 
                 await using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
                 await using var target = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
-                await source.CopyToAsync(target, cancellationToken).ConfigureAwait(false);
+                wrote = true;
+                var buffer = new byte[81920];
+                long total = 0;
+                int read;
+                while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    total += read;
+                    if (total > MaxInstallerBytes) // sunucu boyut bildirmese de sınır uygulanır
+                    {
+                        throw new IOException("Kurulum dosyası beklenenden büyük.");
+                    }
+
+                    await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                }
             }
 
             byte[] actual;
@@ -130,11 +152,16 @@ public sealed class UpdateService : IDisposable
                 return path;
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) // ağ, dosya, zaman aşımı...: güncelleme bildirimi kalır, uygulama etkilenmez
         {
+            Debug.WriteLine("Güncelleme indirilemedi: " + ex.Message);
         }
 
-        TryDelete(path);
+        if (wrote)
+        {
+            TryDelete(path);
+        }
+
         return null;
     }
 
@@ -143,6 +170,26 @@ public sealed class UpdateService : IDisposable
     {
         var token = text.Trim().Split([' ', '\t', '\r', '\n', '*'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         return token is { Length: 64 } && token.All(Uri.IsHexDigit) ? token : null;
+    }
+
+    /// <summary>Önceki güncellemelerden kalan kurulum dosyalarını siler.</summary>
+    internal static void ClearOldInstallers(string folder)
+    {
+        try
+        {
+            if (!Directory.Exists(folder))
+            {
+                return;
+            }
+
+            foreach (var file in Directory.EnumerateFiles(folder, "GunlukArsiv-Setup-*.exe").ToList())
+            {
+                TryDelete(file); // kilitli bir dosya diğerlerini engellemez
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     private static void TryDelete(string path)

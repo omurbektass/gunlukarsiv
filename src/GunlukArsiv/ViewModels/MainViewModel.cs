@@ -1254,11 +1254,16 @@ public sealed class MainViewModel : ObservableObject
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
                 AppEdition.Id,
                 "Guncelleme");
-            ClearOldInstallers(folder);
-            string? path;
-            using (var service = new UpdateService())
+            UpdateService.ClearOldInstallers(folder);
+            string? path = null;
+            try
             {
+                using var service = new UpdateService();
                 path = await service.DownloadInstallerAsync(update, folder);
+            }
+            catch (Exception ex) // indirme hatası güncelleme akışından kaçmaz; bildirim kalır
+            {
+                Debug.WriteLine("Güncelleme indirilemedi: " + ex.Message);
             }
 
             if (path is null || !await FlushAsync())
@@ -1289,23 +1294,6 @@ public sealed class MainViewModel : ObservableObject
         if (started)
         {
             UpdateInstallStarted?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    private static void ClearOldInstallers(string folder)
-    {
-        try
-        {
-            if (Directory.Exists(folder))
-            {
-                foreach (var file in Directory.EnumerateFiles(folder, "GunlukArsiv-Setup-*.exe"))
-                {
-                    File.Delete(file);
-                }
-            }
-        }
-        catch (Exception ex) when (IsFileError(ex))
-        {
         }
     }
 
