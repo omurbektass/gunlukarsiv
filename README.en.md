@@ -29,6 +29,7 @@
 - Search by date (`december 13`, `2026-12`, `13.12.2026`), content or words; use `"quotes"` for whole words.
 - Edit past entries, delete with confirmation (to the Recycle Bin), export a single entry.
 - Light / dark / system theme, font, font size, line spacing, collapsible sidebar, focus mode (F11).
+- Typewriter mode: while you type the view glides in to your line, menus hide, and like a typewriter the cursor stays centred while the paper slides; it returns to normal when you stop (can be turned off).
 - Change the journal folder (with an option to move entries), open the folder, export everything as one TXT, import TXT entries, ZIP backup.
 - Turkish (default) and English UI.
 - Midnight detection: your text is never moved to the new day; a notice lets you switch to today.

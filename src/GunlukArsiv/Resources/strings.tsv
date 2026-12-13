@@ -20,6 +20,9 @@ Tip_ToggleSidebar	Kenar menüsünü aç/kapat (Ctrl+B)	Toggle sidebar (Ctrl+B)
 Tip_Export	Günlüğü dışa aktar (Ctrl+E)	Export entry (Ctrl+E)
 Tip_Delete	Günlüğü sil	Delete entry
 Tip_Focus	Odak modu (F11)	Focus mode (F11)
+Tip_TypewriterToggle	Daktilo modu (aç/kapat)	Typewriter mode (on/off)
+Tip_ThemeToggle	Koyu / açık tema	Dark / light theme
+Typewriter_EscHint	Daktilo modundan çıkmak için Esc tuşuna basın	Press Esc to leave typewriter mode
 Tip_ExitFocus	Odak modundan çık (Esc)	Exit focus mode (Esc)
 Tip_Close	Kapat	Close
 Banner_NewDay	Yeni bir gün başladı. Önceki günlüğünüz kaydedildi.	A new day has started. Your previous entry has been saved.
@@ -110,3 +113,7 @@ Update_AskOpen	Yeni sürüm var: {0} (kullandığınız sürüm: {1}).\n\nİndir
 Update_Failed	Güncelleme denetlenemedi:\n{0}\n\nİnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.	Could not check for updates:\n{0}\n\nCheck your internet connection and try again later.
 Update_LastChecked	Son denetim: {0}	Last checked: {0}
 Update_NeverChecked	Henüz denetlenmedi	Not checked yet
+Settings_Typewriter	Daktilo modu	Typewriter mode
+Settings_TypewriterHint	Yazmaya başlayınca görünüm akıcı bir şekilde satıra yaklaşır, menüler gizlenir ve imleç kalınlaşır. Daktilodaki gibi imleç ortada durur, yazdıkça kâğıt sola kayar, satır bitince başa döner; 5 satırdan uzaktaki satırlar yavaşça silikleşir. Yazmayı bıraktığınızda veya sayfayı tamamen sildiğinizde ekran normale döner.	When you start typing the view glides in to your line, menus hide and the cursor thickens. Like a typewriter, the cursor stays in the middle and the paper slides left as you type, returning at the end of the line; lines more than 5 away fade gently. When you stop typing or clear the page, the screen returns to normal.
+Settings_TypewriterDelay	Normale dönme süresi	Return to normal after
+Settings_TypewriterDelayValue	{0} sn	{0} s

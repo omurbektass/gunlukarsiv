@@ -24,6 +24,9 @@
     <sys:String x:Key="Tip_Export">Günlüğü dışa aktar (Ctrl+E)</sys:String>
     <sys:String x:Key="Tip_Delete">Günlüğü sil</sys:String>
     <sys:String x:Key="Tip_Focus">Odak modu (F11)</sys:String>
+    <sys:String x:Key="Tip_TypewriterToggle">Daktilo modu (aç/kapat)</sys:String>
+    <sys:String x:Key="Tip_ThemeToggle">Koyu / açık tema</sys:String>
+    <sys:String x:Key="Typewriter_EscHint">Daktilo modundan çıkmak için Esc tuşuna basın</sys:String>
     <sys:String x:Key="Tip_ExitFocus">Odak modundan çık (Esc)</sys:String>
     <sys:String x:Key="Tip_Close">Kapat</sys:String>
     <sys:String x:Key="Banner_NewDay">Yeni bir gün başladı. Önceki günlüğünüz kaydedildi.</sys:String>
@@ -114,4 +117,8 @@
     <sys:String x:Key="Update_Failed">Güncelleme denetlenemedi:\n{0}\n\nİnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.</sys:String>
     <sys:String x:Key="Update_LastChecked">Son denetim: {0}</sys:String>
     <sys:String x:Key="Update_NeverChecked">Henüz denetlenmedi</sys:String>
+    <sys:String x:Key="Settings_Typewriter">Daktilo modu</sys:String>
+    <sys:String x:Key="Settings_TypewriterHint">Yazmaya başlayınca görünüm akıcı bir şekilde satıra yaklaşır, menüler gizlenir ve imleç kalınlaşır. Daktilodaki gibi imleç ortada durur, yazdıkça kâğıt sola kayar, satır bitince başa döner; 5 satırdan uzaktaki satırlar yavaşça silikleşir. Yazmayı bıraktığınızda veya sayfayı tamamen sildiğinizde ekran normale döner.</sys:String>
+    <sys:String x:Key="Settings_TypewriterDelay">Normale dönme süresi</sys:String>
+    <sys:String x:Key="Settings_TypewriterDelayValue">{0} sn</sys:String>
 </ResourceDictionary>

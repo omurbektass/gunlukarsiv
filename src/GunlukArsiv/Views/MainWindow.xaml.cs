@@ -1,7 +1,8 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using GunlukArsiv.Helpers;
 using GunlukArsiv.Models;
 using GunlukArsiv.Services;
@@ -24,6 +25,11 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings;
     private WindowState _stateBeforeFocus;
     private bool _closingConfirmed;
+    private readonly TypewriterModeTracker _typewriter = new();
+    private readonly DispatcherTimer _typewriterTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private TypewriterPresenter? _typewriterPresenter;
+    private bool _typewriterFollowPending;
+    private bool _typewriterExitImmediately;
 
     public MainWindow(MainViewModel viewModel, AppSettings settings)
     {
@@ -50,6 +56,116 @@ public partial class MainWindow : Window
         Closing += OnClosing;
         Closed += (_, _) => _viewModel.Shutdown();
         KeyDown += OnWindowKeyDown;
+        SetupTypewriter(viewModel);
+    }
+
+    private void SetupTypewriter(MainViewModel viewModel)
+    {
+        // Odak modunda olunmasa bile yazarken menüler gizlenir; büyütülmüş yazı pencerenin tamamını kullanır.
+        _typewriterPresenter = new TypewriterPresenter(
+            Editor, (FrameworkElement)Content, [SidebarHost, TopBar, BannerArea, EditorHeader, StatusBar])
+        {
+            Hint = TypewriterHint,
+        };
+        ThemeService.Changed += (_, _) => viewModel.Settings.RefreshThemeState();
+        TypewriterQuickToggle.Click += (_, _) => Editor.Focus(); // tıkladıktan sonra yazmaya devam edilebilsin
+        ThemeQuickToggle.Click += (_, _) => Editor.Focus();
+        ApplyTypewriterSettings();
+        viewModel.Settings.TypewriterSettingsChanged += (_, _) => ApplyTypewriterSettings();
+
+        _typewriter.Entered += (_, _) =>
+        {
+            _typewriterPresenter.Enter();
+            _typewriterTimer.Start();
+        };
+        _typewriter.Exited += (_, _) =>
+        {
+            _typewriterTimer.Stop();
+            _typewriterPresenter.Exit(_typewriterExitImmediately);
+            _typewriterExitImmediately = false;
+        };
+        _typewriterTimer.Tick += (_, _) => _typewriter.Tick(DateTime.Now);
+
+        // Yalnızca kullanıcının yazması başlatır; gün değişimi gibi programatik metin değişimleri başlatmaz.
+        Editor.PreviewTextInput += (_, e) =>
+        {
+            if (!string.IsNullOrEmpty(e.Text))
+            {
+                NotifyTyping();
+            }
+        };
+        Editor.PreviewKeyDown += (_, e) =>
+        {
+            if (TypewriterModeTracker.IsTypingKey(e.Key, Keyboard.Modifiers, Editor.Text.Length))
+            {
+                NotifyTyping();
+            }
+            else if (TypewriterModeTracker.IsNavigationKey(e.Key))
+            {
+                _typewriter.NotifyNavigation(DateTime.Now); // gezinirken mod kapanmasın
+            }
+        };
+        DataObject.AddPastingHandler(Editor, (_, _) => NotifyTyping());
+        Editor.TextChanged += (_, _) =>
+        {
+            _typewriter.NotifyTextLength(Editor.Text.Length); // bütün yazı silinince normale dön
+            ScheduleTypewriterFollow();
+        };
+        Editor.SelectionChanged += (_, _) => ScheduleTypewriterFollow();
+        EditorViewport.SizeChanged += (_, _) => ScheduleTypewriterFollow();
+
+        // Esc, tıklama ve tekerlek görünümü hemen normale döndürür.
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape && _typewriter.IsActive)
+            {
+                _typewriter.Cancel();
+                e.Handled = true;
+            }
+        };
+        PreviewMouseDown += (_, _) => CancelTypewriterImmediately();
+        PreviewMouseWheel += (_, _) => CancelTypewriterImmediately();
+        viewModel.SearchFocusRequested += (_, _) => _typewriter.Cancel();
+    }
+
+    /// <summary>Fare etkileşiminde animasyonsuz çıkış: tıklama/sürükleme hareket eden metne denk gelmesin.</summary>
+    private void CancelTypewriterImmediately()
+    {
+        if (_typewriter.IsActive)
+        {
+            _typewriterExitImmediately = true;
+            _typewriter.Cancel();
+        }
+    }
+
+    private void ApplyTypewriterSettings()
+    {
+        _typewriter.IdleTimeout = TimeSpan.FromSeconds(_settings.TypewriterIdleSeconds);
+        _typewriter.Enabled = _settings.TypewriterMode;
+    }
+
+    private void NotifyTyping()
+    {
+        if (!Editor.IsReadOnly)
+        {
+            _typewriter.NotifyTyping(DateTime.Now);
+        }
+    }
+
+    /// <summary>Yerleşim güncellendikten sonra imlecin yeni konumunu ölçmek için kamerayı bir kez izletir.</summary>
+    private void ScheduleTypewriterFollow()
+    {
+        if (!_typewriter.IsActive || _typewriterFollowPending)
+        {
+            return;
+        }
+
+        _typewriterFollowPending = true;
+        Dispatcher.BeginInvoke(() =>
+        {
+            _typewriterFollowPending = false;
+            _typewriterPresenter?.Follow();
+        }, DispatcherPriority.Loaded);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -62,10 +178,12 @@ public partial class MainWindow : Window
                 break;
             case nameof(MainViewModel.IsFocusMode):
                 ApplyFocusMode(_viewModel.IsFocusMode);
+                ScheduleTypewriterFollow();
                 break;
             case nameof(MainViewModel.IsSettingsOpen):
                 if (_viewModel.IsSettingsOpen)
                 {
+                    _typewriter.Cancel();
                     FadeIn(SettingsPanel, 0.0);
                 }
                 else
@@ -124,6 +242,7 @@ public partial class MainWindow : Window
 
     private void OnEntryLoaded()
     {
+        _typewriter.Cancel();
         // Başka bir günlüğe geçildiğinde geri alma geçmişi önceki günlüğün metnini içermemeli.
         Editor.IsUndoEnabled = false;
         Editor.IsUndoEnabled = true;

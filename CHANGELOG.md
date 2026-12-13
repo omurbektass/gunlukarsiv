@@ -4,6 +4,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+### Eklendi
+- Daktilo modu: yazmaya başlayınca görünüm akıcı bir şekilde yazılan satıra yaklaşır ve (odak modunda olmasanız da)
+  menüler gizlenir. Gerçek daktilodaki gibi imleç ekranın ortasında durur, yazdıkça kâğıt yumuşakça sola kayar ve
+  satır bitince başa döner. İmleç kalınlaşır; etkin satırın 5 satır ötesi yavaşça silikleşir; kâğıt kayarken önceki
+  kelimeler pencerenin tam kenarında değil, biraz içeride yumuşakça kaybolur. Yazma bırakılınca (varsayılan 20 sn, 5–60 sn ayarlanabilir; mod açıkken ok tuşlarıyla gezinmek süreyi sıfırlar) veya sayfadaki bütün yazı silinince ekran
+- Yazı alanının üst ortasında daktilo modunu açıp kapatan ve koyu/açık temaya geçiren animasyonlu düğmeler.
+  Daktilo modundayken altta soluk bir "Esc ile çık" ipucu belirir.
+  normale döner. Esc, tıklama, kaydırma, Ctrl+F veya başka güne geçiş hemen normale döndürür. Ayarlar → Görünüm'den
+  kapatılabilir. Metne, kayda ve imlece dokunmaz.
+
 ## [1.1.0] - 2026-12-13
 
 ### Eklendi
