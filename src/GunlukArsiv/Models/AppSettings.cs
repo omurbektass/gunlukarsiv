@@ -52,6 +52,12 @@ public sealed class AppSettings
     /// <summary>Daktilo modu: yazarken görünüm yakınlaşır ve imleci izler, üst satırlar silikleşir.</summary>
     public bool TypewriterMode { get; set; } = true;
 
+    /// <summary>Açılışta logotype animasyonu (varsayılan açık).</summary>
+    public bool StartupAnimation { get; set; } = true;
+
+    /// <summary>Açılış animasyonunda hafif daktilo sesleri (varsayılan kapalı).</summary>
+    public bool StartupAnimationSound { get; set; }
+
     /// <summary>Yazma bırakıldıktan kaç saniye sonra görünüm normale döner.</summary>
     public double TypewriterIdleSeconds { get; set; } = 20;
 

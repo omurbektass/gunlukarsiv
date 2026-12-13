@@ -84,6 +84,38 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    public bool StartupAnimation
+    {
+        get => _settings.StartupAnimation;
+        set
+        {
+            if (_settings.StartupAnimation == value)
+            {
+                return;
+            }
+
+            _settings.StartupAnimation = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool StartupAnimationSound
+    {
+        get => _settings.StartupAnimationSound;
+        set
+        {
+            if (_settings.StartupAnimationSound == value)
+            {
+                return;
+            }
+
+            _settings.StartupAnimationSound = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
     /// <summary>Normale dönme süresi (saniye, tam sayı, 5–30).</summary>
     public double TypewriterIdleSeconds
     {
