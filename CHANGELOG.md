@@ -17,6 +17,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - Açılış animasyonu kapanırken logo birkaç kare arayüzün üstünde hayalet gibi kalıyordu (arka plan ve logo birlikte
   soluyordu). Artık önce logo, ardından arka plan solar. Windows'ta animasyon efektleri kapalıyken logo yarım bir
   solmayla takılarak beliriyordu; artık ilk karede tam görünür.
+- Windows'ta "Animasyon efektleri" kapalı olan bilgisayarlarda (birçoğunda performans için kapalı gelir) daktilo animasyonu
+  hiç oynamıyor, yalnızca hazır logo görünüp ardından sesler geliyordu. Animasyon artık her bilgisayarda tam oynar;
+  istemeyen Ayarlar'dan kapatır. Açılış sesleri önceden hazırlanır, ilk tık animasyonla birlikte çalar.
 
 ## [1.3.0] - 2026-12-13
 

@@ -126,7 +126,7 @@
     <sys:String x:Key="Settings_TypewriterDelay">Normale dönme süresi</sys:String>
     <sys:String x:Key="Settings_TypewriterDelayValue">{0} sn</sys:String>
     <sys:String x:Key="Settings_StartupAnimation">Açılış animasyonu</sys:String>
-    <sys:String x:Key="Settings_StartupAnimationHint">Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa logo kısa bir solmayla belirir; açılış sesi yine çalar.</sys:String>
+    <sys:String x:Key="Settings_StartupAnimationHint">Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. İstemiyorsanız buradan kapatın.</sys:String>
     <sys:String x:Key="Settings_StartupSound">Açılış animasyonu sesi</sys:String>
     <sys:String x:Key="Settings_Sound">Ses</sys:String>
     <sys:String x:Key="Settings_TypewriterSound">Yazma sesleri</sys:String>

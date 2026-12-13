@@ -339,4 +339,26 @@ public class StartupOverlayTests
             Assert.True(worst < 0.1, $"arayüz görünürken logo hâlâ görünüyordu (en fazla {worst:0.00})");
         });
     }
+
+    /// <summary>
+    /// Windows'ta "Animasyon efektleri" kapalı olan bilgisayarlarda (birçoğunda performans için kapalı gelir) daktilo
+    /// animasyonu hiç oynamıyor, yalnızca hazır logo görünüyordu. Animasyonu uygulamanın kendi ayarı belirler; ortam değişkeni
+    /// yalnızca testler içindir.
+    /// </summary>
+    [Fact]
+    public void FullAnimationPlays_EvenWhenWindowsAnimationEffectsAreOff()
+    {
+        var saved = Environment.GetEnvironmentVariable("GUNLUKARSIV_STARTUP_MOTION");
+        try
+        {
+            Environment.SetEnvironmentVariable("GUNLUKARSIV_STARTUP_MOTION", null);
+            Assert.False(StartupOverlay.PrefersReducedMotion(), $"Windows animasyon efektleri: {SystemParameters.ClientAreaAnimation}");
+            Environment.SetEnvironmentVariable("GUNLUKARSIV_STARTUP_MOTION", "reduced");
+            Assert.True(StartupOverlay.PrefersReducedMotion());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("GUNLUKARSIV_STARTUP_MOTION", saved);
+        }
+    }
 }

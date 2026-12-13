@@ -122,7 +122,7 @@ Settings_TypewriterHint	Yazmaya başlayınca görünüm akıcı bir şekilde sat
 Settings_TypewriterDelay	Normale dönme süresi	Return to normal after
 Settings_TypewriterDelayValue	{0} sn	{0} s
 Settings_StartupAnimation	Açılış animasyonu	Startup animation
-Settings_StartupAnimationHint	Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa logo kısa bir solmayla belirir; açılış sesi yine çalar.	When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, the logo appears with a short fade; the startup sound still plays.
+Settings_StartupAnimationHint	Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. İstemiyorsanız buradan kapatın.	When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. Turn it off here if you prefer.
 Settings_StartupSound	Açılış animasyonu sesi	Startup animation sound
 Settings_Sound	Ses	Sound
 Settings_TypewriterSound	Yazma sesleri	Typing sounds
