@@ -1,6 +1,7 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using GunlukArsiv.Helpers;
 
 namespace GunlukArsiv.Services;
 
@@ -16,9 +17,11 @@ internal static class StartupSound
     private const uint SndMemory = 0x0004;
 
     // PlaySound(SND_MEMORY | SND_ASYNC) çalarken belleği okur: tamponlar uygulama boyunca sabitlenir (yalnızca ~30 KB).
-    private static readonly Lazy<GCHandle> Key = new(() => Pin(Render(0.032, KeyClick)));
-    private static readonly Lazy<GCHandle> Sweep = new(() => Pin(Render(0.42, PaperSweep)));
-    private static readonly Lazy<GCHandle> Settle = new(() => Pin(Render(0.08, SoftSettle)));
+    private static readonly Lazy<GCHandle> Key = new(() => Pin(Render(Seconds(StartupSoundCue.Key), KeyClick)));
+    private static readonly Lazy<GCHandle> Sweep = new(() => Pin(Render(Seconds(StartupSoundCue.Sweep), PaperSweep)));
+    private static readonly Lazy<GCHandle> Settle = new(() => Pin(Render(Seconds(StartupSoundCue.Settle), SoftSettle)));
+
+    private static double Seconds(StartupSoundCue cue) => StartupTimeline.CueDuration(cue).TotalSeconds;
 
     public static void PlayKey() => Play(Key);
 
@@ -47,7 +50,7 @@ internal static class StartupSound
     /// <summary>Kitap çizgisi: çok kısık, yumuşak bir kâğıt hışırtısı.</summary>
     private static double PaperSweep(double t, Random noise)
     {
-        var envelope = Math.Pow(Math.Sin(Math.PI * t / 0.42), 2);
+        var envelope = Math.Pow(Math.Sin(Math.PI * t / Seconds(StartupSoundCue.Sweep)), 2);
         return (noise.NextDouble() * 2 - 1) * 0.045 * envelope;
     }
 

@@ -57,7 +57,7 @@ public sealed class AppSettings
     /// <summary>Açılışta logotype animasyonu (varsayılan açık).</summary>
     public bool StartupAnimation { get; set; } = true;
 
-    /// <summary>Açılış animasyonunda hafif daktilo sesleri (varsayılan kapalı).</summary>
+    /// <summary>Açılış animasyonunda hafif daktilo sesleri (varsayılan açık; kullanıcının kapattığı seçim korunur).</summary>
     public bool StartupAnimationSound { get; set; } = true;
 
     /// <summary>Günlük yazarken mekanik daktilo sesleri (ana anahtar; alt seçenekler kapatılınca silinmez).</summary>

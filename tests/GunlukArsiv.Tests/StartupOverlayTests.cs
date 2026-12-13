@@ -251,6 +251,14 @@ public class StartupOverlayTests
         Assert.Equal(11, full.Count(c => c.Cue == StartupSoundCue.Key)); // her harf için bir vuruş (değişmedi)
         Assert.All(full, c => Assert.True(c.At < StartupTimeline.Total));
         var reduced = StartupTimeline.SoundCues(reducedMotion: true);
-        Assert.All(reduced, c => Assert.True(c.At + TimeSpan.FromMilliseconds(420) <= StartupTimeline.ReducedTotal, "solma bitmeden ses biter"));
+
+        // Windows aynı anda tek açılış sesi çalar: yeni ses, hâlâ çalan kâğıt hışırtısını (420 ms) kesmemeli.
+        foreach (var cues in new[] { full, reduced })
+        {
+            var sweep = cues.Single(c => c.Cue == StartupSoundCue.Sweep).At;
+            Assert.All(cues.Where(c => c.At > sweep), c => Assert.True(c.At >= sweep + StartupTimeline.CueDuration(StartupSoundCue.Sweep), $"{c.Cue} hışırtıyı kesiyor"));
+        }
+
+        Assert.All(reduced, c => Assert.True(c.At + StartupTimeline.CueDuration(c.Cue) <= StartupTimeline.ReducedTotal, "solma bitmeden ses biter"));
     }
 }

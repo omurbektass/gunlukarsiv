@@ -63,10 +63,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Açılış animasyonu ana pencerenin içinde oynar: tema pencereden önce yüklendiği için ilk kare doğru temadadır,
-    /// bugünün günlüğü bu sırada arka planda açılır. Esc atlar; başka bir tuş animasyonu bitirip yazı alanına gider.
-    /// </summary>
-    /// <summary>
     /// Günlük yazarken yazma sesleri. Yalnızca yazı alanına (ve ayarlardaki deneme alanına) gelen gerçek klavye girişi ses
     /// çıkarır (yapıştırma, kısayollar, program değişiklikleri sessiz). Profil, varyasyon ve düzey her tuşta ayarlardan
     /// okunur: değişiklikler anında duyulur. Basılı tutulan tuşun tekrarları biraz daha kısık çalar.
@@ -119,7 +115,7 @@ public partial class MainWindow : Window
         {
             if (settings.TypewriterSound)
             {
-                Task.Run(player.Open);
+                _ = player.OpenAsync();
             }
             else
             {
@@ -138,6 +134,10 @@ public partial class MainWindow : Window
         Closed += (_, _) => player.Close();
     }
 
+    /// <summary>
+    /// Açılış animasyonu ana pencerenin içinde oynar: tema pencereden önce yüklendiği için ilk kare doğru temadadır,
+    /// bugünün günlüğü bu sırada arka planda açılır. Esc atlar; başka bir tuş animasyonu bitirip yazı alanına gider.
+    /// </summary>
     private void SetupStartupAnimation(AppSettings settings)
     {
         if (!settings.StartupAnimation)
