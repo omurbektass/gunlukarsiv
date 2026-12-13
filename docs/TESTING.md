@@ -51,7 +51,20 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
 | "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
-## Performans ölçümü
+## Daktilo modu (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl doğrulandı | Durum |
+|---|---|---|
+| Başlama/bitme kuralları (yalnızca yazma başlatır, bekleme süresi, Esc/iptal, ayar kapatılınca çıkış, tuş sınıflandırması) | TypewriterModeTrackerTests (19 test) | ✅ |
+| Kamera ve sis hesapları (satır başı/sonu, belge başı/sonu, kısa günlük, uç boyutlar, animasyon kapalı) | TypewriterCameraTests (15 test) | ✅ |
+| Ayar varsayılanları, sınırlar (0, 999, NaN), eski ayar dosyası, ayarlar ekranı mantığı | SettingsServiceTests, TypewriterSettingsTests | ✅ |
+| Gerçek klavye girişiyle yazma, Türkçe karakter ve emoji, kayıt içeriği birebir | `tests/typewriter-check.ps1` (SendInput, Unicode) | ✅ |
+| Yazarken etkin satır net, kenar menüsü soluk; bekleme sonrası yeniden net | Aynı betik, ekran piksel ölçümü | ✅ |
+| Yakınlaşma, sağa kayan kamera, sis, normale dönüş, Esc | Aynı betiğin ekran görüntüleri gözle incelendi | ✅ |
+| Mod kapalıyken davranış değişmez | Aynı betik (kapalı ayarla yazma + kayıt denetimi) ve `ui-smoke.ps1` | ✅ |
+| Animasyonun akıcılığı (kare hızı, takılma) | Ölçülemedi; test sürümünde elle denenmeli | ⚠️ |
+| IME ile yazma (ör. Japonca/Çince aday penceresi), Windows'ta animasyonlar kapalıyken | Elle denenmedi | ⚠️ |
+
 
 `artifacts\publish\GunlukArsiv.exe` (self-contained, ReadyToRun), 3000 günlük, aynı makinede 3 deneme:
 

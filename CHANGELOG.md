@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+### Eklendi
+- Daktilo modu: yazmaya başlayınca görünüm akıcı bir şekilde satıra yaklaşır, yazdıkça soldan sağa imleci izler,
+  yukarıdaki satırlar sise gömülür gibi silikleşir; yazma bırakılınca (varsayılan 10 sn, 5–30 sn ayarlanabilir) ekran
+  normale döner. Esc, tıklama, kaydırma veya başka güne geçiş hemen normale döndürür. Ayarlar → Görünüm'den kapatılabilir.
+  Windows'ta animasyonlar kapalıysa geçişler anında olur. Metne, kayda ve imlece dokunmaz.
+
 ## [1.1.0] - 2026-12-13
 
 ### Eklendi
