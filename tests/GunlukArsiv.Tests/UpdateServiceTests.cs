@@ -256,4 +256,110 @@ public class UpdateServiceTests
         Assert.Contains("/NORESTART", UpdateService.InstallerArguments);
         Assert.Contains("/AUTOUPDATE=1", UpdateService.InstallerArguments);
     }
+
+    /// <summary>Uzunluğu bildirilmeyen (parça parça gelen) ve isteğe göre takılan sunucu yanıtı.</summary>
+    private sealed class TrickleStream(byte[] data, bool stall) : MemoryStream(data)
+    {
+        public override bool CanSeek => false; // uzunluk bildirilmez
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (stall)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            return await base.ReadAsync(buffer[..Math.Min(4, buffer.Length)], cancellationToken);
+        }
+    }
+
+    private static FakeHandler Streaming(byte[] body, bool stall = false) => new(request => new HttpResponseMessage(HttpStatusCode.OK)
+    {
+        Content = request.RequestUri!.AbsolutePath.EndsWith(".sha256", StringComparison.Ordinal)
+            ? new StringContent(Sha(body))
+            : new StreamContent(new TrickleStream(body, stall)),
+    });
+
+    /// <summary>Sunucu boyut bildirmese de 300 MB sınırı indirirken uygulanır (Graphify bulgusu).</summary>
+    [Fact]
+    public async Task DownloadInstaller_WithoutContentLength_StillEnforcesSizeLimit()
+    {
+        var folder = TempFolder();
+        try
+        {
+            var body = new byte[64];
+            using var service = new UpdateService(Streaming(body)) { MaxInstallerBytes = 16 };
+            Assert.Null(await service.DownloadInstallerAsync(UpdateService.ParseRelease(ReleaseWithAssets())!, folder));
+            Assert.True(!Directory.Exists(folder) || Directory.GetFiles(folder).Length == 0, "sınırı aşan dosya kalmamalı");
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>İndirme yarıda takılırsa sonsuza dek beklenmez; "kuruluyor" durumu kalıcı olmaz.</summary>
+    [Fact]
+    public async Task DownloadInstaller_WhenTransferStalls_GivesUp()
+    {
+        var folder = TempFolder();
+        try
+        {
+            using var service = new UpdateService(Streaming(SetupBytes, stall: true)) { DownloadTimeout = TimeSpan.FromMilliseconds(300) };
+            var download = service.DownloadInstallerAsync(UpdateService.ParseRelease(ReleaseWithAssets())!, folder);
+            var winner = await Task.WhenAny(download, Task.Delay(TimeSpan.FromSeconds(10)));
+            Assert.True(winner == download, "takılan indirme bırakılmalı");
+            Assert.Null(await download);
+            Assert.True(!Directory.Exists(folder) || Directory.GetFiles(folder).Length == 0, "yarım dosya kalmamalı");
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>Özet alınamadığında, bu denemenin yazmadığı bir dosya silinmez (Graphify bulgusu).</summary>
+    [Fact]
+    public async Task DownloadInstaller_WhenChecksumRequestFails_KeepsFileItDidNotWrite()
+    {
+        var folder = TempFolder();
+        try
+        {
+            Directory.CreateDirectory(folder);
+            var existing = Path.Combine(folder, "GunlukArsiv-Setup-v1.4.0.exe");
+            File.WriteAllBytes(existing, SetupBytes);
+            using var service = new UpdateService(new FakeHandler(_ => throw new HttpRequestException("ağ yok")));
+            Assert.Null(await service.DownloadInstallerAsync(UpdateService.ParseRelease(ReleaseWithAssets())!, folder));
+            Assert.True(File.Exists(existing), "önceden var olan dosya silinmemeli");
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>Kilitli bir eski kurulum dosyası, diğerlerinin temizlenmesini engellemez (Graphify bulgusu).</summary>
+    [Fact]
+    public void ClearOldInstallers_SkipsLockedFile_AndDeletesTheRest()
+    {
+        var folder = TempFolder();
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var files = new[] { "v1.1.0", "v1.2.0", "v1.3.0" }.Select(v => Path.Combine(folder, $"GunlukArsiv-Setup-{v}.exe")).ToArray();
+            foreach (var f in files) File.WriteAllBytes(f, SetupBytes);
+            using (new FileStream(files[0], FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                UpdateService.ClearOldInstallers(folder);
+            }
+
+            Assert.True(File.Exists(files[0]), "kilitli dosya yerinde kalır");
+            Assert.False(File.Exists(files[1]));
+            Assert.False(File.Exists(files[2]));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }
