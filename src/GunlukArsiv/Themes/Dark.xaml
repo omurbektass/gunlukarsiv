@@ -18,6 +18,8 @@
     <SolidColorBrush x:Key="Brush.AccentText" Color="#A9B1FF" />
     <SolidColorBrush x:Key="Brush.Danger" Color="#FF6B81" />
     <SolidColorBrush x:Key="Brush.Success" Color="#5BC48A" />
+    <!-- Logotype ayracının marka rengi (iki temada da aynı) -->
+    <SolidColorBrush x:Key="Brush.BrandBookmark" Color="#9CAF73" />
     <SolidColorBrush x:Key="Brush.Warning" Color="#E8A33D" />
     <SolidColorBrush x:Key="Brush.BannerBg" Color="#262B47" />
     <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#50FFFFFF" />
