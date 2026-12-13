@@ -33,6 +33,13 @@ public static class TypewriterCamera
         Math.Clamp(caretTop - viewportHeight * AnchorRatio, 0, Math.Max(0, maxOffset));
 
     /// <summary>
+    /// Kaydırmanın yetmediği durumda (belgenin başı/sonu) etkin satırı yine çapaya getiren dikey öteleme
+    /// (yakınlaşma sonrası, piksel). Kaydırma hedefe ulaşıyorsa 0.
+    /// </summary>
+    public static double VerticalCompensation(double caretTop, double viewportHeight, double scrollOffset, double zoom) =>
+        (scrollOffset - (caretTop - viewportHeight * AnchorRatio)) * zoom;
+
+    /// <summary>
     /// Sis için saydamlık geçişi durakları (üstten alta, 0–1): etkin satırın hemen üstü hafif soluk,
     /// ~3,5 satır yukarısı görünmez; etkin satır ve altı tam net.
     /// </summary>

@@ -69,4 +69,26 @@ public class TypewriterCameraTests
         Assert.Equal(TimeSpan.Zero, TypewriterCamera.Scaled(TypewriterCamera.EnterDuration, animationsEnabled: false));
         Assert.Equal(TimeSpan.FromMilliseconds(600), TypewriterCamera.Scaled(TypewriterCamera.EnterDuration, animationsEnabled: true));
     }
+
+    [Fact]
+    public void VerticalCompensation_ShortEntry_PushesFirstLineToAnchor()
+    {
+        // Boş günde ilk satır en üstte (0); kaydırma yapılamaz, sapma yakınlaşmayla birlikte aşağı itilir.
+        var scroll = TypewriterCamera.VerticalScrollOffset(0, 600, 0);
+        Assert.Equal(240 * 1.25, TypewriterCamera.VerticalCompensation(0, 600, scroll, 1.25), 6);
+    }
+
+    [Fact]
+    public void VerticalCompensation_WhenScrollReachesTarget_IsZero()
+    {
+        var scroll = TypewriterCamera.VerticalScrollOffset(1000, 600, 5000);
+        Assert.Equal(0, TypewriterCamera.VerticalCompensation(1000, 600, scroll, 1.25), 6);
+    }
+
+    [Fact]
+    public void VerticalCompensation_EndOfDocument_PullsUp()
+    {
+        var scroll = TypewriterCamera.VerticalScrollOffset(1000, 600, 500);
+        Assert.Equal(-260 * 1.25, TypewriterCamera.VerticalCompensation(1000, 600, scroll, 1.25), 6);
+    }
 }

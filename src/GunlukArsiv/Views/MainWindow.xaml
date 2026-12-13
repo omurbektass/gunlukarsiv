@@ -205,7 +205,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Margin="4,18,4,14" Orientation="Horizontal">
+                <StackPanel x:Name="EditorHeader" Margin="4,18,4,14" Orientation="Horizontal">
                     <TextBlock Text="{Binding HeaderTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <Border Background="{DynamicResource Brush.Selected}" CornerRadius="10" Padding="9,2" Margin="12,4,0,0" VerticalAlignment="Center"
@@ -214,7 +214,7 @@
                     </Border>
                 </StackPanel>
 
-                <Grid Grid.Row="1">
+                <Grid x:Name="EditorViewport" Grid.Row="1" ClipToBounds="True">
                     <TextBox x:Name="Editor" Style="{StaticResource EditorBox}"
                              Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                              IsReadOnly="{Binding IsEditorEnabled, Converter={StaticResource InverseBool}}"
@@ -234,7 +234,7 @@
             </Grid>
 
             <!-- Durum çubuğu -->
-            <Grid Grid.Row="3" Margin="36,6,24,12">
+            <Grid x:Name="StatusBar" Grid.Row="3" Margin="36,6,24,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left"
                             Visibility="{Binding IsFocusMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                     <TextBlock Text="{Binding WordCountText}" FontSize="12" Foreground="{DynamicResource Brush.FgSecondary}" />
