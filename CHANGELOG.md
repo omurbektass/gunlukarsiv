@@ -14,6 +14,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - Güncelleme denetimi açıkken yeni sürüm bildirimi gecikebiliyordu: başarılı bir denetimden sonra 24 saat yeniden
   bakılmıyordu (yayından hemen önceki denetim bir gün boyunca "güncel" sayılıyordu). Artık her açılışta denetlenir; uygulama
   uzun süre açık kalırsa günde bir kez daha.
+- Açılış animasyonu kapanırken logo birkaç kare arayüzün üstünde hayalet gibi kalıyordu (arka plan ve logo birlikte
+  soluyordu). Artık önce logo, ardından arka plan solar. Windows'ta animasyon efektleri kapalıyken logo yarım bir
+  solmayla takılarak beliriyordu; artık ilk karede tam görünür.
 
 ## [1.3.0] - 2026-12-13
 

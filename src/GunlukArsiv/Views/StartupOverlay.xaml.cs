@@ -95,6 +95,7 @@ public partial class StartupOverlay : UserControl
         _story?.Remove(this);
         _story = null;
         ShowCompleteLogo();
+        LogoBox.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(90))); // logo arayüzün üstünde kalmasın
         var fade = new DoubleAnimation(opacity, 0, StartupTimeline.SkipFade) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
         fade.Completed += (_, _) => Finish();
         BeginAnimation(OpacityProperty, fade);
@@ -164,22 +165,29 @@ public partial class StartupOverlay : UserControl
         return story;
     }
 
-    /// <summary>Hareket azaltma: tamamlanmış logotype sakin bir solmayla belirir ve kaybolur.</summary>
+    /// <summary>Hareket azaltma: tamamlanmış logotype ilk karede tam görünür, kısa süre durur ve sakince kaybolur.</summary>
     private Storyboard BuildReduced()
     {
         ShowCompleteLogo();
         var story = new Storyboard();
-        Add(story, new DoubleAnimation(0, 1, StartupTimeline.ReducedFadeIn), LogoBox, "Opacity");
         AddFadeOut(story, StartupTimeline.ReducedHoldEnd);
         return story;
     }
 
-    private void AddFadeOut(Storyboard story, TimeSpan begin) =>
-        Add(story, new DoubleAnimation(1, 0, StartupTimeline.FadeDuration)
+    /// <summary>Önce logo, ardından arka plan solar: arayüz görünmeye başladığında logo çoktan gitmiştir.</summary>
+    private void AddFadeOut(Storyboard story, TimeSpan begin)
+    {
+        Add(story, new DoubleAnimation(1, 0, StartupTimeline.LogoFadeOut)
         {
             BeginTime = begin,
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        }, LogoBox, "Opacity");
+        Add(story, new DoubleAnimation(1, 0, StartupTimeline.FadeDuration)
+        {
+            BeginTime = begin + StartupTimeline.BackgroundFadeDelay,
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
         }, this, "Opacity");
+    }
 
     private static void Add(Storyboard story, Timeline animation, DependencyObject target, string path)
     {
@@ -198,6 +206,8 @@ public partial class StartupOverlay : UserControl
 
         TypingCursor.BeginAnimation(OpacityProperty, null);
         Bookmark.BeginAnimation(OpacityProperty, null);
+        LogoBox.BeginAnimation(OpacityProperty, null);
+        LogoBox.Opacity = 1;
         Book.Clip = null;
         Book.Opacity = 1;
         Bookmark.RenderTransform = new TranslateTransform();

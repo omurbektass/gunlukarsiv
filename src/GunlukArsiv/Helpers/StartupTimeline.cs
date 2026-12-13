@@ -27,15 +27,24 @@ public static class StartupTimeline
     /// <summary>Tamamlanan logotype kısa süre ekranda kaldıktan sonra katman solmaya başlar.</summary>
     public static readonly TimeSpan FadeStart = TimeSpan.FromMilliseconds(2070);
     public static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(280);
-    public static readonly TimeSpan Total = FadeStart + FadeDuration;
+
+    /// <summary>
+    /// Kapanışta önce logo hızla solar, arka plan biraz sonra: arka plan arayüzle aynı renkte olduğundan ikisi birlikte
+    /// solunca arayüz görünürken logo yazıların üstünde hayalet gibi kalıyordu.
+    /// </summary>
+    public static readonly TimeSpan LogoFadeOut = TimeSpan.FromMilliseconds(140);
+    public static readonly TimeSpan BackgroundFadeDelay = TimeSpan.FromMilliseconds(100);
+    public static readonly TimeSpan Total = FadeStart + BackgroundFadeDelay + FadeDuration;
 
     /// <summary>Esc veya bir tuşla atlanınca katmanın solma süresi.</summary>
     public static readonly TimeSpan SkipFade = TimeSpan.FromMilliseconds(180);
 
-    /// <summary>Hareket azaltma: tamamlanmış logo belirir, kısa süre durur, solar.</summary>
-    public static readonly TimeSpan ReducedFadeIn = TimeSpan.FromMilliseconds(200);
-    public static readonly TimeSpan ReducedHoldEnd = TimeSpan.FromMilliseconds(650);
-    public static readonly TimeSpan ReducedTotal = ReducedHoldEnd + FadeDuration;
+    /// <summary>
+    /// Hareket azaltma: tamamlanmış logo ilk karede tam görünür (yarım solma, uygulama yüklenirken takılıyordu), kısa süre
+    /// durur, solar.
+    /// </summary>
+    public static readonly TimeSpan ReducedHoldEnd = TimeSpan.FromMilliseconds(600);
+    public static readonly TimeSpan ReducedTotal = ReducedHoldEnd + BackgroundFadeDelay + FadeDuration;
 
     private static List<TimeSpan> BuildLetterTimes()
     {
