@@ -1,4 +1,4 @@
-﻿# Değişiklik Günlüğü
+# Değişiklik Günlüğü
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır; sürümleme [SemVer](https://semver.org/lang/tr/) kurallarına uyar.
 

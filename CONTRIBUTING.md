@@ -46,9 +46,17 @@ Ayrıntılar: [docs/TESTING.md](docs/TESTING.md).
 
 ## Sürüm yayımlama (bakımcılar için)
 
+1. Bu sürümdeki değişiklikleri `CHANGELOG.md` içindeki `## [Yayımlanmamış]` bölümüne yazıp commit edin.
+2. Önce ne değişeceğine bakın, sonra yayımlayın:
+
 ```powershell
-git tag v1.0.1
-git push origin v1.0.1
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Version 1.2.0 -DryRun
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Version 1.2.0
 ```
 
-`release.yml` iş akışı testleri çalıştırır, kurulum dosyasını üretir, kurulum testini yapar ve GitHub Releases'e yükler. Sürüm numarasını `src/GunlukArsiv/GunlukArsiv.csproj` içindeki `<Version>` alanında da güncelleyin.
+Betik sürüm numarasını `GunlukArsiv.csproj`, `installer/setup.iss`, `scripts/build-installer.ps1`, README dosyaları ve
+kurulum testinde günceller; CHANGELOG'daki bölümü `## [1.2.0] - tarih` yapar; testleri çalıştırır; "Sürüm 1.2.0" commit'ini
+ve `v1.2.0` etiketini oluşturup GitHub'a gönderir. Çalışma alanı temiz değilse, `main` dalında değilseniz, sürüm numarası
+mevcut sürümden büyük değilse, etiket zaten varsa veya CHANGELOG bölümü boşsa hiçbir şey yapmadan durur.
+
+Etiket gidince `release.yml` iş akışı testleri çalıştırır, kurulum dosyasını üretir, kurulum testini yapar ve GitHub Releases'e yükler.
