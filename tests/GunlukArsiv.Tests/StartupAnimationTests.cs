@@ -9,11 +9,11 @@ namespace GunlukArsiv.Tests;
 public class StartupAnimationTests
 {
     [Fact]
-    public void Defaults_AnimationOn_SoundOff()
+    public void Defaults_AnimationOn_SoundOn()
     {
         var settings = new AppSettings();
         Assert.True(settings.StartupAnimation);
-        Assert.False(settings.StartupAnimationSound);
+        Assert.True(settings.StartupAnimationSound);
     }
 
     [Fact]
@@ -25,7 +25,22 @@ public class StartupAnimationTests
             File.WriteAllText(path, "{ \"Theme\": \"Dark\" }");
             var loaded = new SettingsService(path).Load();
             Assert.True(loaded.StartupAnimation);
-            Assert.False(loaded.StartupAnimationSound);
+            Assert.True(loaded.StartupAnimationSound);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void SoundTurnedOffByUser_StaysOff()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ga-startup-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, "{ \"StartupAnimationSound\": false }");
+            Assert.False(new SettingsService(path).Load().StartupAnimationSound);
         }
         finally
         {
@@ -40,9 +55,9 @@ public class StartupAnimationTests
         var saves = 0;
         var vm = new SettingsViewModel(settings, () => saves++);
         vm.StartupAnimation = false;
-        vm.StartupAnimationSound = true;
+        vm.StartupAnimationSound = false;
         Assert.False(settings.StartupAnimation);
-        Assert.True(settings.StartupAnimationSound);
+        Assert.False(settings.StartupAnimationSound);
         Assert.Equal(2, saves);
     }
 

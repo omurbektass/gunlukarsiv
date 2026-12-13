@@ -10,7 +10,7 @@ Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her ön
 ## Aşamalar
 
 - [x] 1. İmleç hatası: kök neden bulundu, test + düzeltme
-- [ ] 2. Açılış animasyonu sesi varsayılan açık
+- [x] 2. Açılış animasyonu sesi varsayılan açık
 - [ ] 3. Fontlar (Courier Prime varsayılan + alternatifler, lisanslar)
 - [ ] 4. Mekanik daktilo sesleri
 - [ ] 5. Ses ayarları, ön izleme, TR/EN metinler

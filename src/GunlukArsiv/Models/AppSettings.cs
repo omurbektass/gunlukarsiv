@@ -56,7 +56,7 @@ public sealed class AppSettings
     public bool StartupAnimation { get; set; } = true;
 
     /// <summary>Açılış animasyonunda hafif daktilo sesleri (varsayılan kapalı).</summary>
-    public bool StartupAnimationSound { get; set; }
+    public bool StartupAnimationSound { get; set; } = true;
 
     /// <summary>Yazma bırakıldıktan kaç saniye sonra görünüm normale döner.</summary>
     public double TypewriterIdleSeconds { get; set; } = 20;
