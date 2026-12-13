@@ -1,4 +1,4 @@
-namespace GunlukArsiv.Helpers;
+﻿namespace GunlukArsiv.Helpers;
 
 /// <summary>
 /// Açılış animasyonunun zaman çizelgesi (ms). Harfler G ü n l ü k A r ş i v sırasıyla, eşit olmayan, doğal bir daktilo
@@ -47,4 +47,33 @@ public static class StartupTimeline
 
         return times;
     }
+
+    /// <summary>
+    /// Açılış seslerinin zamanları. Tam animasyonda her harfe bir tuş vuruşu, kitap çizgisinde hışırtı, ayraçta oturma sesi.
+    /// Hareket azaltmada (logo bir anda solarak belirir) aynı sesler kısa solmaya sığdırılır: bir vuruş, hışırtı, oturma.
+    /// </summary>
+    public static IReadOnlyList<(TimeSpan At, StartupSoundCue Cue)> SoundCues(bool reducedMotion)
+    {
+        if (reducedMotion)
+        {
+            return
+            [
+                (TimeSpan.Zero, StartupSoundCue.Key),
+                (TimeSpan.FromMilliseconds(90), StartupSoundCue.Sweep),
+                (TimeSpan.FromMilliseconds(430), StartupSoundCue.Settle),
+            ];
+        }
+
+        var cues = LetterTimes.Select(t => (t, StartupSoundCue.Key)).ToList();
+        cues.Add((BookStart, StartupSoundCue.Sweep));
+        cues.Add((BookmarkStart + TimeSpan.FromMilliseconds(120), StartupSoundCue.Settle));
+        return cues;
+    }
+}
+
+public enum StartupSoundCue
+{
+    Key,
+    Sweep,
+    Settle,
 }

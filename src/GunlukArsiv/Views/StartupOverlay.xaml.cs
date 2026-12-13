@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -31,6 +31,17 @@ public partial class StartupOverlay : UserControl
 
     public bool IsPlaying { get; private set; }
 
+    /// <summary>Ses çalma (testler değiştirir).</summary>
+    internal Action<StartupSoundCue> PlayCue { get; set; } = cue =>
+    {
+        switch (cue)
+        {
+            case StartupSoundCue.Key: StartupSound.PlayKey(); break;
+            case StartupSoundCue.Sweep: StartupSound.PlaySweep(); break;
+            default: StartupSound.PlaySettle(); break;
+        }
+    };
+
     internal IReadOnlyList<Path> Letters =>
         [Letter01, Letter02, Letter03, Letter04, Letter05, Letter06, Letter07, Letter08, Letter09, Letter10, Letter11];
 
@@ -58,9 +69,9 @@ public partial class StartupOverlay : UserControl
             _story = reducedMotion ? BuildReduced() : BuildFull();
             _story.Completed += (_, _) => Finish();
             _story.Begin(this, isControllable: true);
-            if (sound && !reducedMotion)
+            if (sound) // hareket azaltma yalnızca görüntüyü sadeleştirir; ses tercihi ayrıdır
             {
-                StartSounds();
+                StartSounds(reducedMotion);
             }
         }
         catch (Exception ex)
@@ -194,11 +205,9 @@ public partial class StartupOverlay : UserControl
         TypingCursor.Opacity = 0;
     }
 
-    private void StartSounds()
+    private void StartSounds(bool reducedMotion)
     {
-        var events = StartupTimeline.LetterTimes.Select(t => (t, (Action)StartupSound.PlayKey)).ToList();
-        events.Add((StartupTimeline.BookStart, StartupSound.PlaySweep));
-        events.Add((StartupTimeline.BookmarkStart + TimeSpan.FromMilliseconds(120), StartupSound.PlaySettle));
+        var events = StartupTimeline.SoundCues(reducedMotion);
         var clock = Stopwatch.StartNew();
         var next = 0;
         _soundTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(8) };
@@ -206,7 +215,7 @@ public partial class StartupOverlay : UserControl
         {
             while (next < events.Count && clock.Elapsed >= events[next].Item1)
             {
-                events[next++].Item2();
+                PlayCue(events[next++].Cue);
             }
 
             if (next >= events.Count)

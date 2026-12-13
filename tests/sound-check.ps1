@@ -273,6 +273,27 @@ try {
     Check "Deneme alanındaki metin günlüğe kaydedilmedi" (-not (Test-Path $todayFile) -or -not ([System.IO.File]::ReadAllText($todayFile).Contains("a b")))
     $stored = Get-Content $settingsPath -Raw | ConvertFrom-Json
     Check "Profil ve varyasyon seçimi kalıcı" ($stored.TypewriterSoundProfile -eq "DeepThock" -and $stored.TypewriterSoundVariation -eq $false)
+
+    Write-Host "6) Açılış animasyonu sesi (Windows animasyon efektleri açık ve kapalı)"
+    foreach ($motion in "reduced", "full") {
+        $env:GUNLUKARSIV_STARTUP_MOTION = $motion
+        Reset-Trace
+        $s = $base.Clone(); $s.StartupAnimation = $true; $s.StartupAnimationSound = $true
+        $p = Start-App $s
+        Start-Sleep -Milliseconds 2500
+        $startup = @(Read-Trace | Where-Object { $_ -like "Startup*" })
+        Write-Host ("    $motion iz: " + ($startup -join ", "))
+        $expected = if ($motion -eq "reduced") { 3 } else { 13 }
+        Check "Açılış sesi çaldı ($motion)" ($startup.Count -eq $expected -and $startup[-1] -eq "StartupSettle")
+        Stop-App $p
+        Reset-Trace
+        $s.StartupAnimationSound = $false
+        $p = Start-App $s
+        Start-Sleep -Milliseconds 2500
+        Check "Açılış sesi kapalıyken sessiz ($motion)" (@(Read-Trace | Where-Object { $_ -like "Startup*" }).Count -eq 0)
+        Stop-App $p
+    }
+    Remove-Item Env:\GUNLUKARSIV_STARTUP_MOTION
 }
 finally {
     if ($p -and -not $p.HasExited) { $p.Kill() }

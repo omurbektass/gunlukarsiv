@@ -165,6 +165,16 @@ public partial class MainWindow : Window
         void OnFirstRender(object? sender, EventArgs e)
         {
             ContentRendered -= OnFirstRender;
+            if (Environment.GetEnvironmentVariable("GUNLUKARSIV_SOUND_TRACE") is { } trace) // yalnızca testler
+            {
+                var play = Intro.PlayCue;
+                Intro.PlayCue = cue =>
+                {
+                    play(cue);
+                    System.IO.File.AppendAllText(trace, $"Startup{cue}\t-{Environment.NewLine}");
+                };
+            }
+
             Intro.Play(StartupOverlay.PrefersReducedMotion(), settings.StartupAnimationSound);
         }
     }

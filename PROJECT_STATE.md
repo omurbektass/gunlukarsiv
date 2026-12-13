@@ -20,7 +20,7 @@ Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her ön
 
 - Son güvenli commit: yazma sesleri commit'i (git log -1)
 - Son build: 0 uyarı, 0 hata
-- Son test: 272/272, sound-check 15/15, ui-smoke açık/koyu geçti, typewriter-check geçti, startup-check geçti
+- Son test: 275/275, sound-check 19/19 (açılış sesi dahil), ui-smoke açık/koyu geçti, typewriter-check geçti, startup-check geçti
 - Bilinen hatalar: yok. Elle denenmedi: seslerin kulağa gelişi (kullanıcı dinleyecek), gerçek ses gecikmesi
 - Sonraki adım: kullanıcı onayı → push izni; PR sırası experiment/startup-animation, feature/typewriter-experience, bu branch
 

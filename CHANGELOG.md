@@ -24,6 +24,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
   eski yazı tipinde kalır.
 
 ### Düzeltildi
+- Windows'ta animasyon efektleri kapalıyken açılış animasyonu sesi, ayarlarda açık olduğu halde hiç çalmıyordu. Ses artık
+  kısa solma sırasında da çalar; hareket azaltma yalnızca görüntüyü sadeleştirir.
 - Koyu temada açılışta pencere bir an beyaz görünüyordu; pencere artık ilk karesi çizilince, doğru temada belirir.
 - Daktilo modunda imleç tam söndüğü anda yazmaya başlanınca yazma boyunca görünmez kalıyordu. İmleç artık yazarken hep
   görünür, durunca yanıp sönmeye görünür durumdan başlar; yazı alanı odakta değilken gizlenir.

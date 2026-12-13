@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -209,5 +209,48 @@ public class StartupOverlayTests
             Pump(1000);
             Assert.Equal(1, finished);
         });
+    }
+
+    /// <summary>
+    /// Windows'ta "Animasyon efektleri" kapalıyken (hareket azaltma) ses de kesiliyordu: ayarda açık olsa bile açılış sesi
+    /// hiç çalmıyordu. Hareket azaltma yalnızca görüntüyü sadeleştirir; ses tercihi korunur.
+    /// </summary>
+    [Fact]
+    public void ReducedMotion_StillPlaysStartupSound_WhenSoundIsOn()
+    {
+        RunSta((root, overlay) =>
+        {
+            var cues = new List<StartupSoundCue>();
+            overlay.PlayCue = cues.Add;
+            overlay.Play(reducedMotion: true, sound: true);
+            Pump(1300);
+            Assert.Equal([StartupSoundCue.Key, StartupSoundCue.Sweep, StartupSoundCue.Settle], cues);
+        });
+    }
+
+    [Fact]
+    public void SoundOff_PlaysNothing_InEitherMotionMode()
+    {
+        foreach (var reduced in new[] { true, false })
+        {
+            RunSta((root, overlay) =>
+            {
+                var cues = new List<StartupSoundCue>();
+                overlay.PlayCue = cues.Add;
+                overlay.Play(reducedMotion: reduced, sound: false);
+                Pump(reduced ? 1300 : 2600);
+                Assert.Empty(cues);
+            });
+        }
+    }
+
+    [Fact]
+    public void SoundCues_FitInsideTheirAnimation()
+    {
+        var full = StartupTimeline.SoundCues(reducedMotion: false);
+        Assert.Equal(11, full.Count(c => c.Cue == StartupSoundCue.Key)); // her harf için bir vuruş (değişmedi)
+        Assert.All(full, c => Assert.True(c.At < StartupTimeline.Total));
+        var reduced = StartupTimeline.SoundCues(reducedMotion: true);
+        Assert.All(reduced, c => Assert.True(c.At + TimeSpan.FromMilliseconds(420) <= StartupTimeline.ReducedTotal, "solma bitmeden ses biter"));
     }
 }
