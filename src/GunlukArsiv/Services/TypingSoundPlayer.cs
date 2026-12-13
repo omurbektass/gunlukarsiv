@@ -1,13 +1,16 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace GunlukArsiv.Services;
 
 /// <summary>
-/// Daktilo seslerini düşük gecikmeyle çalar. Windows'un yerleşik waveOut arayüzüyle bir kez açılan küçük bir ses havuzu
-/// (en fazla <see cref="MaxVoices"/> ses) kullanılır; ek kütüphane yoktur. Sesler açılışta bir kez üretilir, tuşa
-/// basınca yalnızca hazır örnekler ses düzeyiyle çarpılıp aygıta yazılır (diske erişim, yeni oynatıcı yok). Havuz
+/// Yazma seslerini düşük gecikmeyle çalar. Windows'un yerleşik waveOut arayüzüyle bir kez açılan küçük bir ses havuzu
+/// (en fazla <see cref="MaxVoices"/> ses) kullanılır; ek kütüphane yoktur. Bütün profillerin sesleri açılışta bir kez
+/// belleğe okunur, tuşa basınca yalnızca hazır örnekler ses düzeyiyle çarpılıp aygıta yazılır (diske erişim, yeni
+/// oynatıcı yok). Doğal varyasyon açıkken her tuşta başka bir kayıt, çok hafif düzey (±%7) ve perde (±%1,5) farkı
+/// kullanılır; kapalıyken her tür hep aynı sesi aynı düzeyde çalar. Basılı tutulan tuşun tekrarları biraz daha kısıktır. Havuz
 /// doluysa en eski ses kesilir: hızlı yazmada sesler sınırsız üst üste binmez. Aygıt çağrıları (özellikle kesme)
 /// birkaç milisaniye sürebildiği için ayrı bir arka plan iş parçacığında yapılır; tuş olayı yalnızca küçük bir kuyruğa
 /// istek bırakır, yazı hiç beklemez. Boştayken işlemci kullanılmaz. Aygıt açılamazsa uygulama sessiz sürer.
@@ -16,7 +19,7 @@ public sealed class TypingSoundPlayer : IDisposable
 {
     public const int MaxVoices = 3;
 
-    /// <summary>%100'de bile tek sesin tepesi tam ölçeğin altında kalır (yaklaşık -7 dBFS): bozulma olmaz.</summary>
+    /// <summary>%100'de bile tek sesin tepesi tam ölçeğin altında kalır (kayıtlar en çok -1 dBFS; yaklaşık -8 dBFS): bozulma olmaz.</summary>
     private const double MaxGain = 0.45;
     private const uint WaveMapper = unchecked((uint)-1);
     private const uint WhdrDone = 0x1;
@@ -28,8 +31,10 @@ public sealed class TypingSoundPlayer : IDisposable
     private readonly Voice[] _voices = new Voice[MaxVoices];
     private readonly int[] _lastVariant = [-1, -1, -1, -1, -1];
     private readonly long[] _lastPlayed = new long[5];
-    private Dictionary<TypingSoundKind, float[][]>? _bank;
-    private readonly ConcurrentQueue<(TypingSoundKind Kind, double Gain, int Generation)> _requests = new();
+    private const double RepeatLevel = 0.8;
+    private const double MaxPitch = 0.015;
+    private Dictionary<string, IReadOnlyDictionary<TypingSoundKind, float[][]>>? _banks;
+    private readonly ConcurrentQueue<Request> _requests = new();
     private int _generation;
     private readonly SemaphoreSlim _signal = new(0);
     private Thread? _worker;
@@ -78,15 +83,13 @@ public sealed class TypingSoundPlayer : IDisposable
 
             try
             {
-                _bank ??= Enum.GetValues<TypingSoundKind>()
-                    .Where(k => TypewriterSoundBank.Variants(k) > 0)
-                    .ToDictionary(k => k, k => Enumerable.Range(0, TypewriterSoundBank.Variants(k)).Select(v => TypewriterSoundBank.Create(k, v)).ToArray());
-                var longest = _bank.Values.SelectMany(v => v).Max(v => v.Length);
+                _banks ??= TypingSoundProfiles.All.ToDictionary(p => p, TypingSoundBank.Load);
+                var longest = (int)(_banks.Values.SelectMany(b => b.Values).SelectMany(v => v).Max(v => v.Length) / (1 - MaxPitch)) + 2;
                 _scratch = new short[longest];
                 var format = new WaveFormat
                 {
-                    wFormatTag = 1, nChannels = 1, nSamplesPerSec = TypewriterSoundBank.SampleRate,
-                    nAvgBytesPerSec = TypewriterSoundBank.SampleRate * 2, nBlockAlign = 2, wBitsPerSample = 16,
+                    wFormatTag = 1, nChannels = 1, nSamplesPerSec = TypingSoundBank.SampleRate,
+                    nAvgBytesPerSec = TypingSoundBank.SampleRate * 2, nBlockAlign = 2, wBitsPerSample = 16,
                 };
                 for (var i = 0; i < MaxVoices; i++)
                 {
@@ -103,7 +106,7 @@ public sealed class TypingSoundPlayer : IDisposable
                     };
                 }
             }
-            catch (Exception ex) when (ex is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException)
+            catch (Exception ex) when (ex is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or IOException)
             {
                 Debug.WriteLine(ex);
                 CloseVoices();
@@ -113,8 +116,8 @@ public sealed class TypingSoundPlayer : IDisposable
         }
     }
 
-    /// <summary>Sesi kuyruğa bırakır ve hemen döner (yazıyı bekletmez).</summary>
-    public void Play(TypingSoundKind kind, int volumePercent)
+    /// <summary>Sesi kuyruğa bırakır ve hemen döner (yazıyı bekletmez). Profil her tuşta okunur: değişiklik anında duyulur.</summary>
+    public void Play(TypingSoundKind kind, int volumePercent, string profile = TypingSoundProfiles.Default, bool variation = true, bool repeat = false)
     {
         var gain = Gain(volumePercent);
         if (gain <= 0 || kind == TypingSoundKind.None || _disposed)
@@ -130,7 +133,7 @@ public sealed class TypingSoundPlayer : IDisposable
         }
 
         Interlocked.Exchange(ref _lastPlayed[(int)kind], now);
-        _requests.Enqueue((kind, gain, Volatile.Read(ref _generation)));
+        _requests.Enqueue(new Request(kind, gain, TypingSoundProfiles.Normalize(profile), variation, repeat, Volatile.Read(ref _generation)));
         while (_requests.Count > 4 && _requests.TryDequeue(out _))
         {
             // Çok hızlı girişte eski istekler düşer; birikip gecikmeli çalmaz.
@@ -162,7 +165,7 @@ public sealed class TypingSoundPlayer : IDisposable
                 _signal.Wait();
                 while (!_disposed && _requests.TryDequeue(out var request))
                 {
-                    Render(request.Kind, request.Gain, request.Generation);
+                    Render(request);
                 }
             }
         })
@@ -175,11 +178,11 @@ public sealed class TypingSoundPlayer : IDisposable
         return thread;
     }
 
-    private void Render(TypingSoundKind kind, double gain, int generation)
+    private void Render(Request request)
     {
         lock (_gate)
         {
-            if (generation != _generation)
+            if (request.Generation != _generation)
             {
                 return; // ses bu arada kapatıldı
             }
@@ -194,11 +197,19 @@ public sealed class TypingSoundPlayer : IDisposable
                 }
             }
 
-            var samples = Pick(kind);
-            var level = gain * (0.92 + (_random.NextDouble() * 0.16)); // çok hafif doğal düzey farkı
-            for (var i = 0; i < samples.Length; i++)
+            var variants = _banks![request.Profile][request.Kind];
+            if (variants.Length == 0)
             {
-                _scratch[i] = (short)Math.Clamp(samples[i] * level * short.MaxValue, short.MinValue, short.MaxValue);
+                return;
+            }
+
+            var source = variants[ChooseVariant(request.Kind, variants.Length, request.Variation)];
+            var level = Level(request.Gain, request.Variation, request.Repeat);
+            var ratio = request.Variation ? 1 + ((_random.NextDouble() * 2) - 1) * MaxPitch : 1;
+            var count = Math.Min(ResampledLength(source.Length, ratio), _scratch.Length);
+            for (var i = 0; i < count; i++)
+            {
+                _scratch[i] = (short)Math.Clamp(Sample(source, i * ratio) * level * short.MaxValue, short.MinValue, short.MaxValue);
             }
 
             var index = FreeVoice();
@@ -213,8 +224,8 @@ public sealed class TypingSoundPlayer : IDisposable
                 waveOutUnprepareHeader(voice.Handle, voice.Header, (uint)HeaderSize);
             }
 
-            Marshal.Copy(_scratch, 0, voice.Data, samples.Length);
-            Marshal.StructureToPtr(new WaveHdr { lpData = voice.Data, dwBufferLength = (uint)(samples.Length * sizeof(short)) }, voice.Header, false);
+            Marshal.Copy(_scratch, 0, voice.Data, count);
+            Marshal.StructureToPtr(new WaveHdr { lpData = voice.Data, dwBufferLength = (uint)(count * sizeof(short)) }, voice.Header, false);
             voice.Written = waveOutPrepareHeader(voice.Handle, voice.Header, (uint)HeaderSize) == 0
                 && waveOutWrite(voice.Handle, voice.Header, (uint)HeaderSize) == 0;
             voice.Started = now;
@@ -239,17 +250,51 @@ public sealed class TypingSoundPlayer : IDisposable
         Close();
     }
 
-    private float[] Pick(TypingSoundKind kind)
+    /// <summary>Varyasyon açıkken rastgele ama art arda aynı olmayan kayıt; kapalıyken hep ilk kayıt.</summary>
+    internal int ChooseVariant(TypingSoundKind kind, int count, bool variation)
     {
-        var variants = _bank![kind];
-        var choice = _random.Next(variants.Length);
-        if (variants.Length > 1 && choice == _lastVariant[(int)kind])
+        if (!variation || count <= 1)
         {
-            choice = (choice + 1 + _random.Next(variants.Length - 1)) % variants.Length; // aynı ses art arda gelmez
+            return 0;
+        }
+
+        var choice = _random.Next(count);
+        if (choice == _lastVariant[(int)kind])
+        {
+            choice = (choice + 1 + _random.Next(count - 1)) % count; // aynı ses art arda gelmez
         }
 
         _lastVariant[(int)kind] = choice;
-        return variants[choice];
+        return choice;
+    }
+
+    internal double Level(double gain, bool variation, bool repeat) =>
+        gain * (repeat ? RepeatLevel : 1) * (variation ? 0.93 + (_random.NextDouble() * 0.14) : 1);
+
+    /// <summary>Doğrusal aradeğerlemeyle çok hafif perde değişimi (ratio &gt; 1 tizleştirir ve kısaltır).</summary>
+    internal static float[] Resample(float[] source, double ratio)
+    {
+        var result = new float[ResampledLength(source.Length, ratio)];
+        for (var i = 0; i < result.Length; i++)
+        {
+            result[i] = Sample(source, i * ratio);
+        }
+
+        return result;
+    }
+
+    private static int ResampledLength(int length, double ratio) => (int)((length - 1) / ratio) + 1;
+
+    private static float Sample(float[] source, double position)
+    {
+        var index = (int)position;
+        if (index >= source.Length - 1)
+        {
+            return source[^1];
+        }
+
+        var t = (float)(position - index);
+        return source[index] + ((source[index + 1] - source[index]) * t);
     }
 
     private int FreeVoice()
@@ -302,6 +347,8 @@ public sealed class TypingSoundPlayer : IDisposable
             voice = default;
         }
     }
+
+    private readonly record struct Request(TypingSoundKind Kind, double Gain, string Profile, bool Variation, bool Repeat, int Generation);
 
     private struct Voice
     {

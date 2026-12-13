@@ -31,6 +31,14 @@ public static class Kb {
         SendInput(2, i, Marshal.SizeOf(typeof(INPUT)));
     }
     public static void Key(ushort vk) { Send(vk, 0, 0); Thread.Sleep(40); }
+    // Basılı tutma: tuş bırakılmadan art arda gelen basmaları Windows "tekrar" olarak işaretler.
+    public static void Hold(ushort vk, int repeats, int delay) {
+        var down = new INPUT[1]; down[0].type = 1; down[0].ki = new KEYBDINPUT { wVk = vk };
+        for (var n = 0; n <= repeats; n++) { SendInput(1, down, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(delay); }
+        var up = new INPUT[1]; up[0].type = 1; up[0].ki = new KEYBDINPUT { wVk = vk, dwFlags = KEYUP };
+        SendInput(1, up, Marshal.SizeOf(typeof(INPUT)));
+        Thread.Sleep(60);
+    }
     public static void Chord(ushort mod, ushort vk) {
         var i = new INPUT[4];
         i[0].type = 1; i[0].ki = new KEYBDINPUT { wVk = mod };
@@ -114,9 +122,20 @@ function Stop-App($p) {
     if (-not $p.WaitForExit(10000)) { $p.Kill(); throw "Uygulama kapanmadı." }
 }
 
+# İz satırı: "<tür>[+]<TAB><profil>" ("+" basılı tutulan tuşun tekrarı).
 function Read-Trace {
     if (-not (Test-Path $tracePath)) { return @() }
-    return @([System.IO.File]::ReadAllLines($tracePath) | Where-Object { $_ })
+    return @([System.IO.File]::ReadAllLines($tracePath) | Where-Object { $_ } | ForEach-Object { $_.Split("`t")[0] })
+}
+
+function Read-TraceProfiles {
+    if (-not (Test-Path $tracePath)) { return @() }
+    return @([System.IO.File]::ReadAllLines($tracePath) | Where-Object { $_ } | ForEach-Object { $_.Split("`t")[1] } | Select-Object -Unique)
+}
+
+function Find-Id($root, $id) {
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+    return $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
 }
 
 function Reset-Trace { if (Test-Path $tracePath) { Remove-Item $tracePath } }
@@ -164,6 +183,7 @@ try {
     Check "Yazılanlar otomatik kaydedildi (sesler kaydı etkilemedi)" ($saved -eq "ü ş")
     $stored = Get-Content $settingsPath -Raw | ConvertFrom-Json
     Check "Ses ayarları kapanınca korundu" ($stored.TypewriterSound -eq $true -and $stored.TypewriterSoundVolume -eq 1)
+    Check "Eski ayar dosyasında profil yoktu: Yumuşak Daktilo çaldı" ((Read-TraceProfiles) -join "," -eq "SoftTypewriter")
 
     Write-Host "2) Satır geçişi, boşluk ve silme sesleri kapalı"
     $s = $base.Clone(); $s.TypewriterSoundReturn = $false; $s.TypewriterSoundSpace = $false; $s.TypewriterSoundDelete = $false
@@ -193,6 +213,66 @@ try {
     Stop-App $p
     $stored = Get-Content $settingsPath -Raw | ConvertFrom-Json
     Check "Alt seçenekler ana anahtar kapalıyken silinmedi" ($stored.TypewriterSoundSpace -eq $true -and $stored.TypewriterSoundReturn -eq $true)
+
+    Write-Host "4) Basılı tutulan Backspace"
+    Remove-Item $todayFile -ErrorAction SilentlyContinue
+    $p = Start-App $base
+    $h = $p.MainWindowHandle
+    Assert-Foreground $h
+    [Kb]::Key(0x23)
+    [Kb]::Text("abcdefghij", 60)
+    Start-Sleep -Milliseconds 200
+    Reset-Trace
+    [Kb]::Hold(0x08, 5, 45)                  # 1 basma + 5 otomatik tekrar
+    Start-Sleep -Milliseconds 200
+    $trace = Read-Trace
+    Write-Host ("    iz: " + ($trace -join ", "))
+    Check "Basılı Backspace: ilk silme normal, tekrarlar ayrı (daha kısık) işaretli" (($trace -join ",") -eq "Delete,Delete+,Delete+,Delete+,Delete+,Delete+")
+    Reset-Trace
+    [Kb]::Key(0x24)                          # Home: başta Backspace silmez
+    [Kb]::Hold(0x08, 3, 45)
+    Start-Sleep -Milliseconds 200
+    Check "Silinecek bir şey yokken basılı Backspace sessiz" ((Read-Trace).Count -eq 0)
+    Stop-App $p
+    Check "Basılı Backspace 6 karakter sildi" ([System.IO.File]::ReadAllText($todayFile) -eq "abcd")
+
+    Write-Host "5) Ayarlar: profil değişimi ve ses deneme alanı"
+    Remove-Item $todayFile -ErrorAction SilentlyContinue
+    $p = Start-App $base
+    $h = $p.MainWindowHandle
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($h)
+    $settingsBtn = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button))) |
+        Where-Object { $_.Current.Name -in @("Ayarlar", "Settings") } | Select-Object -First 1
+    $settingsBtn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Start-Sleep -Milliseconds 800
+    $combo = Find-Id $root "SoundProfileCombo"
+    $box = Find-Id $root "SoundTestBox"
+    Check "Profil seçimi ve deneme alanı ayarlarda" ($null -ne $combo -and $null -ne $box)
+    $combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Start-Sleep -Milliseconds 300
+    $item = $combo.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+        Where-Object { $_.Current.Name -like "*Deep Thock*" } | Select-Object -First 1
+    $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+    Start-Sleep -Milliseconds 300
+    $variation = Find-Id $root "SoundVariationToggle"
+    $variation.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    $box.SetFocus()
+    Start-Sleep -Milliseconds 300
+    Reset-Trace
+    Assert-Foreground $h
+    [Kb]::Text("a b", 120)
+    [Kb]::Key(0x0D); Start-Sleep -Milliseconds 120
+    [Kb]::Key(0x08); Start-Sleep -Milliseconds 300
+    $trace = Read-Trace
+    Write-Host ("    iz: " + ($trace -join ", ") + " / profil: " + ((Read-TraceProfiles) -join ","))
+    Check "Deneme alanında karakter, boşluk, Enter ve silme sesleri çaldı" (($trace -join ",") -eq "Key,Space,Key,Return,Delete")
+    Check "Yeni profil yeniden başlatmadan duyuldu" ((Read-TraceProfiles) -join "," -eq "DeepThock")
+    Save-Shot $h "ses-ayarlari.png"
+    Stop-App $p
+    Check "Deneme alanındaki metin günlüğe kaydedilmedi" (-not (Test-Path $todayFile) -or -not ([System.IO.File]::ReadAllText($todayFile).Contains("a b")))
+    $stored = Get-Content $settingsPath -Raw | ConvertFrom-Json
+    Check "Profil ve varyasyon seçimi kalıcı" ($stored.TypewriterSoundProfile -eq "DeepThock" -and $stored.TypewriterSoundVariation -eq $false)
 }
 finally {
     if ($p -and -not $p.HasExited) { $p.Kill() }

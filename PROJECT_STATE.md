@@ -2,25 +2,26 @@
 
 Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her önemli aşamadan sonra güncellenir.
 
-- **Aktif branch:** `feature/typewriter-experience` (yerel; `experiment/startup-animation` üzerine açıldı, o da henüz
-  `develop`'ta değil → bu branch açılış animasyonuna bağımlı)
-- **Mevcut görev:** Daktilo deneyimi: imleç hatası, açılış sesi varsayılanı, Courier Prime ve alternatif fontlar,
-  mekanik daktilo sesleri ve ses ayarları.
+- **Aktif branch:** `feature/satisfying-typing-audio` (yerel; `feature/typewriter-experience` → `experiment/startup-animation`
+  üzerine açıldı; ikisi de henüz `develop`'ta değil → bu branch onlara bağımlı)
+- **Mevcut görev:** Yazma sesi deneyimi: CC0 kayıtlardan beş ses profili, doğal varyasyon, basılı tutma, ses deneme alanı.
+- **Ses üretimi:** kaynak kayıtlar `scripts/sounds/sources.tsv` (Freesound CC0, ön izleme mp3 → wav), işleme
+  `python scripts/sounds/build_sounds.py <wav-klasörü>`, ön izleme `python scripts/sounds/render_previews.py artifacts/ses-onizleme`.
 
-## Aşamalar
+## Aşamalar (yazma sesleri)
 
-- [x] 1. İmleç hatası: kök neden bulundu, test + düzeltme
-- [x] 2. Açılış animasyonu sesi varsayılan açık
-- [x] 3. Fontlar (Courier Prime varsayılan + alternatifler, lisanslar)
-- [x] 4. Mekanik daktilo sesleri
-- [x] 5. Ses ayarları, ön izleme, TR/EN metinler
-- [x] 6. Tam test, belgeler, test sürümü
+- [x] 1. Mevcut sesin analizi, açık lisanslı kaynak araştırması (Freesound CC0)
+- [x] 2. Beş profilin üretimi ve teknik ölçümü (düzey, tepe, frekans, çınlama)
+- [x] 3. Oynatıcı: gömülü WAV, profil, varyasyon, basılı tutma
+- [x] 4. Ayarlar: profil, varyasyon, deneme alanı, TR/EN
+- [x] 5. Testler (birim + gerçek klavye), WAV ön izlemeleri, belgeler, test sürümü
 
 ## Son durum
 
-- Son güvenli commit: aşama 6 belgeler commit'i (git log -1)
+- Son güvenli commit: yazma sesleri commit'i (git log -1)
 - Son build: 0 uyarı, 0 hata
-- Son test: 258/258, typewriter-check 18/18, startup-check 20/20, sound-check 6/6, ui-smoke açık/koyu 32/32, kurulum testi 17/17
-- Bilinen hatalar: yok. Elle denenmedi: seslerin kulağa gelişi, kopyala/yapıştır (gerçek uygulamada), DPI ölçekleri
-- Yarım kalan: yok
-- Sonraki adım: kullanıcı test sürümünü deneyip onaylarsa push izni; PR önce experiment/startup-animation (açılış animasyonu) develop'a girmeli
+- Son test: 272/272, sound-check 15/15, ui-smoke açık/koyu geçti, typewriter-check geçti, startup-check geçti
+- Bilinen hatalar: yok. Elle denenmedi: seslerin kulağa gelişi (kullanıcı dinleyecek), gerçek ses gecikmesi
+- Sonraki adım: kullanıcı onayı → push izni; PR sırası experiment/startup-animation, feature/typewriter-experience, bu branch
+
+## Önceki görev (daktilo deneyimi, feature/typewriter-experience) tamamlandı

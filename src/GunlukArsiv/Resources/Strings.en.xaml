@@ -126,11 +126,21 @@
     <sys:String x:Key="Settings_StartupAnimationHint">When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, only a short fade is shown.</sys:String>
     <sys:String x:Key="Settings_StartupSound">Startup animation sound</sys:String>
     <sys:String x:Key="Settings_Sound">Sound</sys:String>
-    <sys:String x:Key="Settings_TypewriterSound">Typewriter sounds</sys:String>
-    <sys:String x:Key="Settings_TypewriterSoundHint">Plays soft mechanical typewriter sounds while you write. Arrow keys, shortcuts and pasting stay silent.</sys:String>
+    <sys:String x:Key="Settings_TypewriterSound">Typing sounds</sys:String>
+    <sys:String x:Key="Settings_TypewriterSoundHint">Plays soft, tactile key sounds while you write. Arrow keys, shortcuts and paste stay silent.</sys:String>
     <sys:String x:Key="Settings_SoundVolume">Sound volume</sys:String>
     <sys:String x:Key="Settings_PreviewSound">Preview sound</sys:String>
-    <sys:String x:Key="Settings_ReturnSound">Carriage return sound</sys:String>
-    <sys:String x:Key="Settings_SpaceSound">Spacebar sound</sys:String>
-    <sys:String x:Key="Settings_DeleteSound">Deletion sound</sys:String>
+    <sys:String x:Key="Settings_SoundProfile">Sound profile</sys:String>
+    <sys:String x:Key="SoundProfile_SoftTypewriter">Soft Typewriter</sys:String>
+    <sys:String x:Key="SoundProfile_Creamy">Creamy</sys:String>
+    <sys:String x:Key="SoundProfile_DeepThock">Deep Thock</sys:String>
+    <sys:String x:Key="SoundProfile_SoftAsmr">Soft ASMR</sys:String>
+    <sys:String x:Key="SoundProfile_ClassicTypewriter">Classic Typewriter</sys:String>
+    <sys:String x:Key="Settings_SoundVariation">Natural sound variation</sys:String>
+    <sys:String x:Key="Settings_SoundVariationHint">Each key plays a slightly different sound; when off, every key sounds the same.</sys:String>
+    <sys:String x:Key="Settings_SoundTest">Type here to try your new sound...</sys:String>
+    <sys:String x:Key="Settings_SoundTestHint">Nothing typed here is saved.</sys:String>
+    <sys:String x:Key="Settings_ReturnSound">Enter sound</sys:String>
+    <sys:String x:Key="Settings_SpaceSound">Space sound</sys:String>
+    <sys:String x:Key="Settings_DeleteSound">Backspace and Delete sound</sys:String>
 </ResourceDictionary>

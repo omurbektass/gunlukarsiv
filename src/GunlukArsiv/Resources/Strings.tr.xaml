@@ -126,11 +126,21 @@
     <sys:String x:Key="Settings_StartupAnimationHint">Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa yalnızca kısa bir solma gösterilir.</sys:String>
     <sys:String x:Key="Settings_StartupSound">Açılış animasyonu sesi</sys:String>
     <sys:String x:Key="Settings_Sound">Ses</sys:String>
-    <sys:String x:Key="Settings_TypewriterSound">Daktilo sesi</sys:String>
-    <sys:String x:Key="Settings_TypewriterSoundHint">Günlük yazarken yumuşak mekanik daktilo sesleri çalar. Yön tuşları, kısayollar ve yapıştırma sessizdir.</sys:String>
+    <sys:String x:Key="Settings_TypewriterSound">Yazma sesleri</sys:String>
+    <sys:String x:Key="Settings_TypewriterSoundHint">Günlük yazarken yumuşak, dokunsal tuş sesleri çalar. Yön tuşları, kısayollar ve yapıştırma sessizdir.</sys:String>
     <sys:String x:Key="Settings_SoundVolume">Ses seviyesi</sys:String>
     <sys:String x:Key="Settings_PreviewSound">Sesi ön izle</sys:String>
-    <sys:String x:Key="Settings_ReturnSound">Satır geçişi sesi</sys:String>
-    <sys:String x:Key="Settings_SpaceSound">Boşluk tuşu sesi</sys:String>
-    <sys:String x:Key="Settings_DeleteSound">Silme tuşu sesi</sys:String>
+    <sys:String x:Key="Settings_SoundProfile">Ses profili</sys:String>
+    <sys:String x:Key="SoundProfile_SoftTypewriter">Yumuşak Daktilo</sys:String>
+    <sys:String x:Key="SoundProfile_Creamy">Kremsi (Creamy)</sys:String>
+    <sys:String x:Key="SoundProfile_DeepThock">Derin ve Tok (Deep Thock)</sys:String>
+    <sys:String x:Key="SoundProfile_SoftAsmr">Yumuşak ASMR</sys:String>
+    <sys:String x:Key="SoundProfile_ClassicTypewriter">Klasik Daktilo</sys:String>
+    <sys:String x:Key="Settings_SoundVariation">Doğal ses varyasyonları</sys:String>
+    <sys:String x:Key="Settings_SoundVariationHint">Her tuşta biraz farklı bir ses çalar; kapalıyken her tuş aynı sesi verir.</sys:String>
+    <sys:String x:Key="Settings_SoundTest">Yeni sesini denemek için buraya yaz...</sys:String>
+    <sys:String x:Key="Settings_SoundTestHint">Bu alana yazılanlar kaydedilmez.</sys:String>
+    <sys:String x:Key="Settings_ReturnSound">Enter sesi</sys:String>
+    <sys:String x:Key="Settings_SpaceSound">Space sesi</sys:String>
+    <sys:String x:Key="Settings_DeleteSound">Backspace ve Delete sesi</sys:String>
 </ResourceDictionary>

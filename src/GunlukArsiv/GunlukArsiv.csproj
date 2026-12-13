@@ -33,6 +33,7 @@
     <Resource Include="Assets\logo.png" />
     <!-- Günlük yazı alanının gömülü fontları (açık lisanslı); lisansları kurulum klasörüne kopyalanır -->
     <Resource Include="Fonts\*.ttf" />
+    <EmbeddedResource Include="Sounds\**\*.wav" />
     <Content Include="Fonts\licenses\*.txt" Link="licenses\fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\..\LICENSE" LogicalName="GunlukArsiv.LICENSE.txt" />
   </ItemGroup>

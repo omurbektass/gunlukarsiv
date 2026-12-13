@@ -67,43 +67,52 @@ public partial class MainWindow : Window
     /// bugünün günlüğü bu sırada arka planda açılır. Esc atlar; başka bir tuş animasyonu bitirip yazı alanına gider.
     /// </summary>
     /// <summary>
-    /// Günlük yazarken mekanik daktilo sesleri. Yalnızca yazı alanına gelen gerçek klavye girişi ses çıkarır (yapıştırma,
-    /// kısayollar, program değişiklikleri sessiz). Ses düzeyi her tuşta ayarlardan okunur; kaydırıcı anında etkilidir.
+    /// Günlük yazarken yazma sesleri. Yalnızca yazı alanına (ve ayarlardaki deneme alanına) gelen gerçek klavye girişi ses
+    /// çıkarır (yapıştırma, kısayollar, program değişiklikleri sessiz). Profil, varyasyon ve düzey her tuşta ayarlardan
+    /// okunur: değişiklikler anında duyulur. Basılı tutulan tuşun tekrarları biraz daha kısık çalar.
     /// </summary>
     private void SetupTypingSounds(SettingsViewModel settingsView, AppSettings settings)
     {
         var player = TypingSoundPlayer.Shared;
         var trace = Environment.GetEnvironmentVariable("GUNLUKARSIV_SOUND_TRACE"); // yalnızca gerçek klavye testleri için
-        settingsView.PlaySound = kind => player.Play(kind, settings.TypewriterSoundVolume);
+        settingsView.PlaySound = kind => player.Play(kind, settings.TypewriterSoundVolume, settings.TypewriterSoundProfile, settings.TypewriterSoundVariation);
 
-        void Play(TypingSoundKind kind)
+        void Play(TypingSoundKind kind, bool repeat)
         {
             kind = TypingSoundRules.Allowed(kind, settings);
             if (kind != TypingSoundKind.None)
             {
-                player.Play(kind, settings.TypewriterSoundVolume);
+                player.Play(kind, settings.TypewriterSoundVolume, settings.TypewriterSoundProfile, settings.TypewriterSoundVariation, repeat);
                 if (trace is not null)
                 {
-                    System.IO.File.AppendAllText(trace, kind + Environment.NewLine);
+                    System.IO.File.AppendAllText(trace, $"{kind}{(repeat ? "+" : "")}\t{settings.TypewriterSoundProfile}{Environment.NewLine}");
                 }
             }
         }
 
-        Editor.PreviewTextInput += (_, e) =>
+        void Attach(System.Windows.Controls.TextBox box)
         {
-            if (!e.Handled)
+            var repeat = false;
+            box.PreviewKeyDown += (_, e) =>
             {
-                Play(TypingSoundRules.ForText(e.Text, Editor.IsReadOnly));
-            }
-        };
-        Editor.PreviewKeyDown += (_, e) =>
-        {
-            if (!e.Handled)
+                repeat = e.IsRepeat; // ardından gelen yazı girişi de aynı tuşa aittir
+                if (!e.Handled)
+                {
+                    var key = e.Key == Key.System ? e.SystemKey : e.Key;
+                    Play(TypingSoundRules.ForKey(key, Keyboard.Modifiers, box.IsReadOnly, box.CaretIndex, box.SelectionLength, box.Text.Length), repeat);
+                }
+            };
+            box.PreviewTextInput += (_, e) =>
             {
-                var key = e.Key == Key.System ? e.SystemKey : e.Key;
-                Play(TypingSoundRules.ForKey(key, Keyboard.Modifiers, Editor.IsReadOnly, Editor.CaretIndex, Editor.SelectionLength, Editor.Text.Length));
-            }
-        };
+                if (!e.Handled)
+                {
+                    Play(TypingSoundRules.ForText(e.Text, box.IsReadOnly), repeat);
+                }
+            };
+        }
+
+        Attach(Editor);
+        Attach(SettingsPanel.SoundTestBox);
 
         // Açıkken ilk tuşta gecikme olmasın: aygıt arka planda hazırlanır; kapatılınca bırakılır.
         void Prepare()

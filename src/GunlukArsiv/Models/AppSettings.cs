@@ -1,4 +1,4 @@
-using GunlukArsiv.Helpers;
+﻿using GunlukArsiv.Helpers;
 
 namespace GunlukArsiv.Models;
 
@@ -72,6 +72,12 @@ public sealed class AppSettings
 
     public bool TypewriterSoundDelete { get; set; } = true;
 
+    /// <summary>Yazma sesi profili (<see cref="Services.TypingSoundProfiles"/>); eski ayar dosyalarında yoksa varsayılan.</summary>
+    public string TypewriterSoundProfile { get; set; } = Services.TypingSoundProfiles.Default;
+
+    /// <summary>Doğal ses varyasyonları: her tuşta başka kayıt, çok hafif düzey ve perde farkı.</summary>
+    public bool TypewriterSoundVariation { get; set; } = true;
+
     /// <summary>Yazma bırakıldıktan kaç saniye sonra görünüm normale döner.</summary>
     public double TypewriterIdleSeconds { get; set; } = 20;
 
@@ -88,6 +94,7 @@ public sealed class AppSettings
         LineSpacing = Clamp(LineSpacing, MinLineSpacing, MaxLineSpacing, 1.6);
         TypewriterIdleSeconds = Clamp(TypewriterIdleSeconds, MinTypewriterIdleSeconds, MaxTypewriterIdleSeconds, 20);
         TypewriterSoundVolume = Math.Clamp(TypewriterSoundVolume, 0, 100);
+        TypewriterSoundProfile = Services.TypingSoundProfiles.Normalize(TypewriterSoundProfile);
         Language = Language is "en" ? "en" : "tr";
         WindowWidth = Clamp(WindowWidth, 520, 10000, 1120);
         WindowHeight = Clamp(WindowHeight, 400, 10000, 740);

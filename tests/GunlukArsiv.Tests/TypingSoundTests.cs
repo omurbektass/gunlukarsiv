@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows.Input;
 using GunlukArsiv.Models;
 using GunlukArsiv.Services;
@@ -17,6 +17,21 @@ public class TypingSoundTests
         Assert.True(s.TypewriterSoundReturn);
         Assert.True(s.TypewriterSoundSpace);
         Assert.True(s.TypewriterSoundDelete);
+        Assert.Equal("SoftTypewriter", s.TypewriterSoundProfile);
+        Assert.True(s.TypewriterSoundVariation);
+    }
+
+    [Theory]
+    [InlineData(null, "SoftTypewriter")]
+    [InlineData("", "SoftTypewriter")]
+    [InlineData("Bilinmeyen", "SoftTypewriter")]
+    [InlineData("deepthock", "DeepThock")]
+    [InlineData("Creamy", "Creamy")]
+    public void Profile_Normalize_FallsBackToDefault(string? saved, string expected)
+    {
+        var s = new AppSettings { TypewriterSoundProfile = saved! };
+        s.Normalize();
+        Assert.Equal(expected, s.TypewriterSoundProfile);
     }
 
     [Fact]
@@ -30,7 +45,11 @@ public class TypingSoundTests
             var loaded = service.Load();
             Assert.True(loaded.TypewriterSound);
             Assert.Equal(20, loaded.TypewriterSoundVolume);
+            Assert.Equal("SoftTypewriter", loaded.TypewriterSoundProfile);
+            Assert.True(loaded.TypewriterSoundVariation);
 
+            loaded.TypewriterSoundProfile = "DeepThock";
+            loaded.TypewriterSoundVariation = false;
             loaded.TypewriterSound = false;
             loaded.TypewriterSoundVolume = 55;
             loaded.TypewriterSoundReturn = false;
@@ -41,6 +60,8 @@ public class TypingSoundTests
             service.Save(loaded);
 
             var again = new SettingsService(path).Load();
+            Assert.Equal("DeepThock", again.TypewriterSoundProfile);
+            Assert.False(again.TypewriterSoundVariation);
             Assert.False(again.TypewriterSound);
             Assert.Equal(55, again.TypewriterSoundVolume);
             Assert.False(again.TypewriterSoundReturn);
@@ -133,32 +154,105 @@ public class TypingSoundTests
         Assert.Equal(TypingSoundKind.None, TypingSoundRules.Allowed(TypingSoundKind.Key, s));
     }
 
-    [Fact]
-    public void SoundBank_HasSeveralKeyVariants_ShortAndClean()
-    {
-        Assert.InRange(TypewriterSoundBank.Variants(TypingSoundKind.Key), 4, 8);
-        var first = TypewriterSoundBank.Create(TypingSoundKind.Key, 0);
-        var second = TypewriterSoundBank.Create(TypingSoundKind.Key, 1);
-        Assert.NotEqual(first, second);
-        Assert.Equal(first, TypewriterSoundBank.Create(TypingSoundKind.Key, 0)); // her seferinde aynı (belirlenimci)
+    public static TheoryData<string> Profiles => new(TypingSoundProfiles.All);
 
-        foreach (var kind in new[] { TypingSoundKind.Key, TypingSoundKind.Space, TypingSoundKind.Return, TypingSoundKind.Delete })
+    [Fact]
+    public void Profiles_FiveDistinct_SoftTypewriterFirst()
+    {
+        Assert.Equal(["SoftTypewriter", "Creamy", "DeepThock", "SoftAsmr", "ClassicTypewriter"], TypingSoundProfiles.All);
+        Assert.Equal("SoftTypewriter", TypingSoundProfiles.Default);
+    }
+
+    [Theory]
+    [MemberData(nameof(Profiles))]
+    public void SoundBank_EachProfile_HasCleanVariants_FromEmbeddedRecordings(string profile)
+    {
+        var bank = TypingSoundBank.Load(profile);
+        Assert.InRange(bank[TypingSoundKind.Key].Length, 6, 12);
+        Assert.InRange(bank[TypingSoundKind.Space].Length, 2, 6);
+        Assert.InRange(bank[TypingSoundKind.Delete].Length, 2, 6);
+        Assert.InRange(bank[TypingSoundKind.Return].Length, 1, 4);
+        Assert.Same(bank, TypingSoundBank.Load(profile)); // bir kez okunur, her tuşta diske gidilmez
+
+        foreach (var (kind, variants) in bank)
         {
-            for (var v = 0; v < TypewriterSoundBank.Variants(kind); v++)
+            Assert.Equal(variants.Length, variants.Distinct().Count());
+            for (var v = 0; v < variants.Length; v++)
             {
-                var samples = TypewriterSoundBank.Create(kind, v);
-                var ms = samples.Length * 1000.0 / TypewriterSoundBank.SampleRate;
-                Assert.InRange(ms, 30, kind == TypingSoundKind.Return ? 450 : 130);
-                var peak = samples.Max(Math.Abs);
-                Assert.InRange(peak, 0.2f, 1f);
-                Assert.True(Math.Abs(samples[^1]) < 0.002f, $"{kind}/{v} sonu tık sesi yapmamalı");
-                Assert.True(Math.Abs(samples[0]) < 0.05f, $"{kind}/{v} başı yumuşak");
+                var samples = variants[v];
+                var ms = samples.Length * 1000.0 / TypingSoundBank.SampleRate;
+                Assert.InRange(ms, 30, kind == TypingSoundKind.Return ? 400 : 170); // kısa kuyruk
+                Assert.InRange(samples.Max(Math.Abs), 0.25f, 0.9f);                // tepe sınırlı (-1 dBFS altı)
+                Assert.True(Math.Abs(samples[^1]) < 0.003f, $"{profile}/{kind}/{v} sonu tık sesi yapmamalı");
+                Assert.True(Math.Abs(samples[0]) < 0.02f, $"{profile}/{kind}/{v} başı yumuşak");
+                var onset = Array.FindIndex(samples, x => Math.Abs(x) > 0.05f) * 1000.0 / TypingSoundBank.SampleRate;
+                Assert.True(onset < 15, $"{profile}/{kind}/{v} başında {onset:0} ms sessizlik (gecikme gibi duyulur)");
             }
         }
+    }
 
-        // Boşluk normal tuştan daha yumuşak, silme ayrı karakterde.
-        Assert.True(TypewriterSoundBank.Create(TypingSoundKind.Space, 0).Max(Math.Abs) < first.Max(Math.Abs));
-        Assert.NotEqual(TypewriterSoundBank.Create(TypingSoundKind.Delete, 0).Length, first.Length);
+    [Fact]
+    public void SoundBank_ProfilesSoundDifferent_ButEquallyLoud()
+    {
+        var loud = new Dictionary<string, double>();
+        var bright = new Dictionary<string, double>();
+        foreach (var profile in TypingSoundProfiles.All)
+        {
+            var keys = TypingSoundBank.Load(profile)[TypingSoundKind.Key];
+            loud[profile] = keys.Average(TypingSoundBank.Loudness);
+            bright[profile] = keys.Average(TypingSoundBank.Brightness);
+        }
+
+        // Algılanan düzeyler birbirine yakın (profil değiştirince ani sıçrama yok).
+        Assert.True(loud.Values.Max() - loud.Values.Min() < 3, string.Join(", ", loud.Select(p => $"{p.Key} {p.Value:0.0} dB")));
+
+        // Karakterler gerçekten farklı: parlaklık sıralaması profillerin tarifine uyar.
+        Assert.True(bright["DeepThock"] < bright["Creamy"]);
+        Assert.True(bright["Creamy"] < bright["SoftTypewriter"]);
+        Assert.True(bright["SoftTypewriter"] < bright["ClassicTypewriter"]);
+        Assert.True(bright.Values.Max() < 4500, "sert, metalik tizlik yok"); // RMS frekansı (Hz)
+    }
+
+    [Fact]
+    public void Variants_NeverRepeatBackToBack_AndAreFixedWhenVariationOff()
+    {
+        using var player = new TypingSoundPlayer();
+        var last = -1;
+        var seen = new HashSet<int>();
+        for (var i = 0; i < 200; i++)
+        {
+            var v = player.ChooseVariant(TypingSoundKind.Key, 10, variation: true);
+            Assert.NotEqual(last, v);
+            seen.Add(v);
+            last = v;
+        }
+
+        Assert.Equal(10, seen.Count);
+        for (var i = 0; i < 20; i++)
+        {
+            Assert.Equal(0, player.ChooseVariant(TypingSoundKind.Key, 10, variation: false));
+        }
+    }
+
+    [Fact]
+    public void Level_IsSteadyWithoutVariation_AndHeldKeyIsSofter()
+    {
+        using var player = new TypingSoundPlayer();
+        Assert.Equal(0.3, player.Level(0.3, variation: false, repeat: false), 6);
+        Assert.True(player.Level(0.3, variation: false, repeat: true) < 0.3); // basılı tutulan tuş daha sakin
+        for (var i = 0; i < 50; i++)
+        {
+            Assert.InRange(player.Level(0.3, variation: true, repeat: false), 0.3 * 0.9, 0.3 * 1.1);
+        }
+    }
+
+    [Fact]
+    public void PitchVariation_IsTiny()
+    {
+        var x = Enumerable.Range(0, 4410).Select(i => (float)Math.Sin(i * 0.05)).ToArray();
+        var y = TypingSoundPlayer.Resample(x, 1.02);
+        Assert.InRange(y.Length, 4300, 4330);
+        Assert.Equal(x[0], y[0]);
     }
 
     [Theory]
@@ -188,7 +282,8 @@ public class TypingSoundTests
         for (var i = 0; i < 200; i++)
         {
             clock.Restart();
-            player.Play((TypingSoundKind)(1 + (i % 4)), 1); // %1: duyulmaz ama tam yol çalışır
+            var profile = TypingSoundProfiles.All[i / 40]; // çalışırken profil değişimi
+            player.Play((TypingSoundKind)(1 + (i % 4)), 1, profile, variation: i % 2 == 0, repeat: i % 7 == 0); // %1: duyulmaz ama tam yol çalışır
             worst = Math.Max(worst, clock.Elapsed.TotalMilliseconds);
             Thread.Sleep(i % 3 == 0 ? 2 : 30);
         }
@@ -222,6 +317,14 @@ public class TypingSoundTests
         vm.TypewriterSoundReturn = false;
         vm.TypewriterSoundDelete = false;
         Assert.Equal(4, saves);
+        vm.TypewriterSoundProfile = "Creamy";
+        vm.TypewriterSoundVariation = false;
+        vm.TypewriterSoundProfile = "Creamy"; // değişmeyen değer kaydetmez
+        Assert.Equal("Creamy", settings.TypewriterSoundProfile);
+        Assert.False(settings.TypewriterSoundVariation);
+        Assert.Equal(6, saves);
+        vm.TypewriterSoundProfile = "Yok";
+        Assert.Equal("SoftTypewriter", settings.TypewriterSoundProfile); // bilinmeyen değer varsayılana döner
         Assert.Empty(played); // kaydırıcı oynarken ses çalmaz
 
         vm.PreviewSoundCommand.Execute(null);
@@ -230,6 +333,6 @@ public class TypingSoundTests
         vm.TypewriterSound = false;
         Assert.False(vm.PreviewSoundCommand.CanExecute(null));
         Assert.False(settings.TypewriterSoundSpace);
-        Assert.Equal(5, saves);
+        Assert.Equal(8, saves);
     }
 }

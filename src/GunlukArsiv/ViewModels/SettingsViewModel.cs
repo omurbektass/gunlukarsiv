@@ -1,4 +1,4 @@
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using System.Windows.Media;
 using GunlukArsiv.Helpers;
 using GunlukArsiv.Models;
@@ -208,6 +208,40 @@ public sealed class SettingsViewModel : ObservableObject
             }
 
             _settings.TypewriterSoundDelete = value;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    /// <summary>Yazma sesi profili; sonraki tuştan itibaren duyulur (yeniden başlatma gerekmez).</summary>
+    public string TypewriterSoundProfile
+    {
+        get => _settings.TypewriterSoundProfile;
+        set
+        {
+            var profile = TypingSoundProfiles.Normalize(value);
+            if (_settings.TypewriterSoundProfile == profile)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundProfile = profile;
+            OnPropertyChanged();
+            _scheduleSave();
+        }
+    }
+
+    public bool TypewriterSoundVariation
+    {
+        get => _settings.TypewriterSoundVariation;
+        set
+        {
+            if (_settings.TypewriterSoundVariation == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterSoundVariation = value;
             OnPropertyChanged();
             _scheduleSave();
         }

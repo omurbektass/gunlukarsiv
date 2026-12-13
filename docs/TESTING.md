@@ -51,6 +51,21 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | "Bu sürümü atla" kalıcıdır | Düğmeye basıldı, ayara `1.0.0` yazıldı, yeniden açılışta yeni denetimde bildirim çıkmadı | ✅ |
 | "Şimdi denetle" pencereleri ve "İndirme sayfasını aç" | Tarayıcı açtığı / pencere gösterdiği için elle denenmedi; kod yolu otomatik denetimle aynı | ⚠️ |
 
+## Yazma sesi profilleri (eklenme tarihi: 13 Aralık 2026)
+
+| Senaryo | Nasıl | Durum |
+|---|---|---|
+| Beş profil gömülü kaynaktan bir kez okunur; her profilde 10 tuş, 3 boşluk, 3–4 silme, 2 Enter sesi | `TypingSoundTests.SoundBank_EachProfile_*` | ✅ |
+| Her ses kısa (tuş ≤ 170 ms, Enter ≤ 400 ms), tepe -1 dBFS altı, başı ve sonu tıksız, başta sessizlik < 15 ms | `TypingSoundTests.SoundBank_EachProfile_*` | ✅ |
+| Profiller arası algılanan düzey farkı < 3 dB; parlaklık sırası Derin ve Tok < Kremsi < Yumuşak Daktilo < Klasik | `TypingSoundTests.SoundBank_ProfilesSoundDifferent_*` | ✅ |
+| Varyasyon açık: art arda aynı ses yok, düzey ±%7, perde ±%1,5; kapalı: hep aynı ses ve düzey | `TypingSoundTests` | ✅ |
+| Basılı tutulan Backspace: ilk silme normal, tekrarlar işaretli (%80 düzey); silinecek şey yokken sessiz | `tests/sound-check.ps1` (gerçek klavye) | ✅ |
+| Profil değişimi yeniden başlatmadan duyulur; profil ve varyasyon kalıcı; eski ayar dosyasında Yumuşak Daktilo | `TypingSoundTests`, `tests/sound-check.ps1` | ✅ |
+| Ses deneme alanı: karakter/boşluk/Enter/silme sesleri, yazılan günlüğe kaydedilmez | `tests/sound-check.ps1` | ✅ |
+| Hızlı yazmada profil değiştirirken tuş başına bekleme < 2 ms, en fazla 3 ses | `TypingSoundTests.Player_FastTyping_*` | ✅ |
+| Seslerin rahatlatıcı/tatmin edici olup olmadığı | Elle — `artifacts/ses-onizleme/*.wav` dinlenerek | ⬜ |
+| Tuşa basma ile duyulan ses arasındaki gerçek gecikme (aygıta bağlı) | Elle — ölçüm aracı yok | ⬜ |
+
 ## Daktilo deneyimi: imleç, yazı tipleri, sesler (eklenme tarihi: 13 Aralık 2026)
 
 | Senaryo | Nasıl | Durum |

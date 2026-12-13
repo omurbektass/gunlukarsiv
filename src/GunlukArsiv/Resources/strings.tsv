@@ -122,10 +122,20 @@ Settings_StartupAnimation	Açılış animasyonu	Startup animation
 Settings_StartupAnimationHint	Uygulama açılırken GünlükArşiv yazısı daktiloyla yazılır gibi belirir (yaklaşık 2 saniye). Esc ile atlanabilir; yazmaya başlarsanız hemen biter. Windows'ta animasyon efektleri kapalıysa yalnızca kısa bir solma gösterilir.	When the app opens, the GünlükArşiv wordmark appears as if typed on a typewriter (about 2 seconds). Press Esc to skip; it ends at once if you start typing. If animation effects are off in Windows, only a short fade is shown.
 Settings_StartupSound	Açılış animasyonu sesi	Startup animation sound
 Settings_Sound	Ses	Sound
-Settings_TypewriterSound	Daktilo sesi	Typewriter sounds
-Settings_TypewriterSoundHint	Günlük yazarken yumuşak mekanik daktilo sesleri çalar. Yön tuşları, kısayollar ve yapıştırma sessizdir.	Plays soft mechanical typewriter sounds while you write. Arrow keys, shortcuts and pasting stay silent.
+Settings_TypewriterSound	Yazma sesleri	Typing sounds
+Settings_TypewriterSoundHint	Günlük yazarken yumuşak, dokunsal tuş sesleri çalar. Yön tuşları, kısayollar ve yapıştırma sessizdir.	Plays soft, tactile key sounds while you write. Arrow keys, shortcuts and paste stay silent.
 Settings_SoundVolume	Ses seviyesi	Sound volume
 Settings_PreviewSound	Sesi ön izle	Preview sound
-Settings_ReturnSound	Satır geçişi sesi	Carriage return sound
-Settings_SpaceSound	Boşluk tuşu sesi	Spacebar sound
-Settings_DeleteSound	Silme tuşu sesi	Deletion sound
+Settings_SoundProfile	Ses profili	Sound profile
+SoundProfile_SoftTypewriter	Yumuşak Daktilo	Soft Typewriter
+SoundProfile_Creamy	Kremsi (Creamy)	Creamy
+SoundProfile_DeepThock	Derin ve Tok (Deep Thock)	Deep Thock
+SoundProfile_SoftAsmr	Yumuşak ASMR	Soft ASMR
+SoundProfile_ClassicTypewriter	Klasik Daktilo	Classic Typewriter
+Settings_SoundVariation	Doğal ses varyasyonları	Natural sound variation
+Settings_SoundVariationHint	Her tuşta biraz farklı bir ses çalar; kapalıyken her tuş aynı sesi verir.	Each key plays a slightly different sound; when off, every key sounds the same.
+Settings_SoundTest	Yeni sesini denemek için buraya yaz...	Type here to try your new sound...
+Settings_SoundTestHint	Bu alana yazılanlar kaydedilmez.	Nothing typed here is saved.
+Settings_ReturnSound	Enter sesi	Enter sound
+Settings_SpaceSound	Space sesi	Space sound
+Settings_DeleteSound	Backspace ve Delete sesi	Backspace and Delete sound
