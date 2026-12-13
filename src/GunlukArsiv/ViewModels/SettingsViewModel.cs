@@ -59,6 +59,11 @@ public sealed class SettingsViewModel : ObservableObject
 
             _settings.CheckForUpdates = value;
             OnPropertyChanged();
+            if (!value)
+            {
+                AutoInstallUpdates = false; // denetim kapalıyken otomatik kurulum da kapalıdır
+            }
+
             _scheduleSave();
             if (value)
             {

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http;
 using GunlukArsiv.Models;
 using GunlukArsiv.Services;
+using GunlukArsiv.ViewModels;
 
 namespace GunlukArsiv.Tests;
 
@@ -361,5 +362,19 @@ public class UpdateServiceTests
         {
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    /// <summary>
+    /// Güncelleme denetimi kapatılınca otomatik kurulum da kapanır: soluk kutu "açık" görünmez ve elle "Şimdi denetle"
+    /// sorulmadan kurulum başlatmaz (Graphify bulgusu).
+    /// </summary>
+    [Fact]
+    public void TurningOffUpdateChecks_AlsoTurnsOffAutoInstall()
+    {
+        var settings = new AppSettings { CheckForUpdates = true, AutoInstallUpdates = true };
+        var vm = new SettingsViewModel(settings, () => { });
+        vm.CheckForUpdates = false;
+        Assert.False(vm.AutoInstallUpdates);
+        Assert.False(settings.AutoInstallUpdates);
     }
 }
