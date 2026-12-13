@@ -61,6 +61,8 @@ Gerçek Windows Geri Dönüşüm Kutusu testi Geri Dönüşüm Kutusu'na küçü
 | Gerçek klavye girişiyle yazma, Türkçe karakter ve emoji, kayıt içeriği birebir | `tests/typewriter-check.ps1` (SendInput, Unicode) | ✅ |
 | Yazarken etkin satır net, kenar menüsü soluk; bekleme sonrası yeniden net | Aynı betik, ekran piksel ölçümü | ✅ |
 | Yakınlaşma, sağa kayan kamera, sis, normale dönüş, Esc | Aynı betiğin ekran görüntüleri gözle incelendi | ✅ |
+| Kaydırma takibi geri çekilmeden (titremesiz) ilerler; fareyle çıkış anında olur | TypewriterPresenterTests (ekran dışı gerçek WPF penceresi) | ✅ |
+| Ctrl+F ile aramaya geçince görünüm normale döner | `tests/typewriter-check.ps1` | ✅ |
 | Mod kapalıyken davranış değişmez | Aynı betik (kapalı ayarla yazma + kayıt denetimi) ve `ui-smoke.ps1` | ✅ |
 | Animasyonun akıcılığı (kare hızı, takılma) | Ölçülemedi; test sürümünde elle denenmeli | ⚠️ |
 | IME ile yazma (ör. Japonca/Çince aday penceresi), Windows'ta animasyonlar kapalıyken | Elle denenmedi | ⚠️ |

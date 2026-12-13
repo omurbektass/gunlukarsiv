@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _typewriterTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private TypewriterPresenter? _typewriterPresenter;
     private bool _typewriterFollowPending;
+    private bool _typewriterExitImmediately;
 
     public MainWindow(MainViewModel viewModel, AppSettings settings)
     {
@@ -72,7 +73,8 @@ public partial class MainWindow : Window
         _typewriter.Exited += (_, _) =>
         {
             _typewriterTimer.Stop();
-            _typewriterPresenter.Exit();
+            _typewriterPresenter.Exit(_typewriterExitImmediately);
+            _typewriterExitImmediately = false;
         };
         _typewriterTimer.Tick += (_, _) => _typewriter.Tick(DateTime.Now);
 
@@ -105,8 +107,19 @@ public partial class MainWindow : Window
                 e.Handled = true;
             }
         };
-        PreviewMouseDown += (_, _) => _typewriter.Cancel();
-        PreviewMouseWheel += (_, _) => _typewriter.Cancel();
+        PreviewMouseDown += (_, _) => CancelTypewriterImmediately();
+        PreviewMouseWheel += (_, _) => CancelTypewriterImmediately();
+        viewModel.SearchFocusRequested += (_, _) => _typewriter.Cancel();
+    }
+
+    /// <summary>Fare etkileşiminde animasyonsuz çıkış: tıklama/sürükleme hareket eden metne denk gelmesin.</summary>
+    private void CancelTypewriterImmediately()
+    {
+        if (_typewriter.IsActive)
+        {
+            _typewriterExitImmediately = true;
+            _typewriter.Cancel();
+        }
     }
 
     private void ApplyTypewriterSettings()

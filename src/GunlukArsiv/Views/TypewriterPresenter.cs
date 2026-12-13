@@ -34,8 +34,12 @@ internal sealed class TypewriterPresenter
     private bool _entering;
     private int _generation;
 
-    public TypewriterPresenter(TextBox editor, FrameworkElement viewport, IReadOnlyList<UIElement> dimmed)
+    private readonly bool? _animationsEnabled;
+
+    /// <param name="animationsEnabled">Testler için; verilmezse Windows'un animasyon ayarı kullanılır.</param>
+    public TypewriterPresenter(TextBox editor, FrameworkElement viewport, IReadOnlyList<UIElement> dimmed, bool? animationsEnabled = null)
     {
+        _animationsEnabled = animationsEnabled;
         _editor = editor;
         _viewport = viewport;
         _dimmed = dimmed;
@@ -43,7 +47,7 @@ internal sealed class TypewriterPresenter
 
     public bool IsActive { get; private set; }
 
-    private static bool AnimationsEnabled => SystemParameters.ClientAreaAnimation;
+    private bool AnimationsEnabled => _animationsEnabled ?? SystemParameters.ClientAreaAnimation;
 
     public void Enter()
     {
@@ -133,17 +137,15 @@ internal sealed class TypewriterPresenter
         if (_scrollViewer is not null && !Near(scroll, _targetScroll))
         {
             _targetScroll = scroll;
-            if (!_scrollViewer.HasAnimatedProperties)
-            {
-                // İlk animasyon geçerli konumdan başlasın (yoksa önce en üste sıçrar).
-                SetScrollSilently(_scrollViewer, currentScroll);
-            }
-
-            _scrollViewer.BeginAnimation(AnimatedVerticalOffsetProperty, new DoubleAnimation(scroll, duration) { EasingFunction = ease });
+            // Her zaman gerçek konumdan başla: TextBox arada kendisi kaydırmış olabilir; eski (tutulan) hedeften
+            // başlamak görünümü önce geri çeker (titreme), ilk seferde de en üste sıçratır.
+            _scrollViewer.BeginAnimation(
+                AnimatedVerticalOffsetProperty,
+                new DoubleAnimation(currentScroll, scroll, duration) { EasingFunction = ease });
         }
     }
 
-    public void Exit()
+    public void Exit(bool immediate = false)
     {
         if (!IsActive)
         {
@@ -153,6 +155,13 @@ internal sealed class TypewriterPresenter
         IsActive = false;
         var generation = ++_generation;
         ReleaseScroll();
+        _targetX = _targetY = _targetScroll = double.NaN;
+        if (immediate)
+        {
+            // Fareyle çıkışta metin imlecin altında kaymasın (çift tıklama/sürükleme yanlış yeri seçmesin).
+            Restore();
+            return;
+        }
 
         var duration = TypewriterCamera.Scaled(TypewriterCamera.ExitDuration, AnimationsEnabled);
         var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
@@ -164,13 +173,7 @@ internal sealed class TypewriterPresenter
                 return; // Bu arada yeniden başladı.
             }
 
-            _scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            _scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-            _translate.BeginAnimation(TranslateTransform.XProperty, null);
-            _translate.BeginAnimation(TranslateTransform.YProperty, null);
-            _editor.RenderTransform = Transform.Identity;
-            _viewport.OpacityMask = null;
-            _fog = null;
+            Restore();
         };
 
         _scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleBack);
@@ -183,8 +186,22 @@ internal sealed class TypewriterPresenter
         {
             element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, duration) { EasingFunction = ease });
         }
+    }
 
-        _targetX = _targetY = _targetScroll = double.NaN;
+    /// <summary>Bütün görsel etkileri kaldırır; görünüm moddan önceki hâline döner.</summary>
+    private void Restore()
+    {
+        _scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        _scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        _translate.BeginAnimation(TranslateTransform.XProperty, null);
+        _translate.BeginAnimation(TranslateTransform.YProperty, null);
+        _editor.RenderTransform = Transform.Identity;
+        _viewport.OpacityMask = null;
+        _fog = null;
+        foreach (var element in _dimmed)
+        {
+            element.BeginAnimation(UIElement.OpacityProperty, null);
+        }
     }
 
     private void ReleaseScroll()
@@ -200,19 +217,6 @@ internal sealed class TypewriterPresenter
         {
             _scrollViewer.BeginAnimation(AnimatedVerticalOffsetProperty, null);
             _scrollViewer.SetValue(AnimatedVerticalOffsetProperty, _scrollViewer.VerticalOffset);
-        }
-        finally
-        {
-            s_releasingScroll = false;
-        }
-    }
-
-    private static void SetScrollSilently(ScrollViewer viewer, double value)
-    {
-        s_releasingScroll = true;
-        try
-        {
-            viewer.SetValue(AnimatedVerticalOffsetProperty, value);
         }
         finally
         {

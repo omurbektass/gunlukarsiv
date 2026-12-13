@@ -30,6 +30,15 @@ public static class Kb {
         SendInput(2, i, Marshal.SizeOf(typeof(INPUT)));
     }
     public static void Key(ushort vk) { Send(vk, 0, 0); Thread.Sleep(40); }
+    public static void Chord(ushort mod, ushort vk) {
+        var i = new INPUT[4];
+        i[0].type = 1; i[0].ki = new KEYBDINPUT { wVk = mod };
+        i[1].type = 1; i[1].ki = new KEYBDINPUT { wVk = vk };
+        i[2].type = 1; i[2].ki = new KEYBDINPUT { wVk = vk, dwFlags = KEYUP };
+        i[3].type = 1; i[3].ki = new KEYBDINPUT { wVk = mod, dwFlags = KEYUP };
+        SendInput(4, i, Marshal.SizeOf(typeof(INPUT)));
+        Thread.Sleep(60);
+    }
     public static void Text(string s, int delay) {
         foreach (var c in s) {
             if (c == '\n') Send(0x0D, 0, 0); else Send(0, c, UNICODE);
@@ -176,6 +185,15 @@ try {
     [Kb]::Key(0x1B)            # Esc: hemen normale dön
     Start-Sleep -Milliseconds 1200
     Save-Shot $h "daktilo-5-esc.png"
+
+    Assert-Foreground $h
+    [Kb]::Text(" ", 30)        # yeniden başlat
+    [Kb]::Key(0x08)
+    Start-Sleep -Milliseconds 700
+    Assert-Foreground $h
+    [Kb]::Chord(0x11, 0x46)    # Ctrl+F: aramaya geç
+    Start-Sleep -Milliseconds 1200
+    Check "Ctrl+F ile aramaya geçince görünüm normale döndü" ((Get-Darkest $h 0.01 0.1 0.22 0.35) -lt 80)
     Stop-App $p
 
     Check "Uygulama hatasız kapandı" ($p.ExitCode -eq 0)
