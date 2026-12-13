@@ -8,6 +8,8 @@ Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her ön
   (SHA-256 doğrulama, runas sessiz kurulum, /AUTOUPDATE=1 ile explorer üzerinden yeniden açılma). Kod + testler bitti;
   kullanıcı onayı bekleniyor. Elle denenmedi: UAC onayıyla uygulamanın kendi başlattığı kurulum (yalnızca 1.4.0 yayımlanınca
   gerçekten denenebilir).
+- **Ayrıca:** `fix/startup-fade` (develop'tan): açılış animasyonunda logo hayaleti / takılan solma düzeltmesi;
+  `feature/auto-update` içine de alındı. Test: 294/294, startup-check geçti.
 - **Açık PR #9** (develop → main) gereksiz; kullanıcı kapatabilir.
 - **Not:** `main` korumasında açık inceleme yorumları merge'ü engeller ("Resolve conversation" gerekir).
   PowerShell'den `git push` çalışmaz (kimlik istemi yok); push'u bash ile yap.
