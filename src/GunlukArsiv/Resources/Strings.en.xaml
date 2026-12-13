@@ -24,6 +24,9 @@
     <sys:String x:Key="Tip_Export">Export entry (Ctrl+E)</sys:String>
     <sys:String x:Key="Tip_Delete">Delete entry</sys:String>
     <sys:String x:Key="Tip_Focus">Focus mode (F11)</sys:String>
+    <sys:String x:Key="Tip_TypewriterToggle">Typewriter mode (on/off)</sys:String>
+    <sys:String x:Key="Tip_ThemeToggle">Dark / light theme</sys:String>
+    <sys:String x:Key="Typewriter_EscHint">Press Esc to leave typewriter mode</sys:String>
     <sys:String x:Key="Tip_ExitFocus">Exit focus mode (Esc)</sys:String>
     <sys:String x:Key="Tip_Close">Close</sys:String>
     <sys:String x:Key="Banner_NewDay">A new day has started. Your previous entry has been saved.</sys:String>
@@ -114,4 +117,8 @@
     <sys:String x:Key="Update_Failed">Could not check for updates:\n{0}\n\nCheck your internet connection and try again later.</sys:String>
     <sys:String x:Key="Update_LastChecked">Last checked: {0}</sys:String>
     <sys:String x:Key="Update_NeverChecked">Not checked yet</sys:String>
+    <sys:String x:Key="Settings_Typewriter">Typewriter mode</sys:String>
+    <sys:String x:Key="Settings_TypewriterHint">When you start typing the view glides in to your line, menus hide and the cursor thickens. Like a typewriter, the cursor stays in the middle and the paper slides left as you type, returning at the end of the line; lines more than 5 away fade gently. When you stop typing or clear the page, the screen returns to normal.</sys:String>
+    <sys:String x:Key="Settings_TypewriterDelay">Return to normal after</sys:String>
+    <sys:String x:Key="Settings_TypewriterDelayValue">{0} s</sys:String>
 </ResourceDictionary>

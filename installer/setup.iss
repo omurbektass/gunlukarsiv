@@ -1,8 +1,8 @@
 ; GunlukArsiv Windows kurulum betiği (Inno Setup 6.3+)
-; Derleme: scripts\build-installer.ps1  (veya: ISCC.exe /DAppVersion=1.1.0 /DPublishDir=..\artifacts\publish installer\setup.iss)
+; Derleme: scripts\build-installer.ps1  (veya: ISCC.exe /DAppVersion=1.2.0 /DPublishDir=..\artifacts\publish installer\setup.iss)
 
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"

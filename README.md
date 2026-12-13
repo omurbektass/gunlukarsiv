@@ -32,6 +32,7 @@
 | ✏️ Düzenleme | Geçmiş günlükleri düzenleme, onaylı silme (Geri Dönüşüm Kutusu'na), tek günlüğü dışa aktarma |
 | 🎨 Görünüm | Açık / koyu / sistem teması, yazı tipi, yazı boyutu, satır aralığı, açılır-kapanır kenar menüsü |
 | 🎯 Odak modu | F11 ile tam ekran, dikkat dağıtmayan yazma |
+| ⌨️ Daktilo modu | Yazarken görünüm akıcı bir şekilde satıra yaklaşır, menüler gizlenir; imleç ortada durur, kâğıt daktilo gibi kayar; yazmayı bırakınca normale döner (kapatılabilir) |
 | 📦 Depolama | Kayıt konumunu değiştirme (taşıma seçeneğiyle), klasörü açma, tümünü tek TXT olarak dışa aktarma, TXT içe aktarma, ZIP yedeği |
 | 🌐 Dil | Türkçe (varsayılan) ve İngilizce |
 | 🕛 Gece yarısı | Gün değişimi algılanır; metniniz yeni güne taşınmaz, bildirimle bugüne geçebilirsiniz |
@@ -53,7 +54,7 @@
 
 ## Kurulum
 
-1. [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases) sayfasından `GunlukArsiv-Setup-v1.1.0.exe` dosyasını indirin.
+1. [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases) sayfasından `GunlukArsiv-Setup-v1.2.0.exe` dosyasını indirin.
 2. Çalıştırın; kurulum sihirbazı sırasıyla lisansı, uygulama konumunu (varsayılan `C:\Program Files\GunlukArsiv`) ve **günlüklerin kayıt konumunu** sorar.
 3. İsterseniz masaüstü kısayolu oluşturun. Başlat menüsü kısayolu otomatik eklenir.
 
@@ -62,7 +63,7 @@
 - Kurulum dosyası imzasız olduğu için Windows SmartScreen uyarı gösterebilir (“Ek bilgi → Yine de çalıştır”). Her sürümle birlikte `.sha256` özeti yayımlanır.
 - **Kaldırma:** Ayarlar → Uygulamalar üzerinden standart şekilde kaldırılır. **Günlükleriniz ve ayarlarınız silinmez.**
 - **Yükseltme:** Yeni sürümü aynı şekilde kurun; günlükler ve ayarlar korunur.
-- Sessiz kurulum (BT yöneticileri için): `GunlukArsiv-Setup-v1.1.0.exe /VERYSILENT /JOURNALDIR="D:\Gunlukler"`
+- Sessiz kurulum (BT yöneticileri için): `GunlukArsiv-Setup-v1.2.0.exe /VERYSILENT /JOURNALDIR="D:\Gunlukler"`
 
 ## Günlükler nerede saklanır?
 
@@ -113,10 +114,10 @@ dotnet run --project src/GunlukArsiv
 Kurulum dosyasını üretmek için:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.1.0
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.2.0
 ```
 
-Çıktı: `artifacts\installer\GunlukArsiv-Setup-v1.1.0.exe`. Ayrıntılar için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ve [docs/TESTING.md](docs/TESTING.md).
+Çıktı: `artifacts\installer\GunlukArsiv-Setup-v1.2.0.exe`. Ayrıntılar için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ve [docs/TESTING.md](docs/TESTING.md).
 
 ## Katkıda bulunma
 

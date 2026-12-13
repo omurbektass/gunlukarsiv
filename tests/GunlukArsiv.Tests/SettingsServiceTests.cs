@@ -106,4 +106,38 @@ public class SettingsServiceTests : IDisposable
         File.WriteAllText(ini, "JournalFolder=goreli\\yol");
         Assert.Null(SettingsService.ReadInstallerDefault(ini));
     }
+
+    [Fact]
+    public void TypewriterDefaults_AreOnAndTenSeconds()
+    {
+        var settings = new AppSettings();
+        Assert.True(settings.TypewriterMode);
+        Assert.Equal(20, settings.TypewriterIdleSeconds);
+    }
+
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(999, 60)]
+    [InlineData(45, 45)]
+    [InlineData(double.NaN, 20)]
+    [InlineData(12, 12)]
+    public void Normalize_ClampsTypewriterIdle(double value, double expected)
+    {
+        var settings = new AppSettings { TypewriterIdleSeconds = value };
+        settings.Normalize();
+        Assert.Equal(expected, settings.TypewriterIdleSeconds);
+    }
+
+    [Fact]
+    public void OldSettingsFile_WithoutTypewriterFields_UsesDefaults()
+    {
+        var path = _temp.Combine("eski", "settings.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "{ \"Theme\": \"Dark\", \"FontSize\": 18 }");
+
+        var loaded = new SettingsService(path).Load();
+
+        Assert.True(loaded.TypewriterMode);
+        Assert.Equal(20, loaded.TypewriterIdleSeconds);
+    }
 }

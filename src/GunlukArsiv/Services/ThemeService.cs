@@ -15,10 +15,21 @@ public static class ThemeService
 
     public static bool IsDark { get; private set; }
 
+    /// <summary>Uygulanan tema değişti (sistem modunda Windows teması değişince de).</summary>
+    public static event EventHandler? Changed;
+
     public static void Apply(AppTheme mode)
     {
         Mode = mode;
         var dark = mode == AppTheme.Dark || (mode == AppTheme.System && SystemPrefersDark());
+        if (Application.Current is null)
+        {
+            // Uygulama yokken (birim testleri) yalnızca durum güncellenir.
+            IsDark = dark;
+            Changed?.Invoke(null, EventArgs.Empty);
+            return;
+        }
+
         var dictionary = new ResourceDictionary
         {
             Source = new Uri($"pack://application:,,,/GunlukArsiv;component/Themes/{(dark ? "Dark" : "Light")}.xaml", UriKind.Absolute),
@@ -38,6 +49,7 @@ public static class ThemeService
         }
 
         IsDark = dark;
+        Changed?.Invoke(null, EventArgs.Empty);
         foreach (Window window in Application.Current.Windows)
         {
             ApplyTitleBar(window);

@@ -60,6 +60,59 @@ public sealed class SettingsViewModel : ObservableObject
 
     internal void RefreshUpdateInfo() => OnPropertyChanged(nameof(LastUpdateCheckText));
 
+    /// <summary>Daktilo modu ayarlarından biri değişti (görünüm hemen uygular).</summary>
+    public event EventHandler? TypewriterSettingsChanged;
+
+    public double MinTypewriterIdleSeconds => AppSettings.MinTypewriterIdleSeconds;
+
+    public double MaxTypewriterIdleSeconds => AppSettings.MaxTypewriterIdleSeconds;
+
+    public bool TypewriterMode
+    {
+        get => _settings.TypewriterMode;
+        set
+        {
+            if (_settings.TypewriterMode == value)
+            {
+                return;
+            }
+
+            _settings.TypewriterMode = value;
+            OnPropertyChanged();
+            _scheduleSave();
+            TypewriterSettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Normale dönme süresi (saniye, tam sayı, 5–30).</summary>
+    public double TypewriterIdleSeconds
+    {
+        get => _settings.TypewriterIdleSeconds;
+        set
+        {
+            if (!double.IsFinite(value))
+            {
+                return;
+            }
+
+            value = Math.Clamp(Math.Round(value), AppSettings.MinTypewriterIdleSeconds, AppSettings.MaxTypewriterIdleSeconds);
+            if (_settings.TypewriterIdleSeconds.Equals(value))
+            {
+                return;
+            }
+
+            _settings.TypewriterIdleSeconds = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(TypewriterIdleText));
+            _scheduleSave();
+            TypewriterSettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    public string TypewriterIdleText => Loc.F("Settings_TypewriterDelayValue", _settings.TypewriterIdleSeconds.ToString("0", Loc.Culture));
+
+    internal void RefreshTypewriterText() => OnPropertyChanged(nameof(TypewriterIdleText));
+
     public AppTheme Theme
     {
         get => _settings.Theme;
@@ -73,9 +126,20 @@ public sealed class SettingsViewModel : ObservableObject
             _settings.Theme = value;
             ThemeService.Apply(value);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsDarkTheme));
             _scheduleSave();
         }
     }
+
+    /// <summary>Yazı alanındaki hızlı tema düğmesi: koyu ↔ açık.</summary>
+    public bool IsDarkTheme
+    {
+        get => _settings.Theme == AppTheme.Dark || (_settings.Theme == AppTheme.System && ThemeService.IsDark);
+        set => Theme = value ? AppTheme.Dark : AppTheme.Light;
+    }
+
+    /// <summary>Sistem teması değişince hızlı tema düğmesini günceller.</summary>
+    internal void RefreshThemeState() => OnPropertyChanged(nameof(IsDarkTheme));
 
     public string Language
     {
