@@ -363,4 +363,17 @@ public class TypingSoundTests
         Assert.False(settings.TypewriterSoundSpace);
         Assert.Equal(8, saves);
     }
+
+    [Fact]
+    public void FailedProfileLoad_IsNotCached()
+    {
+        // Bir kez okunamayan profil kalıcı olarak bozuk sayılmamalı: sonraki istekte yeniden denenir.
+        var cache = new System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<int>>();
+        var calls = 0;
+        int Read(string _) => ++calls == 1 ? throw new IOException("bozuk") : 42;
+        Assert.Throws<IOException>(() => TypingSoundBank.GetOrRead(cache, "x", Read));
+        Assert.Equal(42, TypingSoundBank.GetOrRead(cache, "x", Read));
+        Assert.Equal(42, TypingSoundBank.GetOrRead(cache, "x", Read));
+        Assert.Equal(2, calls); // başarılı okuma önbellekte kalır
+    }
 }

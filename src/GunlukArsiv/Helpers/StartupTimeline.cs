@@ -48,11 +48,6 @@ public static class StartupTimeline
         return times;
     }
 
-    /// <summary>
-    /// Açılış seslerinin zamanları. Tam animasyonda her harfe bir tuş vuruşu, kitap çizgisinde hışırtı, ayraçta oturma sesi.
-    /// Hareket azaltmada (logo bir anda solarak belirir) aynı sesler kısa solmaya sığdırılır: bir vuruş, hışırtı, oturma.
-    /// Windows aynı anda tek açılış sesi çaldığından hiçbir ses hışırtı bitmeden başlamaz.
-    /// </summary>
     /// <summary>Açılış seslerinin uzunlukları.</summary>
     public static TimeSpan CueDuration(StartupSoundCue cue) => TimeSpan.FromMilliseconds(cue switch
     {
@@ -60,6 +55,12 @@ public static class StartupTimeline
         StartupSoundCue.Sweep => 420,
         _ => 80,
     });
+
+    /// <summary>
+    /// Açılış seslerinin zamanları. Tam animasyonda her harfe bir tuş vuruşu, kitap çizgisinde hışırtı, ayraçta oturma sesi.
+    /// Hareket azaltmada (logo bir anda solarak belirir) aynı sesler kısa solmaya sığdırılır: bir vuruş, hışırtı, oturma.
+    /// Windows aynı anda tek açılış sesi çaldığından hiçbir ses bir öncekini kesmez.
+    /// </summary>
 
     public static IReadOnlyList<(TimeSpan At, StartupSoundCue Cue)> SoundCues(bool reducedMotion)
     {
@@ -74,7 +75,8 @@ public static class StartupTimeline
         }
 
         var cues = LetterTimes.Select(t => (t, StartupSoundCue.Key)).ToList();
-        cues.Add((BookStart, StartupSoundCue.Sweep));
+        var lastKeyEnd = LetterTimes[^1] + CueDuration(StartupSoundCue.Key);
+        cues.Add((lastKeyEnd > BookStart ? lastKeyEnd : BookStart, StartupSoundCue.Sweep)); // son tık bitince
         cues.Add((BookmarkStart + TimeSpan.FromMilliseconds(120), StartupSoundCue.Settle));
         return cues;
     }

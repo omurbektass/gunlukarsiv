@@ -23,6 +23,8 @@ internal static class StartupSound
 
     private static double Seconds(StartupSoundCue cue) => StartupTimeline.CueDuration(cue).TotalSeconds;
 
+    private static readonly double SweepSeconds = Seconds(StartupSoundCue.Sweep);
+
     public static void PlayKey() => Play(Key);
 
     public static void PlaySweep() => Play(Sweep);
@@ -50,7 +52,7 @@ internal static class StartupSound
     /// <summary>Kitap çizgisi: çok kısık, yumuşak bir kâğıt hışırtısı.</summary>
     private static double PaperSweep(double t, Random noise)
     {
-        var envelope = Math.Pow(Math.Sin(Math.PI * t / Seconds(StartupSoundCue.Sweep)), 2);
+        var envelope = Math.Pow(Math.Sin(Math.PI * t / SweepSeconds), 2);
         return (noise.NextDouble() * 2 - 1) * 0.045 * envelope;
     }
 

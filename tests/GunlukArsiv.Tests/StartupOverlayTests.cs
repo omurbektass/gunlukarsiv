@@ -261,4 +261,18 @@ public class StartupOverlayTests
 
         Assert.All(reduced, c => Assert.True(c.At + StartupTimeline.CueDuration(c.Cue) <= StartupTimeline.ReducedTotal, "solma bitmeden ses biter"));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SoundCues_NeverOverlap(bool reducedMotion)
+    {
+        // Windows aynı anda tek açılış sesi çalar: bir ses bitmeden sonraki başlarsa öncekini keser.
+        var cues = StartupTimeline.SoundCues(reducedMotion).OrderBy(c => c.At).ToList();
+        for (var i = 1; i < cues.Count; i++)
+        {
+            Assert.True(cues[i - 1].At + StartupTimeline.CueDuration(cues[i - 1].Cue) <= cues[i].At,
+                $"{cues[i - 1].Cue} @{cues[i - 1].At.TotalMilliseconds} ms, {cues[i].Cue} @{cues[i].At.TotalMilliseconds} ms ile kesiliyor");
+        }
+    }
 }
