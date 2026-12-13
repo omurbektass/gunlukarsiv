@@ -11,7 +11,7 @@
     <RootNamespace>GunlukArsiv</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Product>GunlukArsiv</Product>
     <Company>GunlukArsiv</Company>
     <Description>Açık kaynak, internetsiz çalışan günlük tutma uygulaması</Description>

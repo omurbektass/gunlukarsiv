@@ -42,14 +42,14 @@ Shortcuts: Ctrl+S save · Ctrl+F search · Ctrl+B sidebar · Ctrl+T today · Ctr
 
 ## Installation
 
-1. Download `GunlukArsiv-Setup-v1.3.0.exe` from [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases).
+1. Download `GunlukArsiv-Setup-v1.4.0.exe` from [GitHub Releases](https://github.com/omurbektass/gunlukarsiv/releases).
 2. Run it. The wizard asks for the license, the app location (default `C:\Program Files\GunlukArsiv`) and the **journal location**.
 3. Optionally create a desktop shortcut. A Start menu shortcut is always added.
 
 - No separate .NET installation is needed (self-contained build). Requires 64-bit Windows 10 or 11.
 - The installer is not code-signed, so SmartScreen may warn you ("More info → Run anyway"). A `.sha256` checksum is published with each release.
 - Uninstall from Settings → Apps. **Your entries and settings are never deleted.** Upgrades keep them too.
-- Silent install: `GunlukArsiv-Setup-v1.3.0.exe /VERYSILENT /JOURNALDIR="D:\Journal"`
+- Silent install: `GunlukArsiv-Setup-v1.4.0.exe /VERYSILENT /JOURNALDIR="D:\Journal"`
 
 ## Where are entries stored?
 
@@ -80,7 +80,7 @@ Requirements: Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download
 dotnet build GunlukArsiv.sln -c Release
 dotnet test GunlukArsiv.sln -c Release
 dotnet run --project src/GunlukArsiv
-powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.3.0
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 1.4.0
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/TESTING.md](docs/TESTING.md) (Turkish).

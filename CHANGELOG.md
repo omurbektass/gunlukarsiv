@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayımlanmamış]
 
+## [1.4.0] - 2026-12-13
+
 ### Eklendi
 - İsteğe bağlı otomatik güncelleme (varsayılan kapalı): Ayarlar → Güncellemeler → "Yeni sürümü otomatik indir ve kur".
   Yeni sürüm bulununca kurulum dosyası yalnızca bu projenin GitHub Release'inden indirilir, SHA-256 özeti doğrulanır
