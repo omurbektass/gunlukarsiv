@@ -46,15 +46,12 @@ public partial class StartupOverlay : UserControl
         [Letter01, Letter02, Letter03, Letter04, Letter05, Letter06, Letter07, Letter08, Letter09, Letter10, Letter11];
 
     /// <summary>
-    /// Windows'ta "Animasyon efektleri" kapalıysa hareket azaltılır. Testler için GUNLUKARSIV_STARTUP_MOTION=full|reduced.
+    /// Açılış animasyonu her zaman tam oynar; istemeyen ayarlardan kapatır. Windows'un "Animasyon efektleri" ayarına
+    /// bakılmaz: birçok bilgisayarda performans için kapalı gelir ve daktilo animasyonu hiç görünmüyordu.
+    /// Testler için GUNLUKARSIV_STARTUP_MOTION=reduced kısa solmayı seçer.
     /// </summary>
     public static bool PrefersReducedMotion() =>
-        Environment.GetEnvironmentVariable("GUNLUKARSIV_STARTUP_MOTION") switch
-        {
-            "full" => false,
-            "reduced" => true,
-            _ => !SystemParameters.ClientAreaAnimation,
-        };
+        Environment.GetEnvironmentVariable("GUNLUKARSIV_STARTUP_MOTION") == "reduced";
 
     public void Play(bool reducedMotion, bool sound)
     {
@@ -66,6 +63,11 @@ public partial class StartupOverlay : UserControl
         IsPlaying = true;
         try
         {
+            if (sound)
+            {
+                StartupSound.Prepare(); // sesler ilk vuruşta üretilip gecikmesin
+            }
+
             _story = reducedMotion ? BuildReduced() : BuildFull();
             _story.Completed += (_, _) => Finish();
             _story.Begin(this, isControllable: true);
