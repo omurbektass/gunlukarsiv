@@ -34,3 +34,8 @@ Kesintiden sonra kaldığı yerden devam etmek için kısa durum kaydı. Her ön
 - Sonraki adım: yok (v1.3.0 yayımlandı)
 
 ## Önceki görev (daktilo deneyimi, feature/typewriter-experience) tamamlandı
+
+## 2026-12-14: v1.4.0 yayımlandı
+- PR #10 merge edildi (4d80ce6), etiket v1.4.0, iş akışı başarılı.
+- GunlukArsiv-Setup-v1.4.0.exe 46.577.781 bayt, SHA-256 378fb7908735cbf6b5c57b1e3b196c7090415ec6388ca5fda327bd05922b8113 (indirilip doğrulandı).
+- Uçtan uca otomatik kurulum (UAC + kendini kapatma) henüz gerçek kullanıcı sürümüyle denenmedi.
