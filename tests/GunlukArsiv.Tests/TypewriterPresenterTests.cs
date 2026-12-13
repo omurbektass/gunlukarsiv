@@ -39,7 +39,8 @@ public class TypewriterPresenterTests
             {
                 window.Show();
                 window.UpdateLayout();
-                test(window, editor, dimmed, new TypewriterPresenter(editor, viewport, [dimmed]));
+                // Test penceresi etkinleştirilmez; imleç odak kuralını testler kendisi belirler.
+                test(window, editor, dimmed, new TypewriterPresenter(editor, viewport, [dimmed]) { HasKeyboardFocus = () => true });
             }
             catch (Exception ex)
             {
@@ -66,6 +67,23 @@ public class TypewriterPresenterTests
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
         timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
         timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+
+    private static void PumpFrames(int count)
+    {
+        var frame = new DispatcherFrame();
+        var seen = 0;
+        void OnFrame(object? sender, EventArgs e)
+        {
+            if (++seen >= count)
+            {
+                System.Windows.Media.CompositionTarget.Rendering -= OnFrame;
+                frame.Continue = false;
+            }
+        }
+
+        System.Windows.Media.CompositionTarget.Rendering += OnFrame;
         Dispatcher.PushFrame(frame);
     }
 
@@ -200,6 +218,96 @@ public class TypewriterPresenterTests
 
             presenter.Exit(immediate: true);
             Assert.Equal(0, hint.Opacity);
+        });
+    }
+
+    /// <summary>
+    /// Hata: imleç yanıp sönerken tam söndüğü anda yazmaya başlanırsa, yazma süresince imleç görünmez kalıyordu.
+    /// </summary>
+    [Fact]
+    public void Typing_WhileCaretBlinkedOff_ShowsCaretAtOnce_AndKeepsItVisible()
+    {
+        RunSta((_, editor, _, presenter) =>
+        {
+            presenter.HasKeyboardFocus = () => true;
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(3);
+            presenter.Enter();
+            var caret = presenter.CaretVisual!;
+
+            var waited = 0;
+            while (caret.Opacity > 0.01 && waited < 3000)
+            {
+                Pump(20);
+                waited += 20;
+            }
+
+            Assert.True(caret.Opacity < 0.01, "imleç yanıp sönmeli (sönük an yakalanamadı)");
+
+            for (var i = 0; i < 12; i++)
+            {
+                var at = editor.CaretIndex;
+                editor.Select(at, 0);
+                editor.SelectedText = "a";
+                editor.CaretIndex = at + 1;
+                PumpFrames(4); // ~65 ms; zamanlayıcı yerine kare sayılır, testi yük altında kararlı tutar
+                Assert.True(caret.Opacity > 0.99, $"{i + 1}. tuştan sonra imleç görünmeli (saydamlık {caret.Opacity:0.00})");
+            }
+
+            PumpFrames(15); // ~250 ms
+            Assert.True(caret.Opacity > 0.99, "yazma bırakılır bırakılmaz yanıp sönme başlamamalı");
+            waited = 0;
+            while (caret.Opacity > 0.01 && waited < 2000)
+            {
+                Pump(20);
+                waited += 20;
+            }
+
+            Assert.True(caret.Opacity < 0.01, "yazma bırakılınca yanıp sönme yeniden başlamalı");
+        });
+    }
+
+    [Fact]
+    public void Delete_WhileCaretBlinkedOff_ShowsCaret_EvenThoughCaretIndexStays()
+    {
+        RunSta((_, editor, _, presenter) =>
+        {
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(3);
+            presenter.Enter();
+            var caret = presenter.CaretVisual!;
+            var waited = 0;
+            while (caret.Opacity > 0.01 && waited < 3000)
+            {
+                Pump(20);
+                waited += 20;
+            }
+
+            var at = editor.CaretIndex;
+            editor.Select(at, 1);
+            editor.SelectedText = string.Empty; // Delete: imleç yerinde kalır, metin değişir
+            editor.CaretIndex = at;
+            PumpFrames(4);
+            Assert.Equal(at, editor.CaretIndex);
+            Assert.True(caret.Opacity > 0.99, $"silmeden sonra imleç görünmeli (saydamlık {caret.Opacity:0.00})");
+        });
+    }
+
+    [Fact]
+    public void Caret_HidesWhenEditorLosesFocus()
+    {
+        RunSta((_, editor, _, presenter) =>
+        {
+            var focused = true;
+            presenter.HasKeyboardFocus = () => focused;
+            editor.CaretIndex = editor.GetCharacterIndexFromLineIndex(3);
+            presenter.Enter();
+            Pump(100);
+            Assert.Equal(Visibility.Visible, presenter.CaretVisual!.Visibility);
+            focused = false;
+            Pump(100);
+            Assert.NotEqual(Visibility.Visible, presenter.CaretVisual.Visibility);
+            focused = true;
+            Pump(100);
+            Assert.Equal(Visibility.Visible, presenter.CaretVisual.Visibility);
         });
     }
 
